@@ -1,16 +1,25 @@
 
-const express = require("express");
-const { exec } = require("child_process");
+const dotenv = require("dotenv");
+const connectDB = require("./config/db");
+const app = require("./app");
 
-const app = express();
-const PORT = 5000;
+dotenv.config();
 
-app.get("/", (req, res) => {
-    res.send("Welcome to TenantOS Backend!");
-});
+const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-    console.log(`TenantOS Backend running on port ${PORT}`);
+// Start server after MongoDB connection
+const startServer = async () => {
+    try {
+        await connectDB();
 
-    exec(`start http://localhost:${PORT}`);
-});
+        app.listen(PORT, () => {
+            console.log(`TenantOS Backend running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
