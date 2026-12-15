@@ -1,23 +1,24 @@
 
-const dotenv = require("dotenv");
+require("dotenv").config();
+
 const connectDB = require("./config/db");
 const app = require("./app");
 
-dotenv.config();
-
 const PORT = process.env.PORT || 5000;
 
-// Start server after MongoDB connection
+// Start server
 const startServer = async () => {
     try {
+        // Connect to MongoDB first
         await connectDB();
 
+        // Start Express server
         app.listen(PORT, () => {
             console.log(`TenantOS Backend running on port ${PORT}`);
         });
 
     } catch (error) {
-        console.error("Server startup failed:", error.message);
+        console.log("Server startup failed:", error.message);
         process.exit(1);
     }
 };

@@ -4,9 +4,10 @@ const TenantCounter = require("../models/tenantCounterModel");
 
 const createTenant = async (req, res) => {
     try {
-        const { companyName, subdomain } = req.body;
+        const companyName = req.body.companyName;
+        const subdomain = req.body.subdomain;
 
-        // Validate required fields
+        // Check required fields
         if (!companyName || !subdomain) {
             return res.status(400).json({
                 success: false,
@@ -14,7 +15,7 @@ const createTenant = async (req, res) => {
             });
         }
 
-        // Check duplicate subdomain
+        // Check whether subdomain already exists
         const existingTenant = await Tenant.findOne({
             subdomain: subdomain.toLowerCase()
         });
@@ -26,38 +27,44 @@ const createTenant = async (req, res) => {
             });
         }
 
-        // Generate automatic Tenant ID
-        const counter = await TenantCounter.findOneAndUpdate(
-            { _id: "tenantId" },
-            { $inc: { seq: 1 } },
-            {
-                new: true,
-                upsert: true,
-                setDefaultsOnInsert: true
-            }
-        );
+        // Get counter from database
+        let counter = await TenantCounter.findOne();
 
-        const tenantId = `TENT-${String(counter.seq).padStart(4, "0")}`;
+        if (counter) {
+            counter.seq = counter.seq + 1;
+        } else {
+            counter = new TenantCounter({
+                _id: "tenantId",
+                seq: 3
+            });
+        }
 
-        // Create tenant
-        const tenant = await Tenant.create({
-            companyName,
-            tenantId,
+        await counter.save();
+
+        // Generate Tenant ID
+        const tenantId = "TENT-" + String(counter.seq).padStart(4, "0");
+
+        // Create new tenant
+        const tenant = new Tenant({
+            companyName: companyName,
+            tenantId: tenantId,
             subdomain: subdomain.toLowerCase()
         });
 
-        return res.status(201).json({
+        await tenant.save();
+
+        res.status(201).json({
             success: true,
             message: "Tenant created successfully",
-            tenant
+            tenant: tenant
         });
 
     } catch (error) {
-        console.error("Create Tenant Error:", error.message);
+        console.log(error);
 
-        return res.status(500).json({
+        res.status(500).json({
             success: false,
-            message: error.message
+            message: "Server error"
         });
     }
 };

@@ -3,23 +3,17 @@ const mongoose = require("mongoose");
 
 const connectDB = async () => {
     try {
-        const conn = await mongoose.connect(process.env.MONGO_URI, {
-            serverSelectionTimeoutMS: 15000,
-            connectTimeoutMS: 15000
-        });
+        // Connect to MongoDB
+        await mongoose.connect(process.env.MONGO_URI);
 
-        console.log(`MongoDB Connected: ${conn.connection.host}`);
+        console.log("MongoDB Connected Successfully");
 
-    }  catch (error) {
-    console.error("MongoDB Connection Failed:", error.message);
+    } catch (error) {
+        console.log("MongoDB Connection Failed:", error.message);
 
-    if (error.reason) {
-        console.log("Server Selection Details:");
-        console.log(error.reason);
+        // Stop server if database connection fails
+        throw error;
     }
-
-    throw error;
-}
 };
 
 module.exports = connectDB;
