@@ -6,6 +6,10 @@ const adminAuthMiddleware = (req, res, next) => {
         // Get token from request headers
         const authHeader = req.headers.authorization;
 
+        // Diagnostic logs
+        console.log("JWT Secret Loaded:", Boolean(process.env.JWT_SECRET));
+        console.log("Authorization Header Exists:", Boolean(authHeader));
+
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
             return res.status(401).json({
                 success: false,
@@ -16,13 +20,12 @@ const adminAuthMiddleware = (req, res, next) => {
         // Extract token
         const token = authHeader.split(" ")[1];
 
-        // Verify token
-        const decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET
-        );
+        console.log("Token Received:", Boolean(token));
 
-        // Check whether token belongs to current company
+        // Verify token
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        // Check tenant match
         if (decoded.tenantId !== req.tenantId) {
             return res.status(403).json({
                 success: false,
@@ -30,12 +33,14 @@ const adminAuthMiddleware = (req, res, next) => {
             });
         }
 
-        // Store authenticated admin details
+        // Attach admin details to request
         req.admin = decoded;
 
         next();
 
     } catch (error) {
+        console.log("JWT Verification Error:", error.message);
+
         return res.status(401).json({
             success: false,
             message: "Invalid or expired token"

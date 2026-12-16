@@ -1,0 +1,98 @@
+
+const mongoose = require("mongoose");
+
+const employeeSchema = new mongoose.Schema(
+    {
+        fullName: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        username: {
+            type: String,
+            required: true,
+            lowercase: true,
+            trim: true
+        },
+
+        email: {
+            type: String,
+            required: true,
+            lowercase: true,
+            trim: true
+        },
+
+        password: {
+            type: String,
+            required: true,
+            select: false
+        },
+
+        employeeId: {
+            type: String,
+            default: null
+        },
+
+        tenantId: {
+            type: String,
+            required: true
+        },
+
+        role: {
+            type: String,
+            default: "Worker"
+        },
+
+        status: {
+            type: String,
+            enum: ["pending", "active", "inactive"],
+            default: "pending"
+        },
+
+        isProfileComplete: {
+            type: Boolean,
+            default: false
+        },
+
+        department: {
+            type: String,
+            default: ""
+        },
+
+        designation: {
+            type: String,
+            default: ""
+        },
+
+        joiningDate: {
+            type: Date,
+            default: null
+        }
+    },
+    {
+        timestamps: true
+    }
+);
+
+// Employee ID must be unique within a tenant
+// Only generated Employee IDs are included
+employeeSchema.index(
+    { tenantId: 1, employeeId: 1 },
+    {
+        unique: true,
+        partialFilterExpression: {
+            employeeId: { $type: "string" }
+        }
+    }
+);
+
+// Username must be unique within a tenant
+employeeSchema.index(
+    { tenantId: 1, username: 1 },
+    { unique: true }
+);
+
+const Employee = mongoose.model("Employee", employeeSchema);
+
+module.exports = Employee;

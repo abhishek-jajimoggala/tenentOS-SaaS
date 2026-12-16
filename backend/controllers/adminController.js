@@ -120,6 +120,16 @@ const adminLogin = async (req, res) => {
             });
         }
 
+        // Check JWT secret
+        console.log(
+            "JWT Secret Loaded During Login:",
+            Boolean(process.env.JWT_SECRET)
+        );
+
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is not configured");
+        }
+
         // Generate JWT Token
         const token = jwt.sign(
             {
