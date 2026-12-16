@@ -1,14 +1,14 @@
-
-const API_BASE_URL = "http://localhost:5000/api";
-
-export async function getTenantDetails(subdomain) {
-  const response = await fetch(
-    `${API_BASE_URL}/tenants/${subdomain}`
-  );
-
-  if (!response.ok) {
-    throw new Error("Unable to fetch tenant details");
-  }
-
-  return response.json();
+export async function api(path, body) {
+  const token = sessionStorage.getItem('token');
+  const res = await fetch(`/api${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && { Authorization: `Bearer ${token}` })
+    },
+    body: body && JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
 }
