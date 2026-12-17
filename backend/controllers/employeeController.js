@@ -1,4 +1,4 @@
-
+const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 
@@ -496,6 +496,294 @@ const verifyOTP = async (req, res) => {
     }
 };
 
+// =====================================
+// 4. Employee Login
+// =====================================
+
+const employeeLogin = async (req, res) => {
+    try {
+        const { employeeId, username, password } = req.body;
+
+        // Check required fields
+        if (!employeeId || !username || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Employee ID, username and password are required"
+            });
+        }
+
+        // Normalize username
+        const normalizedUsername = username.trim().toLowerCase();
+
+        // Find active employee in current tenant
+        const employee = await Employee.findOne({
+            employeeId: employeeId.trim().toUpperCase(),
+            username: normalizedUsername,
+            tenantId: req.tenantId,
+            status: "active"
+        }).select("+password");
+
+        if (!employee) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid login credentials or inactive account"
+            });
+        }
+
+        // Compare password
+        const isPasswordMatch = await bcrypt.compare(
+            password,
+            employee.password
+        );
+
+        if (!isPasswordMatch) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid login credentials"
+            });
+        }
+
+        // Check JWT secret
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is not configured");
+        }
+
+        // Generate JWT token
+        const token = jwt.sign(
+            {
+                employeeMongoId: employee._id,
+                employeeId: employee.employeeId,
+                tenantId: employee.tenantId,
+                role: employee.role,
+                userType: "employee"
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: "1d"
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Employee login successful",
+            token,
+            employee: {
+                employeeId: employee.employeeId,
+                fullName: employee.fullName,
+                username: employee.username,
+                email: employee.email,
+                tenantId: employee.tenantId,
+                role: employee.role,
+                isProfileComplete: employee.isProfileComplete,
+                status: employee.status
+            },
+            nextStep: employee.isProfileComplete
+                ? "dashboard"
+                : "complete-profile"
+        });
+
+    } catch (error) {
+        console.error("Employee Login Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Employee login failed"
+        });
+    }
+};
+
+// =====================================
+// 5. Complete Employee Profile
+// =====================================
+
+const completeEmployeeProfile = async (req, res) => {
+    try {
+        const {
+            phoneNumber,
+            dateOfBirth,
+            gender,
+            address,
+            githubUrl,
+            linkedinUrl
+        } = req.body;
+
+        // Check all mandatory fields
+        if (
+            !phoneNumber ||
+            !dateOfBirth ||
+            !gender ||
+            !address ||
+            !githubUrl ||
+            !linkedinUrl
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "All six profile fields are required"
+            });
+        }
+
+        // Check field types
+        const fields = [
+            phoneNumber,
+            dateOfBirth,
+            gender,
+            address,
+            githubUrl,
+            linkedinUrl
+        ];
+
+        if (fields.some(field => typeof field !== "string")) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid profile field values"
+            });
+        }
+
+        // Normalize values
+        const normalizedPhone = phoneNumber.trim();
+        const normalizedGender = gender.trim();
+        const normalizedAddress = address.trim();
+        const normalizedGithub = githubUrl.trim();
+        const normalizedLinkedin = linkedinUrl.trim();
+
+        // Validate phone number
+        if (!/^[0-9+\-\s()]{7,20}$/.test(normalizedPhone)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid phone number"
+            });
+        }
+
+        // Validate gender
+        if (!["Male", "Female", "Other"].includes(normalizedGender)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid gender selection"
+            });
+        }
+
+        // Validate date of birth (YYYY-MM-DD)
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) {
+            return res.status(400).json({
+                success: false,
+                message: "Date of birth must be in YYYY-MM-DD format"
+            });
+        }
+
+        const dob = new Date(`${dateOfBirth}T00:00:00.000Z`);
+
+        if (
+            Number.isNaN(dob.getTime()) ||
+            dob.toISOString().slice(0, 10) !== dateOfBirth ||
+            dob >= new Date(new Date().toISOString().slice(0, 10))
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid past date of birth"
+            });
+        }
+
+        // Validate GitHub URL
+        let github;
+        try {
+            github = new URL(normalizedGithub);
+        } catch {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid GitHub profile URL"
+            });
+        }
+
+        if (
+            github.protocol !== "https:" ||
+            !["github.com", "www.github.com"].includes(github.hostname) ||
+            github.pathname === "/" ||
+            github.username ||
+            github.password
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid GitHub profile URL"
+            });
+        }
+
+        // Validate LinkedIn URL
+        let linkedin;
+        try {
+            linkedin = new URL(normalizedLinkedin);
+        } catch {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid LinkedIn profile URL"
+            });
+        }
+
+        if (
+            linkedin.protocol !== "https:" ||
+            !["linkedin.com", "www.linkedin.com"].includes(linkedin.hostname) ||
+            !linkedin.pathname.startsWith("/in/") ||
+            linkedin.username ||
+            linkedin.password
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid LinkedIn profile URL"
+            });
+        }
+
+        // Find employee using authenticated JWT identity
+        const employee = await Employee.findOne({
+            _id: req.employee.employeeMongoId,
+            tenantId: req.tenantId,
+            status: "active"
+        });
+
+        if (!employee) {
+            return res.status(404).json({
+                success: false,
+                message: "Employee account not found"
+            });
+        }
+
+        // Update only employee-editable profile fields
+        employee.phoneNumber = normalizedPhone;
+        employee.dateOfBirth = dob;
+        employee.gender = normalizedGender;
+        employee.address = normalizedAddress;
+        employee.githubUrl = normalizedGithub;
+        employee.linkedinUrl = normalizedLinkedin;
+
+        // Mark profile complete after successful validation
+        employee.isProfileComplete = true;
+
+        await employee.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Employee profile completed successfully",
+            employee: {
+                employeeId: employee.employeeId,
+                fullName: employee.fullName,
+                phoneNumber: employee.phoneNumber,
+                dateOfBirth: employee.dateOfBirth,
+                gender: employee.gender,
+                address: employee.address,
+                githubUrl: employee.githubUrl,
+                linkedinUrl: employee.linkedinUrl,
+                isProfileComplete: employee.isProfileComplete
+            }
+        });
+
+    } catch (error) {
+        console.error("Profile Completion Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Employee profile completion failed"
+        });
+    }
+};
+
 
 // =====================================
 // Export Controller Functions
@@ -504,5 +792,6 @@ const verifyOTP = async (req, res) => {
 module.exports = {
     registerEmployee,
     generateOTP,
-    verifyOTP
+    verifyOTP,
+    employeeLogin,completeEmployeeProfile
 };

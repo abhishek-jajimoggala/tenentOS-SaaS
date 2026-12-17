@@ -4,18 +4,40 @@ const express = require("express");
 const {
     registerEmployee,
     generateOTP,
-    verifyOTP
+    verifyOTP,
+    employeeLogin,
+    completeEmployeeProfile
 } = require("../controllers/employeeController");
 
+const employeeAuthMiddleware = require("../middleware/employeeAuthMiddleware");
+const employeeProfileMiddleware = require("../middleware/employeeProfileMiddleware");
 const router = express.Router();
 
-// Employee Registration
 router.post("/register", registerEmployee);
 
-// Generate Employee OTP
 router.post("/generate-otp", generateOTP);
 
-// Verify Employee OTP
 router.post("/verify-otp", verifyOTP);
 
+router.post("/login", employeeLogin);
+
+router.put(
+    "/complete-profile",
+    employeeAuthMiddleware,
+    completeEmployeeProfile
+);
+// Temporary Dashboard Access Test
+router.get(
+    "/dashboard-test",
+    employeeAuthMiddleware,
+    employeeProfileMiddleware,
+    (req, res) => {
+        res.status(200).json({
+            success: true,
+            message: "Employee dashboard access granted",
+            employeeId: req.employeeRecord.employeeId,
+            isProfileComplete: req.employeeRecord.isProfileComplete
+        });
+    }
+);
 module.exports = router;

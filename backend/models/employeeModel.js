@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 
 const employeeSchema = new mongoose.Schema(
     {
+        // Basic Employee Details
         fullName: {
             type: String,
             required: true,
@@ -50,11 +51,59 @@ const employeeSchema = new mongoose.Schema(
             default: "pending"
         },
 
+        // Employee Profile Completion
         isProfileComplete: {
             type: Boolean,
             default: false
         },
 
+        phoneNumber: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        dateOfBirth: {
+            type: Date,
+            default: null
+        },
+
+        gender: {
+            type: String,
+            enum: ["Male", "Female", "Other", ""],
+            default: ""
+        },
+
+        address: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        githubUrl: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        linkedinUrl: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        // Optional Documents
+        resume: {
+            type: String,
+            default: ""
+        },
+
+        profileImage: {
+            type: String,
+            default: ""
+        },
+
+        // Admin Controlled Details
         department: {
             type: String,
             default: ""
