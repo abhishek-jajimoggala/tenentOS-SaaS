@@ -6,27 +6,67 @@ const {
     generateOTP,
     verifyOTP,
     employeeLogin,
-    completeEmployeeProfile
+    completeEmployeeProfile,
+    forgotPassword,
+    verifyForgotPasswordOTP,
+    resetPassword
 } = require("../controllers/employeeController");
 
 const employeeAuthMiddleware = require("../middleware/employeeAuthMiddleware");
 const employeeProfileMiddleware = require("../middleware/employeeProfileMiddleware");
+
 const router = express.Router();
 
+
+// =====================================
+// Employee Registration
+// =====================================
+
 router.post("/register", registerEmployee);
+
+
+// =====================================
+// Registration OTP
+// =====================================
 
 router.post("/generate-otp", generateOTP);
 
 router.post("/verify-otp", verifyOTP);
 
+
+// =====================================
+// Employee Login
+// =====================================
+
 router.post("/login", employeeLogin);
+
+
+// =====================================
+// Forgot Password
+// =====================================
+
+router.post("/forgot-password", forgotPassword);
+
+router.post("/verify-forgot-password-otp", verifyForgotPasswordOTP);
+
+router.post("/reset-password", resetPassword);
+
+
+// =====================================
+// Employee Profile
+// =====================================
 
 router.put(
     "/complete-profile",
     employeeAuthMiddleware,
     completeEmployeeProfile
 );
-// Temporary Dashboard Access Test
+
+
+// =====================================
+// Employee Dashboard Test
+// =====================================
+
 router.get(
     "/dashboard-test",
     employeeAuthMiddleware,
@@ -40,4 +80,6 @@ router.get(
         });
     }
 );
+
+
 module.exports = router;

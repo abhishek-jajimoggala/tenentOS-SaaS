@@ -141,6 +141,11 @@ employeeSchema.index(
     { tenantId: 1, username: 1 },
     { unique: true }
 );
+// Email must be unique within a tenant
+employeeSchema.index(
+    { tenantId: 1, email: 1 },
+    { unique: true }
+);
 
 const Employee = mongoose.model("Employee", employeeSchema);
 

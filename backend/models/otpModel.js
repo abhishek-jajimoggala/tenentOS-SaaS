@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const otpSchema = new mongoose.Schema(
@@ -21,15 +20,16 @@ const otpSchema = new mongoose.Schema(
             required: true
         },
 
-        invitationTokenHash: {
-            type: String,
-            required: true
-        },
-
         otpHash: {
             type: String,
             required: true,
             select: false
+        },
+
+        purpose: {
+            type: String,
+            enum: ["registration", "forgot-password"],
+            required: true
         },
 
         expiresAt: {
