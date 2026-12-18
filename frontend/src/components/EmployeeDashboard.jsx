@@ -1,105 +1,83 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import api from '../services/api'; // Apni services folder ki file ka naam check kar lena
+import React from 'react';
+import { Bell, CheckCircle, AlertTriangle, Mail, FileText, Layers } from 'lucide-react';
 
 const EmployeeDashboard = () => {
-  const navigate = useNavigate();
-
-  const [employeeData, setEmployeeData] = useState({
-    name: '',
-    employeeId: '',
-    email: '',
-    companyName: '',
-    role: 'Worker',
-    status: 'Active',
-    permissions: [],
-  });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const fetchEmployeeDashboard = async () => {
-      try {
-        setLoading(true);
-        setError('');
-        const response = await api.get('/employee/dashboard');
-        setEmployeeData(response.data);
-      } catch (err) {
-        setError(
-          err.response?.data?.message || 'Failed to load employee dashboard.'
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEmployeeDashboard();
-  }, []);
-
-  if (loading) {
-    return <div style={{ padding: '24px' }}>Loading Employee Dashboard...</div>;
-  }
-
-  if (error) {
-    return <div style={styles.errorBox}>{error}</div>;
-  }
-
   return (
-    <div style={styles.container}>
-      {/* Company & Welcome Header */}
-      <div style={styles.card}>
-        <h2 style={{ margin: '0 0 8px 0' }}>Welcome, {employeeData.name || 'Employee'}</h2>
-        <p style={{ margin: 0, color: '#4b5563' }}>
-          Company: <strong>{employeeData.companyName || 'N/A'}</strong>
-        </p>
-      </div>
-
-      {/* Basic Profile Information */}
-      <div style={styles.card}>
-        <h3 style={{ marginTop: 0 }}>Profile Information</h3>
-        <p><strong>Employee ID:</strong> {employeeData.employeeId || 'N/A'}</p>
-        <p><strong>Email:</strong> {employeeData.email || 'N/A'}</p>
-        <p><strong>Assigned Role:</strong> {employeeData.role || 'Worker'}</p>
-        <p><strong>Status:</strong> {employeeData.status || 'Active'}</p>
-      </div>
-
-      {/* Permission-Based Available Features */}
-      <div style={styles.card}>
-        <h3 style={{ marginTop: 0 }}>Available Features</h3>
-        {employeeData.permissions && employeeData.permissions.length > 0 ? (
-          <div style={styles.buttonGroup}>
-            {employeeData.permissions.includes('VIEW_EMPLOYEES') && (
-              <button onClick={() => navigate('/employees')} style={styles.primaryBtn}>
-                View Company Directory
-              </button>
-            )}
-            {employeeData.permissions.includes('INVITE_EMPLOYEES') && (
-              <button onClick={() => navigate('/admin/invite')} style={styles.primaryBtn}>
-                Invite New Employee
-              </button>
-            )}
-            {employeeData.permissions.includes('MANAGE_ROLES') && (
-              <button onClick={() => navigate('/admin/roles')} style={styles.primaryBtn}>
-                Manage Roles
-              </button>
-            )}
+    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px 16px' }}>
+      {/* Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid #1F2937', paddingBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ background: '#2563EB', padding: '8px', borderRadius: '8px' }}><Layers size={20} color="#fff" /></div>
+          <div>
+            <h2 style={{ fontSize: '18px', fontWeight: '700' }}>Employee Workspace</h2>
+            <p style={{ fontSize: '12px', color: '#9CA3AF' }}>ABC Technologies · TENT-0001</p>
           </div>
-        ) : (
-          <p style={{ color: '#6b7280', margin: 0 }}>
-            Standard employee access enabled. No extra administrative permissions assigned.
-          </p>
-        )}
+        </div>
+        <span style={{ background: '#064E3B', color: '#34D399', padding: '6px 14px', borderRadius: '999px', fontSize: '12px', fontWeight: '600' }}>
+          Active Employee
+        </span>
+      </div>
+
+      {/* Notifications Section */}
+      <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <Bell size={18} color="#F59E0B" /> Notifications
+      </h3>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px' }}>
+        <div style={{ background: '#0D1117', border: '1px solid #262C36', padding: '14px', borderRadius: '12px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+            <span style={{ fontSize: '14px', fontWeight: '600' }}>New Task Assigned: API Documentation</span>
+            <span style={{ background: '#7F1D1D', color: '#FCA5A5', padding: '2px 8px', borderRadius: '6px', fontSize: '11px' }}>High Priority</span>
+          </div>
+          <p style={{ fontSize: '12px', color: '#9CA3AF' }}>Admin assigned a new task due tomorrow at 5:00 PM.</p>
+        </div>
+
+        <div style={{ background: '#0D1117', border: '1px solid #262C36', padding: '14px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <CheckCircle size={18} color="#10B981" />
+          <div>
+            <p style={{ fontSize: '13px', fontWeight: '600' }}>Submission Verified</p>
+            <p style={{ fontSize: '12px', color: '#9CA3AF' }}>Your previous UI module was approved by Admin.</p>
+          </div>
+        </div>
+      </div>
+
+      {/* My Assigned Work */}
+      <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <FileText size={18} color="#3B82F6" /> My Assigned Work
+      </h3>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px', marginBottom: '28px' }}>
+        {/* Active Task */}
+        <div style={{ background: '#0D1117', border: '1px solid #262C36', padding: '18px', borderRadius: '14px' }}>
+          <span style={{ background: '#1E3A8A', color: '#93C5FD', padding: '3px 10px', borderRadius: '999px', fontSize: '11px' }}>In Progress</span>
+          <h4 style={{ fontSize: '16px', fontWeight: '600', margin: '10px 0 4px' }}>API Documentation</h4>
+          <p style={{ fontSize: '12px', color: '#9CA3AF', marginBottom: '14px' }}>Complete REST endpoint docs for tenant auth.</p>
+          <button style={{ width: '100%', background: '#FFFFFF', color: '#000000', border: 'none', padding: '10px', borderRadius: '999px', fontWeight: '600', cursor: 'pointer' }}>
+            View Task & Submit
+          </button>
+        </div>
+
+        {/* Expired Task */}
+        <div style={{ background: '#0D1117', border: '1px solid #262C36', padding: '18px', borderRadius: '14px', opacity: 0.85 }}>
+          <span style={{ background: '#7F1D1D', color: '#FCA5A5', padding: '3px 10px', borderRadius: '999px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <AlertTriangle size={12} /> Deadline Passed
+          </span>
+          <h4 style={{ fontSize: '16px', fontWeight: '600', margin: '10px 0 4px' }}>Database Design</h4>
+          <p style={{ fontSize: '12px', color: '#9CA3AF', marginBottom: '14px' }}>Schema architecture for multi-tenant isolation.</p>
+          <button disabled style={{ width: '100%', background: '#1F2937', color: '#6B7280', border: 'none', padding: '10px', borderRadius: '999px', fontWeight: '600', cursor: 'not-allowed' }}>
+            Submission Closed
+          </button>
+        </div>
+      </div>
+
+      {/* TenantOS Mail Preview */}
+      <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <Mail size={18} color="#A855F7" /> TenantOS Mail
+      </h3>
+      <div style={{ background: '#0D1117', border: '1px solid #262C36', padding: '16px', borderRadius: '14px' }}>
+        <p style={{ fontSize: '13px', fontWeight: '600' }}>HR Announcement · Welcome to Q4 Sprint</p>
+        <p style={{ fontSize: '12px', color: '#9CA3AF', marginTop: '4px' }}>Please ensure all daily commits are pushed to your assigned feature branches before 6:00 PM.</p>
       </div>
     </div>
   );
-};
-
-const styles = {
-  container: { padding: '24px', maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px' },
-  card: { padding: '20px', border: '1px solid #e5e7eb', borderRadius: '8px', backgroundColor: '#ffffff' },
-  buttonGroup: { display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '12px' },
-  primaryBtn: { padding: '8px 16px', backgroundColor: '#2563eb', color: '#ffffff', border: 'none', borderRadius: '6px', cursor: 'pointer' },
-  errorBox: { margin: '24px', padding: '12px', backgroundColor: '#fee2e2', color: '#991b1b', borderRadius: '6px' },
 };
 
 export default EmployeeDashboard;

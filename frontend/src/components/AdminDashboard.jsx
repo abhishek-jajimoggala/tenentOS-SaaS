@@ -1,213 +1,72 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import api from '../services/api';
+import React from 'react';
+import { Users, UserCheck, Clock, FileCheck, Shield, Calendar, CheckSquare, Folder, BarChart2, Settings, Layers } from 'lucide-react';
 
 const AdminDashboard = () => {
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [dashboardData, setDashboardData] = useState({
-    companyName: '',
-    tenantId: '',
-    subdomain: '',
-    totalEmployees: 0,
-    activeEmployees: 0,
-    pendingInvitations: 0,
-    recentEmployees: [],
-  });
+  const stats = [
+    { label: 'Total Employees', value: '128', bg: '#DBEAFE', text: '#1E3A8A', icon: Users },
+    { label: 'Present Today', value: '96', bg: '#DCFCE7', text: '#14532D', icon: UserCheck },
+    { label: 'Pending Tasks', value: '18', bg: '#FEF3C7', text: '#78350F', icon: Clock },
+    { label: 'Documents to Verify', value: '12', bg: '#FCE7F3', text: '#831843', icon: FileCheck },
+  ];
 
-  useEffect(() => {
-    const fetchAdminDashboard = async () => {
-      try {
-        setLoading(true);
-        setError('');
-        // Backend endpoint for Admin Dashboard summary
-        const response = await api.get('/admin/dashboard');
-        if (response.data) {
-          setDashboardData((prev) => ({
-            ...prev,
-            ...response.data,
-          }));
-        }
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-            'Unable to load dashboard data from server right now.'
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAdminDashboard();
-  }, []);
+  const modules = [
+    { title: 'Employee Management', desc: 'Add, edit, or manage employee records', icon: Users, color: '#3B82F6' },
+    { title: 'Role & Access Control', desc: 'Assign roles and manage permissions', icon: Shield, color: '#8B5CF6' },
+    { title: 'Attendance Monitoring', desc: 'Track daily check-ins and attendance logs', icon: Calendar, color: '#10B981' },
+    { title: 'Task Assignment', desc: 'Assign and monitor team tasks', icon: CheckSquare, color: '#F59E0B' },
+    { title: 'Document Verification', desc: 'Review and approve submitted documents', icon: Folder, color: '#EC4899' },
+    { title: 'Reports & Analytics', desc: 'View company performance and insights', icon: BarChart2, color: '#06B6D4' },
+    { title: 'Company Settings', desc: 'Configure tenant settings and branding', icon: Settings, color: '#6366F1' },
+  ];
 
   return (
-    <div>
-      {/* Company Header Info */}
-      <div style={styles.companyCard}>
-        <div>
-          <h1 style={styles.heading}>
-            {dashboardData.companyName || 'Company Admin Dashboard'}
-          </h1>
-          <p style={styles.subText}>
-            Tenant ID: <strong>{dashboardData.tenantId || 'N/A'}</strong> | Subdomain:{' '}
-            <strong>{dashboardData.subdomain || window.location.hostname}</strong>
-          </p>
+    <div style={{ maxWidth: '900px', margin: '0 auto', padding: '20px 16px' }}>
+      {/* Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid #1F2937', paddingBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ background: '#2563EB', padding: '8px', borderRadius: '8px' }}><Layers size={20} color="#fff" /></div>
+          <div>
+            <h2 style={{ fontSize: '18px', fontWeight: '700' }}>ABC Technologies</h2>
+            <p style={{ fontSize: '12px', color: '#9CA3AF' }}>Tenant ID: TENT-0001</p>
+          </div>
         </div>
+        <span style={{ background: '#1E293B', color: '#60A5FA', padding: '6px 14px', borderRadius: '999px', fontSize: '12px', fontWeight: '600' }}>
+          Company Admin
+        </span>
       </div>
 
-      {/* Loading & Error Alerts */}
-      {loading && <p style={styles.infoMsg}>Loading company overview...</p>}
-      {error && <p style={styles.errorMsg}>{error}</p>}
-
-      {/* Summary Cards */}
-      <div style={styles.statsGrid}>
-        <div style={styles.statCard}>
-          <span style={styles.statLabel}>Total Employees</span>
-          <h2 style={styles.statValue}>{dashboardData.totalEmployees}</h2>
-        </div>
-        <div style={styles.statCard}>
-          <span style={styles.statLabel}>Active Employees</span>
-          <h2 style={{ ...styles.statValue, color: '#16a34a' }}>
-            {dashboardData.activeEmployees}
-          </h2>
-        </div>
-        <div style={styles.statCard}>
-          <span style={styles.statLabel}>Pending Invitations</span>
-          <h2 style={{ ...styles.statValue, color: '#d97706' }}>
-            {dashboardData.pendingInvitations}
-          </h2>
-        </div>
+      {/* 4 Pastel Stat Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px', marginBottom: '28px' }}>
+        {stats.map((item, idx) => {
+          const Icon = item.icon;
+          return (
+            <div key={idx} style={{ background: item.bg, color: item.text, padding: '18px', borderRadius: '14px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <span style={{ fontSize: '13px', fontWeight: '600' }}>{item.label}</span>
+                <Icon size={18} />
+              </div>
+              <h3 style={{ fontSize: '26px', fontWeight: '800' }}>{item.value}</h3>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Quick Actions */}
-      <div style={styles.sectionCard}>
-        <h3 style={styles.sectionTitle}>Quick Actions</h3>
-        <div style={styles.actionsRow}>
-          <button
-            style={styles.primaryBtn}
-            onClick={() => navigate('/admin/invite')}
-          >
-            + Invite New Employee
-          </button>
-          <button
-            style={styles.secondaryBtn}
-            onClick={() => navigate('/admin/employees')}
-          >
-            Manage Employees
-          </button>
-          <button
-            style={styles.secondaryBtn}
-            onClick={() => navigate('/admin/roles')}
-          >
-            Roles & Permissions
-          </button>
-        </div>
-      </div>
-
-      {/* Employee Overview */}
-      <div style={styles.sectionCard}>
-        <h3 style={styles.sectionTitle}>Employee Overview</h3>
-        {dashboardData.recentEmployees.length === 0 ? (
-          <p style={styles.subText}>
-            No employees to display yet. Use "Invite New Employee" to onboard your team.
-          </p>
-        ) : (
-          <table style={styles.table}>
-            <thead>
-              <tr>
-                <th style={styles.th}>Employee ID</th>
-                <th style={styles.th}>Name</th>
-                <th style={styles.th}>Role</th>
-                <th style={styles.th}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dashboardData.recentEmployees.map((emp) => (
-                <tr key={emp.employeeId || emp._id}>
-                  <td style={styles.td}>{emp.employeeId}</td>
-                  <td style={styles.td}>{emp.name}</td>
-                  <td style={styles.td}>{emp.role || 'Worker'}</td>
-                  <td style={styles.td}>{emp.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+      {/* Management Modules */}
+      <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '14px' }}>Management Modules</h3>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+        {modules.map((mod, idx) => {
+          const Icon = mod.icon;
+          return (
+            <div key={idx} style={{ background: '#0D1117', border: '1px solid #262C36', padding: '18px', borderRadius: '14px', cursor: 'pointer' }}>
+              <Icon size={22} color={mod.color} style={{ marginBottom: '10px' }} />
+              <h4 style={{ fontSize: '15px', fontWeight: '600', marginBottom: '4px' }}>{mod.title}</h4>
+              <p style={{ fontSize: '12px', color: '#9CA3AF' }}>{mod.desc}</p>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
-};
-
-const styles = {
-  companyCard: {
-    backgroundColor: '#ffffff',
-    padding: '20px',
-    borderRadius: '8px',
-    marginBottom: '20px',
-    border: '1px solid #e5e7eb',
-  },
-  heading: { margin: '0 0 6px 0', fontSize: '22px', color: '#111827' },
-  subText: { margin: 0, fontSize: '14px', color: '#6b7280' },
-  infoMsg: { color: '#2563eb', fontSize: '14px', marginBottom: '12px' },
-  errorMsg: {
-    backgroundColor: '#fef2f2',
-    color: '#b91c1c',
-    padding: '10px 14px',
-    borderRadius: '6px',
-    fontSize: '14px',
-    marginBottom: '16px',
-  },
-  statsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-    gap: '16px',
-    marginBottom: '20px',
-  },
-  statCard: {
-    backgroundColor: '#ffffff',
-    padding: '20px',
-    borderRadius: '8px',
-    border: '1px solid #e5e7eb',
-  },
-  statLabel: { fontSize: '14px', color: '#6b7280' },
-  statValue: { margin: '8px 0 0 0', fontSize: '28px', color: '#111827' },
-  sectionCard: {
-    backgroundColor: '#ffffff',
-    padding: '20px',
-    borderRadius: '8px',
-    border: '1px solid #e5e7eb',
-    marginBottom: '20px',
-  },
-  sectionTitle: { margin: '0 0 14px 0', fontSize: '16px', color: '#111827' },
-  actionsRow: { display: 'flex', flexWrap: 'wrap', gap: '12px' },
-  primaryBtn: {
-    padding: '10px 16px',
-    backgroundColor: '#2563eb',
-    color: '#ffffff',
-    border: 'none',
-    borderRadius: '6px',
-    cursor: 'pointer',
-    fontWeight: '500',
-  },
-  secondaryBtn: {
-    padding: '10px 16px',
-    backgroundColor: '#f3f4f6',
-    color: '#1f2937',
-    border: '1px solid #d1d5db',
-    borderRadius: '6px',
-    cursor: 'pointer',
-    fontWeight: '500',
-  },
-  table: { width: '100%', borderCollapse: 'collapse', textAlign: 'left' },
-  th: {
-    padding: '10px',
-    borderBottom: '1px solid #e5e7eb',
-    fontSize: '13px',
-    color: '#6b7280',
-  },
-  td: { padding: '10px', borderBottom: '1px solid #f3f4f6', fontSize: '14px' },
 };
 
 export default AdminDashboard;
