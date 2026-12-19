@@ -6,6 +6,7 @@ const tenantMiddleware = require("./middleware/tenantMiddleware");
 const tenantRoutes = require("./routes/tenantRoutes");
 const employeeRoutes = require("./routes/employeeRoutes");
 const superAdminRoutes = require("./routes/superAdminRoutes");
+const taskRoutes = require("./routes/taskRoutes");
 
 const app = express();
 
@@ -25,6 +26,9 @@ app.use("/api/admin", adminRoutes);
 
 // Employee routes
 app.use("/api/employees", employeeRoutes);
+
+// Task routes
+app.use("/api/tasks", taskRoutes);
 
 // Home route
 app.get("/", (req, res) => {

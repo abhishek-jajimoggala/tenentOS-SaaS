@@ -1,3 +1,4 @@
+const Task = require("../models/taskModel");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
@@ -1024,6 +1025,33 @@ const resetPassword = async (req, res) => {
         });
     }
 };
+// =====================================
+// 9. Get Employee Assigned Tasks
+// =====================================
+
+const getEmployeeTasks = async (req, res) => {
+    try {
+        const tasks = await Task.find({
+            employeeId: req.employee.employeeId,
+            tenantId: req.tenantId
+        }).sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            message: "Employee tasks fetched successfully",
+            totalTasks: tasks.length,
+            tasks
+        });
+
+    } catch (error) {
+        console.error("Get Employee Tasks Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch employee tasks"
+        });
+    }
+};
 
 
 // =====================================
@@ -1038,5 +1066,5 @@ module.exports = {
     completeEmployeeProfile,
     forgotPassword,
     verifyForgotPasswordOTP,
-    resetPassword
+    resetPassword,getEmployeeTasks
 };
