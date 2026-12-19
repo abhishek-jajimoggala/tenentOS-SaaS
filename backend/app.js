@@ -1,5 +1,6 @@
 
 const express = require("express");
+const cors = require("cors");
 
 const adminRoutes = require("./routes/adminRoutes");
 const tenantMiddleware = require("./middleware/tenantMiddleware");
@@ -8,7 +9,12 @@ const employeeRoutes = require("./routes/employeeRoutes");
 const superAdminRoutes = require("./routes/superAdminRoutes");
 
 const app = express();
-
+app.use(cors({
+    origin: [
+        /^http:\/\/localhost:5173$/,
+        /^https?:\/\/([a-z0-9-]+\.)?tenant\.com(:\d+)?$/
+    ]
+}));
 app.use(express.json());
 
 // Tenant creation route

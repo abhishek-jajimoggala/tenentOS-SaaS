@@ -3,20 +3,33 @@ const express = require("express");
 
 const {
     createAdmin,
-    adminLogin
+    adminLogin,
+    getAdminDashboard,
+    adminForgotPassword,
+    verifyAdminForgotPasswordOTP,
+    resetAdminPassword
 } = require("../controllers/adminController");
 
 const adminAuthMiddleware = require("../middleware/adminAuthMiddleware");
 
 const router = express.Router();
 
-// Admin creation
+// Admin Registration
 router.post("/create", createAdmin);
 
-// Admin login
+// Admin Login
 router.post("/login", adminLogin);
 
-// Protected Admin route
+// Admin Forgot Password - Generate OTP
+router.post("/forgot-password", adminForgotPassword);
+
+// Verify Admin Forgot Password OTP
+router.post("/verify-forgot-password-otp", verifyAdminForgotPasswordOTP);
+
+// Reset Admin Password
+router.post("/reset-password", resetAdminPassword);
+
+// Admin Profile
 router.get("/profile", adminAuthMiddleware, (req, res) => {
     return res.status(200).json({
         success: true,
@@ -28,5 +41,8 @@ router.get("/profile", adminAuthMiddleware, (req, res) => {
         }
     });
 });
+
+// Admin Dashboard
+router.get("/dashboard", adminAuthMiddleware, getAdminDashboard);
 
 module.exports = router;

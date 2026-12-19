@@ -1,0 +1,11 @@
+
+/* Common TenantOS Authentication Background */
+
+.auth-background {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(167, 139, 250, 0.35), transparent 40%),
+    radial-gradient(ellipse at 85% 75%, rgba(96, 165, 250, 0.30), transparent 40%),
+    linear-gradient(135deg, #eef2ff, #f5f0ff, #e8f1ff);
+  background-attachment: fixed;
+}

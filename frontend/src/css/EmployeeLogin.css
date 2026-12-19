@@ -1,0 +1,255 @@
+
+/* EMPLOYEE LOGIN PAGE */
+
+.employee-login-container {
+  min-height: 100vh;
+  padding: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #eaf0ff, #f5efff);
+  font-family: Arial, sans-serif;
+}
+
+.employee-login-wrapper {
+  width: 100%;
+  max-width: 1050px;
+  min-height: 620px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(35, 35, 90, 0.12);
+}
+
+/* LEFT PANEL */
+
+.employee-login-left {
+  padding: 45px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(145deg, #172554, #4338ca, #7c3aed);
+  color: white;
+}
+
+.employee-login-left h1 {
+  font-size: 34px;
+  line-height: 1.3;
+  margin-bottom: 18px;
+}
+
+.employee-login-left p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #e0e7ff;
+  margin-bottom: 25px;
+}
+
+.employee-login-left img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* RIGHT PANEL */
+
+.employee-login-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 45px;
+  background: white;
+}
+
+.employee-login-form {
+  width: 100%;
+  max-width: 360px;
+}
+
+.employee-login-form h2 {
+  text-align: center;
+  color: #4f46e5;
+  font-size: 27px;
+  margin-bottom: 20px;
+}
+
+.employee-login-form h1 {
+  text-align: center;
+  color: #1e1b4b;
+  font-size: 24px;
+  margin-bottom: 9px;
+}
+
+.employee-login-subtitle {
+  text-align: center;
+  color: #77749a;
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+/* COMPANY INFO */
+
+.employee-login-company {
+  padding: 13px;
+  margin-bottom: 20px;
+  background: #f1efff;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+}
+
+.employee-login-company h3 {
+  color: #5145cd;
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.employee-login-company p {
+  color: #77749a;
+  font-size: 12px;
+}
+
+/* FORM */
+
+.employee-login-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.employee-login-form label {
+  color: #37336b;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.employee-login-form input {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  background: #f8f7ff;
+  border: 1px solid #dedbff;
+  border-radius: 9px;
+  color: #25204f;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.employee-login-form input:focus {
+  outline: none;
+  border-color: #6254df;
+  box-shadow: 0 0 0 3px rgba(98, 84, 223, 0.1);
+}
+
+/* FORGOT PASSWORD */
+
+.employee-forgot-link {
+  display: block;
+  text-align: right;
+  color: #6254df;
+  font-size: 12px;
+  cursor: pointer;
+  margin: 0 0 12px;
+}
+
+.employee-forgot-link:hover {
+  text-decoration: underline;
+}
+
+/* LOGIN BUTTON */
+
+.employee-login-btn {
+  width: 100%;
+  height: 45px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(100deg, #4f46e5, #7c3aed);
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.employee-login-btn:hover {
+  background: linear-gradient(100deg, #4338ca, #6d28d9);
+}
+
+.employee-login-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* LINKS */
+
+.employee-login-links {
+  text-align: center;
+  margin-top: 22px;
+  color: #77749a;
+  font-size: 13px;
+}
+
+.employee-login-links span {
+  color: #6254df;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.employee-login-links span:hover {
+  text-decoration: underline;
+}
+
+.employee-login-back {
+  display: block;
+  margin: 20px auto 0;
+  background: none;
+  border: none;
+  color: #6254df;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ERROR */
+
+.employee-login-error {
+  color: #dc2626;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+  .employee-login-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-login-left {
+    padding: 30px;
+  }
+
+  .employee-login-left img {
+    max-height: 200px;
+  }
+
+  .employee-login-right {
+    padding: 35px 25px;
+  }
+}
+
+@media (max-width: 450px) {
+  .employee-login-container {
+    padding: 12px;
+  }
+
+  .employee-login-left,
+  .employee-login-right {
+    padding: 24px 18px;
+  }
+}
+/* Remove old extra TenantOS panel */
+.employee-login-container::before,
+.employee-login-container::after {
+  content: none !important;
+  display: none !important;
+}

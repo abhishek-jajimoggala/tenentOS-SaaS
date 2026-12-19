@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const adminSchema = new mongoose.Schema(
@@ -8,10 +9,22 @@ const adminSchema = new mongoose.Schema(
             trim: true
         },
 
+        companyName: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
         email: {
             type: String,
             required: true,
             lowercase: true,
+            trim: true
+        },
+
+        mobileNumber: {
+            type: String,
+            required: true,
             trim: true
         },
 
@@ -33,6 +46,11 @@ const adminSchema = new mongoose.Schema(
     {
         timestamps: true
     }
+);
+
+adminSchema.index(
+    { tenantId: 1 },
+    { unique: true }
 );
 
 const Admin = mongoose.model("Admin", adminSchema);

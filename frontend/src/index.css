@@ -1,0 +1,339 @@
+
+/* Global CSS */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #0b1120;
+  color: #ffffff;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+/* =========================
+   HOME PAGE
+========================= */
+
+.app-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0b1120, #172554);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Navbar */
+.navbar {
+  width: 100%;
+  padding: 22px 8%;
+  background: #111827;
+  border-bottom: 1px solid #263449;
+}
+
+.navbar h2 {
+  color: #60a5fa;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+/* Welcome Section */
+.welcome-section {
+  text-align: center;
+  margin-top: 75px;
+  padding: 20px;
+}
+
+.welcome-section h1 {
+  font-size: 38px;
+  margin-bottom: 15px;
+  color: #ffffff;
+}
+
+.welcome-section p {
+  color: #a5b4fc;
+  font-size: 17px;
+}
+
+/* Company Section */
+.company-section {
+  width: 90%;
+  max-width: 600px;
+  margin: 35px auto;
+  padding: 35px;
+  background: #172033;
+  border: 1px solid #334155;
+  border-radius: 15px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+.company-section form > label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #e2e8f0;
+}
+
+.company-section input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #0f172a;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+.company-section input:focus {
+  border-color: #3b82f6;
+}
+
+/* Access Options */
+.access-options {
+  display: flex;
+  gap: 18px;
+  margin: 25px 0;
+}
+
+.access-card {
+  flex: 1;
+  padding: 22px 15px;
+  text-align: center;
+  background: #1e293b;
+  border: 2px solid #334155;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.access-card h3 {
+  color: #ffffff;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+.access-card p {
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.access-card:hover {
+  border-color: #60a5fa;
+  transform: translateY(-3px);
+}
+
+.access-card.selected {
+  border-color: #3b82f6;
+  background: #1e3a8a;
+}
+
+/* Home Buttons */
+.company-section form button,
+.company-section > button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.company-section form button:hover,
+.company-section > button:hover {
+  background: #1d4ed8;
+}
+
+.company-section form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.company-section > button {
+  margin-top: 15px;
+  background: transparent;
+  border: 1px solid #3b82f6;
+  color: #93c5fd;
+}
+
+.company-section > button:hover {
+  background: #1e3a8a;
+}
+
+/* Error Message */
+.error-message {
+  color: #f87171;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+/* Footer */
+.app-container footer {
+  margin-top: auto;
+  padding: 22px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+  border-top: 1px solid #263449;
+}
+
+/* =========================
+   EMPLOYEE LOGIN & REGISTER
+========================= */
+
+.employee-login-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background: linear-gradient(135deg, #0b1120, #172554);
+}
+
+.employee-login-card {
+  width: 100%;
+  max-width: 450px;
+  padding: 35px;
+  background: #172033;
+  border: 1px solid #334155;
+  border-radius: 15px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+.employee-login-card h2 {
+  text-align: center;
+  color: #60a5fa;
+  margin-bottom: 20px;
+}
+
+.employee-login-card h1 {
+  text-align: center;
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.employee-login-card > p {
+  text-align: center;
+  color: #94a3b8;
+  margin-bottom: 20px;
+}
+
+.company-info {
+  padding: 15px;
+  margin-bottom: 20px;
+  background: #1e293b;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.company-info h3 {
+  color: #60a5fa;
+  margin-bottom: 7px;
+}
+
+.company-info p {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.employee-login-card form label {
+  display: block;
+  margin: 14px 0 8px;
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.employee-login-card form input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  background: #0f172a;
+  color: white;
+  outline: none;
+}
+
+.employee-login-card form input:focus {
+  border-color: #3b82f6;
+}
+
+.employee-login-card form button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 20px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.employee-login-card form button:hover {
+  background: #1d4ed8;
+}
+
+.forgot-password {
+  text-align: right;
+  margin-top: 12px;
+}
+
+.forgot-password a {
+  color: #60a5fa;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.back-button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  background: transparent;
+  color: #93c5fd;
+  border: 1px solid #3b82f6;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  background: #1e3a8a;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+  .welcome-section h1 {
+    font-size: 28px;
+  }
+
+  .company-section {
+    padding: 22px;
+  }
+
+  .access-options {
+    flex-direction: column;
+  }
+
+  .employee-login-card {
+    padding: 25px;
+  }
+}

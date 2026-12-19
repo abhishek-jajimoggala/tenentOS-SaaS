@@ -3,11 +3,14 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const SuperAdmin = require("../models/superAdminModel");
 
+// =====================================
+// 1. Super Admin Login
+// =====================================
+
 const superAdminLogin = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // Check required fields
         if (!email || !password) {
             return res.status(400).json({
                 success: false,
@@ -15,7 +18,6 @@ const superAdminLogin = async (req, res) => {
             });
         }
 
-        // Find Super Admin
         const superAdmin = await SuperAdmin.findOne({
             email: email.toLowerCase().trim()
         }).select("+password");
@@ -27,7 +29,6 @@ const superAdminLogin = async (req, res) => {
             });
         }
 
-        // Compare password
         const isMatch = await bcrypt.compare(
             password,
             superAdmin.password
@@ -40,7 +41,6 @@ const superAdminLogin = async (req, res) => {
             });
         }
 
-        // Generate JWT token
         const token = jwt.sign(
             {
                 superAdminId: superAdmin._id,
@@ -68,14 +68,32 @@ const superAdminLogin = async (req, res) => {
         });
     }
 };
+
+// =====================================
+// 2. Super Admin Dashboard
+// =====================================
+
 const superAdminDashboard = async (req, res) => {
     try {
+        const superAdmin = await SuperAdmin.findById(
+            req.superAdmin.superAdminId
+        );
+
+        if (!superAdmin) {
+            return res.status(404).json({
+                success: false,
+                message: "Super Admin not found"
+            });
+        }
+
         return res.status(200).json({
             success: true,
             message: "Super Admin Dashboard access granted",
             superAdmin: {
-                id: req.superAdmin.superAdminId,
-                role: req.superAdmin.role
+                id: superAdmin._id,
+                fullName: superAdmin.fullName,
+                email: superAdmin.email,
+                role: superAdmin.role
             }
         });
 
@@ -87,4 +105,11 @@ const superAdminDashboard = async (req, res) => {
     }
 };
 
-module.exports = { superAdminLogin,superAdminDashboard };
+// =====================================
+// Export Functions
+// =====================================
+
+module.exports = {
+    superAdminLogin,
+    superAdminDashboard
+};

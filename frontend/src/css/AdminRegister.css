@@ -1,0 +1,241 @@
+
+/* ADMIN REGISTRATION PAGE */
+
+.admin-register-container {
+  min-height: 100vh;
+  padding: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #eaf0ff, #f5efff);
+  font-family: Arial, sans-serif;
+}
+
+.admin-register-wrapper {
+  width: 100%;
+  max-width: 1100px;
+  min-height: 680px;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  background: white;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(35, 35, 90, 0.12);
+}
+
+/* LEFT PANEL */
+
+.admin-register-left {
+  background: linear-gradient(145deg, #172554, #4338ca, #7c3aed);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px;
+  overflow: hidden;
+}
+
+.admin-register-left h1 {
+  font-size: 34px;
+  line-height: 1.3;
+  margin-bottom: 18px;
+}
+
+.admin-register-left p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #e0e7ff;
+  margin-bottom: 25px;
+}
+
+.admin-register-left img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* RIGHT PANEL */
+
+.admin-register-right {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 35px;
+  background: #fff;
+}
+
+.admin-register-form {
+  width: 100%;
+  max-width: 430px;
+}
+
+.admin-register-form h2 {
+  text-align: center;
+  color: #4f46e5;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.admin-register-form h3 {
+  text-align: center;
+  color: #1e1b4b;
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+.admin-register-subtitle {
+  text-align: center;
+  color: #77749a;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+/* COMPANY INFORMATION */
+
+.admin-register-company {
+  padding: 12px;
+  background: #f1efff;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.admin-register-company h4 {
+  color: #5145cd;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.admin-register-company p {
+  color: #77749a;
+  font-size: 12px;
+}
+
+/* FORM */
+
+.admin-register-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-register-form label {
+  color: #37336b;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.admin-register-form input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  background: #f8f7ff;
+  border: 1px solid #dedbff;
+  border-radius: 8px;
+  color: #25204f;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.admin-register-form input:focus {
+  outline: none;
+  border-color: #6254df;
+  box-shadow: 0 0 0 3px rgba(98, 84, 223, 0.1);
+}
+
+.admin-register-form input::placeholder {
+  color: #aaa6c9;
+}
+
+/* REGISTER BUTTON */
+
+.admin-register-btn {
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(100deg, #4f46e5, #7c3aed);
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.admin-register-btn:hover {
+  background: linear-gradient(100deg, #4338ca, #6d28d9);
+}
+
+.admin-register-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* LINKS */
+
+.admin-register-links {
+  text-align: center;
+  margin-top: 17px;
+  color: #77749a;
+  font-size: 13px;
+}
+
+.admin-register-links span {
+  color: #6254df;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.admin-register-links span:hover {
+  text-decoration: underline;
+}
+
+.admin-register-back {
+  display: block;
+  margin: 15px auto 0;
+  background: none;
+  border: none;
+  color: #6254df;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ERROR */
+
+.admin-register-error {
+  color: #dc2626;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+  .admin-register-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-register-left {
+    padding: 30px;
+  }
+
+  .admin-register-left img {
+    max-height: 200px;
+  }
+
+  .admin-register-right {
+    padding: 30px 20px;
+  }
+}
+
+@media (max-width: 450px) {
+  .admin-register-container {
+    padding: 12px;
+  }
+
+  .admin-register-left,
+  .admin-register-right {
+    padding: 22px 18px;
+  }
+}

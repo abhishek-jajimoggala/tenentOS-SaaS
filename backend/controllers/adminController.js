@@ -1,26 +1,86 @@
 
 const Admin = require("../models/adminModel");
 const Tenant = require("../models/tenantModel");
+const Employee = require("../models/employeeModel");
+const OTP = require("../models/otpModel");
+
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 
-// Create Admin
+// =====================================
+// Common Helper Functions
+// =====================================
+
+const normalizeEmail = (email) => {
+    if (typeof email !== "string") return "";
+    return email.trim().toLowerCase();
+};
+
+const hashOTP = (otp) => {
+    return crypto.createHash("sha256").update(otp).digest("hex");
+};
+
+const isValidEmail = (email) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+};
+
+// =====================================
+// 1. Create Admin (Registration)
+// =====================================
+
 const createAdmin = async (req, res) => {
     try {
-        const { fullName, email, password } = req.body;
+        const {
+            fullName,
+            companyName,
+            email,
+            mobileNumber,
+            password,
+            confirmPassword
+        } = req.body;
 
-        // Check required fields
-        if (!fullName || !email || !password) {
+        if (
+            !fullName || !companyName || !email ||
+            !mobileNumber || !password || !confirmPassword
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "All fields are required"
             });
         }
 
-        // Get tenant ID from middleware
+        if (password !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Passwords do not match"
+            });
+        }
+
+        if (password.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must contain at least 8 characters"
+            });
+        }
+
+        if (!/^[0-9]{10}$/.test(mobileNumber)) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid 10-digit mobile number"
+            });
+        }
+
+        const normalizedEmail = normalizeEmail(email);
         const tenantId = req.tenantId;
 
-        // Check whether tenant exists
+        if (!tenantId) {
+            return res.status(400).json({
+                success: false,
+                message: "Tenant information is missing"
+            });
+        }
+
         const tenant = await Tenant.findOne({ tenantId });
 
         if (!tenant) {
@@ -30,7 +90,16 @@ const createAdmin = async (req, res) => {
             });
         }
 
-        // Check whether admin already exists for this company
+        if (
+            tenant.companyName.trim().toLowerCase() !==
+            companyName.trim().toLowerCase()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Company name does not match the selected tenant"
+            });
+        }
+
         const existingAdmin = await Admin.findOne({ tenantId });
 
         if (existingAdmin) {
@@ -40,9 +109,8 @@ const createAdmin = async (req, res) => {
             });
         }
 
-        // Check whether email already exists
         const existingEmail = await Admin.findOne({
-            email: email.toLowerCase()
+            email: normalizedEmail
         });
 
         if (existingEmail) {
@@ -52,13 +120,13 @@ const createAdmin = async (req, res) => {
             });
         }
 
-        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create admin
         const admin = new Admin({
-            fullName,
-            email: email.toLowerCase(),
+            fullName: fullName.trim(),
+            companyName: tenant.companyName,
+            email: normalizedEmail,
+            mobileNumber: mobileNumber.trim(),
             password: hashedPassword,
             tenantId
         });
@@ -67,11 +135,18 @@ const createAdmin = async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            message: "Admin created successfully"
+            message: "Admin registered successfully"
         });
 
     } catch (error) {
-        console.log("Admin Creation Error:", error.message);
+        console.log("Admin Registration Error:", error.message);
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Admin already registered for this company"
+            });
+        }
 
         return res.status(500).json({
             success: false,
@@ -80,13 +155,14 @@ const createAdmin = async (req, res) => {
     }
 };
 
+// =====================================
+// 2. Admin Login
+// =====================================
 
-// Admin Login
 const adminLogin = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // Check required fields
         if (!email || !password) {
             return res.status(400).json({
                 success: false,
@@ -94,9 +170,10 @@ const adminLogin = async (req, res) => {
             });
         }
 
-        // Find admin using email and tenant ID
+        const normalizedEmail = normalizeEmail(email);
+
         const admin = await Admin.findOne({
-            email: email.toLowerCase(),
+            email: normalizedEmail,
             tenantId: req.tenantId
         });
 
@@ -107,7 +184,6 @@ const adminLogin = async (req, res) => {
             });
         }
 
-        // Compare entered password with hashed password
         const isPasswordCorrect = await bcrypt.compare(
             password,
             admin.password
@@ -120,17 +196,10 @@ const adminLogin = async (req, res) => {
             });
         }
 
-        // Check JWT secret
-        console.log(
-            "JWT Secret Loaded During Login:",
-            Boolean(process.env.JWT_SECRET)
-        );
-
         if (!process.env.JWT_SECRET) {
             throw new Error("JWT_SECRET is not configured");
         }
 
-        // Generate JWT Token
         const token = jwt.sign(
             {
                 adminId: admin._id,
@@ -138,21 +207,21 @@ const adminLogin = async (req, res) => {
                 role: admin.role
             },
             process.env.JWT_SECRET,
-            {
-                expiresIn: "1d"
-            }
+            { expiresIn: "1d" }
         );
 
-        // Send login response
         return res.status(200).json({
             success: true,
             message: "Admin login successful",
-            token: token,
+            token,
             admin: {
                 id: admin._id,
                 fullName: admin.fullName,
+                companyName: admin.companyName,
                 email: admin.email,
-                tenantId: admin.tenantId
+                mobileNumber: admin.mobileNumber,
+                tenantId: admin.tenantId,
+                role: admin.role
             }
         });
 
@@ -166,9 +235,414 @@ const adminLogin = async (req, res) => {
     }
 };
 
+// =====================================
+// 3. Admin Dashboard
+// =====================================
 
-// Export functions
+const getAdminDashboard = async (req, res) => {
+    try {
+        const admin = await Admin.findOne({
+            _id: req.admin.adminId,
+            tenantId: req.tenantId
+        }).select("-password");
+
+        if (!admin) {
+            return res.status(404).json({
+                success: false,
+                message: "Admin not found"
+            });
+        }
+
+        const tenant = await Tenant.findOne({
+            tenantId: admin.tenantId
+        });
+
+        if (!tenant) {
+            return res.status(404).json({
+                success: false,
+                message: "Company not found"
+            });
+        }
+
+        const totalEmployees = await Employee.countDocuments({
+            tenantId: admin.tenantId
+        });
+
+        const activeEmployees = await Employee.countDocuments({
+            tenantId: admin.tenantId,
+            status: "active"
+        });
+
+        const recentEmployees = await Employee.find({
+            tenantId: admin.tenantId
+        })
+            .select("employeeId fullName username email role status")
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .lean();
+
+        return res.status(200).json({
+            success: true,
+            message: "Admin dashboard loaded successfully",
+            companyName: tenant.companyName,
+            tenantId: tenant.tenantId,
+            subdomain: tenant.subdomain,
+            admin: {
+                fullName: admin.fullName,
+                email: admin.email,
+                mobileNumber: admin.mobileNumber,
+                role: admin.role
+            },
+            totalEmployees,
+            activeEmployees,
+            recentEmployees: recentEmployees.map((emp) => ({
+                employeeId: emp.employeeId || "Not Generated",
+                name: emp.fullName || emp.username || emp.email,
+                role: emp.role || "Worker",
+                status: emp.status
+            }))
+        });
+
+    } catch (error) {
+        console.log("Admin Dashboard Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to load Admin Dashboard"
+        });
+    }
+};
+
+// =====================================
+// 4. Admin Forgot Password - Generate OTP
+// =====================================
+
+const adminForgotPassword = async (req, res) => {
+    try {
+        const normalizedEmail = normalizeEmail(req.body.email);
+
+        if (!normalizedEmail || !isValidEmail(normalizedEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid email is required"
+            });
+        }
+
+        const admin = await Admin.findOne({
+            email: normalizedEmail,
+            tenantId: req.tenantId
+        });
+
+        // Generic response prevents revealing whether an account exists.
+        if (!admin) {
+            return res.status(200).json({
+                success: true,
+                message: "If the account exists, an OTP has been generated"
+            });
+        }
+
+        const otp = crypto.randomInt(100000, 1000000).toString();
+
+        await OTP.deleteMany({
+            adminId: admin._id,
+            tenantId: req.tenantId,
+            purpose: "admin-forgot-password"
+        });
+
+        await OTP.create({
+            email: admin.email,
+            tenantId: req.tenantId,
+            adminId: admin._id,
+            employeeId: null,
+            otpHash: hashOTP(otp),
+            purpose: "admin-forgot-password",
+            expiresAt: new Date(Date.now() + 5 * 60 * 1000)
+        });
+
+        if (process.env.NODE_ENV !== "production") {
+            console.log("Admin Password Reset OTP:", otp);
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "If the account exists, an OTP has been generated"
+        });
+
+    } catch (error) {
+        console.log("Admin Forgot Password Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to generate password reset OTP"
+        });
+    }
+};
+
+// =====================================
+// 5. Verify Admin Forgot Password OTP
+// =====================================
+
+const verifyAdminForgotPasswordOTP = async (req, res) => {
+    try {
+        const { otp } = req.body;
+        const normalizedEmail = normalizeEmail(req.body.email);
+
+        if (!normalizedEmail || !otp) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and OTP are required"
+            });
+        }
+
+        if (!/^\d{6}$/.test(String(otp))) {
+            return res.status(400).json({
+                success: false,
+                message: "OTP must contain 6 digits"
+            });
+        }
+
+        const admin = await Admin.findOne({
+            email: normalizedEmail,
+            tenantId: req.tenantId
+        });
+
+        if (!admin) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid or expired OTP"
+            });
+        }
+
+        const otpRecord = await OTP.findOne({
+            email: normalizedEmail,
+            tenantId: req.tenantId,
+            adminId: admin._id,
+            purpose: "admin-forgot-password",
+            verified: false,
+            verificationStatus: "pending"
+        })
+            .sort({ createdAt: -1 })
+            .select("+otpHash");
+
+        if (!otpRecord) {
+            return res.status(404).json({
+                success: false,
+                message: "OTP not found. Generate a new OTP"
+            });
+        }
+
+        if (otpRecord.expiresAt <= new Date()) {
+            await OTP.deleteOne({ _id: otpRecord._id });
+
+            return res.status(400).json({
+                success: false,
+                message: "OTP expired. Generate a new OTP"
+            });
+        }
+
+        if (otpRecord.attempts >= 5) {
+            await OTP.deleteOne({ _id: otpRecord._id });
+
+            return res.status(429).json({
+                success: false,
+                message: "Maximum OTP attempts reached"
+            });
+        }
+
+        if (hashOTP(String(otp)) !== otpRecord.otpHash) {
+            const updatedOTP = await OTP.findOneAndUpdate(
+                {
+                    _id: otpRecord._id,
+                    verificationStatus: "pending",
+                    verified: false,
+                    attempts: { $lt: 5 }
+                },
+                {
+                    $inc: { attempts: 1 }
+                },
+                { new: true }
+            );
+
+            if (!updatedOTP) {
+                return res.status(409).json({
+                    success: false,
+                    message: "OTP is no longer valid"
+                });
+            }
+
+            if (updatedOTP.attempts >= 5) {
+                await OTP.deleteOne({ _id: updatedOTP._id });
+
+                return res.status(429).json({
+                    success: false,
+                    message: "Maximum OTP attempts reached"
+                });
+            }
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid OTP"
+            });
+        }
+
+        const verifiedOTP = await OTP.findOneAndUpdate(
+            {
+                _id: otpRecord._id,
+                verificationStatus: "pending",
+                verified: false,
+                expiresAt: { $gt: new Date() },
+                attempts: { $lt: 5 }
+            },
+            {
+                $set: {
+                    verified: true,
+                    verificationStatus: "verified"
+                }
+            },
+            { new: true }
+        );
+
+        if (!verifiedOTP) {
+            return res.status(409).json({
+                success: false,
+                message: "OTP is no longer valid. Generate a new OTP"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "OTP verified successfully. You can now reset your password"
+        });
+
+    } catch (error) {
+        console.log("Admin OTP Verification Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "OTP verification failed"
+        });
+    }
+};
+
+// =====================================
+// 6. Reset Admin Password
+// =====================================
+
+const resetAdminPassword = async (req, res) => {
+    try {
+        const {
+            email,
+            newPassword,
+            confirmPassword
+        } = req.body;
+
+        const normalizedEmail = normalizeEmail(email);
+
+        if (!normalizedEmail || !newPassword || !confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and both password fields are required"
+            });
+        }
+
+        if (
+            typeof newPassword !== "string" ||
+            typeof confirmPassword !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid password values"
+            });
+        }
+
+        if (newPassword !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Passwords do not match"
+            });
+        }
+
+        if (newPassword.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must contain at least 8 characters"
+            });
+        }
+
+        // Claim verified OTP so it cannot be reused.
+        const otpRecord = await OTP.findOneAndUpdate(
+            {
+                email: normalizedEmail,
+                tenantId: req.tenantId,
+                purpose: "admin-forgot-password",
+                verified: true,
+                verificationStatus: "verified",
+                expiresAt: { $gt: new Date() }
+            },
+            {
+                $set: {
+                    verificationStatus: "processing"
+                }
+            },
+            {
+                new: true,
+                sort: { createdAt: -1 }
+            }
+        );
+
+        if (!otpRecord) {
+            return res.status(400).json({
+                success: false,
+                message: "Please verify your OTP before resetting password"
+            });
+        }
+
+        const admin = await Admin.findOne({
+            _id: otpRecord.adminId,
+            email: normalizedEmail,
+            tenantId: req.tenantId
+        });
+
+        if (!admin) {
+            await OTP.deleteOne({ _id: otpRecord._id });
+
+            return res.status(404).json({
+                success: false,
+                message: "Admin account not found"
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        admin.password = hashedPassword;
+        await admin.save();
+
+        await OTP.deleteOne({ _id: otpRecord._id });
+
+        return res.status(200).json({
+            success: true,
+            message: "Password reset successfully. Please login with your new password"
+        });
+
+    } catch (error) {
+        console.log("Admin Password Reset Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Password reset failed"
+        });
+    }
+};
+
+// =====================================
+// Export Controller Functions
+// =====================================
+
 module.exports = {
     createAdmin,
-    adminLogin
+    adminLogin,
+    getAdminDashboard,
+    adminForgotPassword,
+    verifyAdminForgotPasswordOTP,
+    resetAdminPassword
 };

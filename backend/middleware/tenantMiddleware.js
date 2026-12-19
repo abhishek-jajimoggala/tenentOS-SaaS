@@ -3,25 +3,36 @@ const Tenant = require("../models/tenantModel");
 
 const tenantMiddleware = async (req, res, next) => {
     try {
-        // Get hostname from request
-        const hostname = req.hostname;
+        // Get company subdomain from frontend request header
+        let subdomain = req.headers["x-tenant-subdomain"];
 
-        // Split hostname using dot
-        const parts = hostname.split(".");
+        // Fallback: identify tenant using request hostname
+        if (!subdomain) {
+            const hostname = req.hostname.toLowerCase();
 
-        // Check valid localhost subdomain
-        if (parts.length !== 2 || parts[1] !== "localhost" || !parts[0]) {
+            if (hostname.endsWith(".tenant.com")) {
+                subdomain = hostname.replace(".tenant.com", "");
+            } 
+            else if (hostname.endsWith(".localhost")) {
+                subdomain = hostname.replace(".localhost", "");
+            }
+        }
+
+        // Validate subdomain
+        if (!subdomain || !/^[a-z0-9-]+$/i.test(subdomain)) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid tenant hostname"
+                message: "Invalid tenant subdomain"
             });
         }
 
-        // Get company subdomain
-        const subdomain = parts[0].toLowerCase();
+        // Normalize subdomain
+        subdomain = subdomain.trim().toLowerCase();
 
         // Find company in Master Database
-        const tenant = await Tenant.findOne({ subdomain: subdomain });
+        const tenant = await Tenant.findOne({
+            subdomain: subdomain
+        });
 
         // Check whether company exists
         if (!tenant) {
@@ -39,14 +50,14 @@ const tenantMiddleware = async (req, res, next) => {
             });
         }
 
-        // Store company details in request
+        // Store tenant details in request
         req.tenant = tenant;
         req.tenantId = tenant.tenantId;
 
         console.log("Company:", tenant.companyName);
         console.log("Tenant ID:", tenant.tenantId);
+        console.log("Subdomain:", tenant.subdomain);
 
-        // Allow next middleware or route to execute
         next();
 
     } catch (error) {
