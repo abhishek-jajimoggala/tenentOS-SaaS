@@ -1,4 +1,5 @@
 
+
 const Tenant = require("../models/tenantModel");
 const TenantCounter = require("../models/tenantCounterModel");
 
@@ -35,7 +36,7 @@ const createTenant = async (req, res) => {
         } else {
             counter = new TenantCounter({
                 _id: "tenantId",
-                seq: 3
+                seq: 1
             });
         }
 

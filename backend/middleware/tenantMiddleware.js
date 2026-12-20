@@ -1,6 +1,6 @@
 
 const Tenant = require("../models/tenantModel");
-
+const getTenantConnection = require("../config/tenantDB");
 const tenantMiddleware = async (req, res, next) => {
     try {
         // Get hostname from request
@@ -43,6 +43,10 @@ const tenantMiddleware = async (req, res, next) => {
         req.tenant = tenant;
         req.tenantId = tenant.tenantId;
 
+        
+                // Connect to company's separate database
+        const tenantConnection = await getTenantConnection(tenant.tenantId);
+        req.tenantConnection = tenantConnection;
         console.log("Company:", tenant.companyName);
         console.log("Tenant ID:", tenant.tenantId);
 
