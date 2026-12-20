@@ -53,7 +53,7 @@ const writeUsers = (users) =>
 export const getCompany = (subdomain) =>
   COMPANIES.find((c) => c.subdomain === subdomain);
 
-export const registerUser = ({ name, email, password, subdomain }) => {
+export const registerUser = ({ name, email, password, subdomain, role = "employee" }) => {
   if (!getCompany(subdomain)) throw new Error("Company not found");
 
   const users = readUsers();
@@ -68,6 +68,7 @@ export const registerUser = ({ name, email, password, subdomain }) => {
     email: email.toLowerCase(),
     password,
     subdomain,
+    role,                       // NEW
   });
   writeUsers(users);
 };

@@ -1,21 +1,25 @@
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import DashboardShell from "./dashboards/DashboardShell";
+import AdminDashboard from "./dashboards/AdminDashboard";
+import ManagerDashboard from "./dashboards/ManagerDashboard";
+import EmployeeDashboard from "./dashboards/EmployeeDashboard";
+import "./dashboards/dashboard.css";
+
+const PAGES = {
+  admin: AdminDashboard,
+  manager: ManagerDashboard,
+  employee: EmployeeDashboard,
+};
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { company } = useOutletContext();
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    logout();
-    navigate(`/${user.subdomain}/login`);
-  };
+  const Page = PAGES[user.role] ?? EmployeeDashboard;
 
   return (
-    <div className="dashboard-page">
-      <h1>Welcome to {company.name} Dashboard</h1>
-      <p>Hello, {user.name}. Your company workspace is ready.</p>
-      <button onClick={handleLogout}>Logout</button>
-    </div>
+    <DashboardShell user={user} company={company}>
+      <Page user={user} company={company} />
+    </DashboardShell>
   );
 }

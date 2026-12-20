@@ -7,7 +7,12 @@ export default function Register() {
   const { company } = useOutletContext();
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({ name: "", email: "", password: "" });
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    role: "employee",          // NEW: default role
+  });
   const [error, setError] = useState("");
 
   const handleChange = (e) =>
@@ -17,7 +22,7 @@ export default function Register() {
     e.preventDefault();
     setError("");
     try {
-      registerUser({ ...formData, subdomain });
+      registerUser({ ...formData, subdomain });   // role goes along automatically
       alert("Registration successful. Please login.");
       navigate(`/${subdomain}/login`);
     } catch (err) {
@@ -27,7 +32,7 @@ export default function Register() {
 
   return (
     <div className="login-card">
-      <h1>Employee Registration</h1>
+      <h1>Registration</h1>
       <p>Join {company.name}</p>
 
       <form onSubmit={handleSubmit}>
@@ -55,6 +60,14 @@ export default function Register() {
           required
           minLength={6}
         />
+
+        {/* NEW: role dropdown */}
+        <select name="role" value={formData.role} onChange={handleChange}>
+          <option value="employee">Employee</option>
+          <option value="manager">Manager</option>
+          <option value="admin">Company Admin</option>
+        </select>
+
         {error && <p className="error-message">{error}</p>}
         <button type="submit">Register</button>
       </form>
