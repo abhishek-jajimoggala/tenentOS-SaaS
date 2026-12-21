@@ -2,12 +2,38 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import '../css/AdminDashboard.css';
+import '../css/AuthBackground.css';
+
+const themes = {
+  blue: { name: 'Blue', primary: '#2563eb', sidebar: '#172554', background: '#eff6ff' },
+  red: { name: 'Red', primary: '#dc2626', sidebar: '#7f1d1d', background: '#fef2f2' },
+  purple: { name: 'Purple', primary: '#9333ea', sidebar: '#581c87', background: '#faf5ff' },
+  green: { name: 'Green', primary: '#16a34a', sidebar: '#14532d', background: '#f0fdf4' },
+  orange: { name: 'Orange', primary: '#ea580c', sidebar: '#7c2d12', background: '#fff7ed' },
+  teal: { name: 'Teal', primary: '#0d9488', sidebar: '#134e4a', background: '#f0fdfa' },
+  dark: { name: 'Dark', primary: '#475569', sidebar: '#0f172a', background: '#e2e8f0' },
+};
+
+const menuItems = [
+  { name: 'Dashboard', icon: '⌂' },
+  { name: 'Employees', icon: '♙' },
+  { name: 'Leave Requests', icon: '▣' },
+  { name: 'Tasks', icon: '☑' },
+  { name: 'Roles & Permissions', icon: '♢' },
+  { name: 'Billing & Invoices', icon: '₹' },
+  { name: 'Departments', icon: '▤' },
+  { name: 'Projects', icon: '▥' },
+  { name: 'Reports', icon: '▧' },
+  { name: 'Settings', icon: '⚙' },
+];
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [activePage, setActivePage] = useState('Dashboard');
 
   const [dashboardData, setDashboardData] = useState({
     companyName: '',
@@ -17,7 +43,12 @@ const AdminDashboard = () => {
     totalEmployees: 0,
     activeEmployees: 0,
     recentEmployees: [],
+    theme: 'blue',
   });
+
+  const [selectedTheme, setSelectedTheme] = useState('blue');
+  const [savingTheme, setSavingTheme] = useState(false);
+  const [themeMessage, setThemeMessage] = useState('');
 
   useEffect(() => {
     const fetchDashboard = async () => {
@@ -27,18 +58,15 @@ const AdminDashboard = () => {
 
         const response = await api.get('/admin/dashboard');
 
-        console.log('DASHBOARD API RESPONSE:', response.data);
-
         if (response.data) {
           setDashboardData(prev => ({
             ...prev,
             ...response.data,
           }));
+
+          setSelectedTheme(response.data.theme || 'blue');
         }
-
       } catch (err) {
-        console.error('DASHBOARD API ERROR:', err);
-
         setError(
           err.response?.data?.message ||
           err.message ||
@@ -52,316 +80,293 @@ const AdminDashboard = () => {
     fetchDashboard();
   }, []);
 
+  const currentTheme = themes[selectedTheme] || themes.blue;
+
+  const handleSaveTheme = async () => {
+    try {
+      setSavingTheme(true);
+      setThemeMessage('');
+
+      const token = localStorage.getItem('adminToken');
+
+      const response = await api.put(
+        '/tenants/theme',
+        { theme: selectedTheme },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'x-tenant-subdomain': dashboardData.subdomain,
+          },
+        }
+      );
+
+      if (response.data.success) {
+        setDashboardData(prev => ({
+          ...prev,
+          theme: selectedTheme,
+        }));
+
+        setThemeMessage('Company theme updated successfully!');
+      }
+    } catch (err) {
+      setThemeMessage(
+        err.response?.data?.message ||
+        'Unable to update company theme.'
+      );
+    } finally {
+      setSavingTheme(false);
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     localStorage.removeItem('admin');
     navigate('/admin-login');
   };
 
+  const renderThemeSettings = () => (
+    <section className="admin-panel">
+      <h2>Company Theme Settings</h2>
+      <p>Select a theme for your company's dashboard.</p>
+
+      <div className="admin-theme-grid">
+        {Object.keys(themes).map(themeKey => (
+          <button
+            key={themeKey}
+            className={`admin-theme-option ${
+              selectedTheme === themeKey ? 'selected' : ''
+            }`}
+            onClick={() => {
+              setSelectedTheme(themeKey);
+              setThemeMessage('');
+            }}
+          >
+            <span
+              className="admin-theme-circle"
+              style={{ background: themes[themeKey].primary }}
+            />
+            {themes[themeKey].name}
+          </button>
+        ))}
+      </div>
+
+      <button
+        className="admin-primary-btn"
+        onClick={handleSaveTheme}
+        disabled={savingTheme}
+      >
+        {savingTheme ? 'Saving...' : 'Save Theme'}
+      </button>
+
+      {themeMessage && (
+        <p className={
+          themeMessage.includes('successfully')
+            ? 'admin-success'
+            : 'admin-error'
+        }>
+          {themeMessage}
+        </p>
+      )}
+    </section>
+  );
+
+  const renderDashboard = () => (
+    <>
+      <section className="admin-company-card">
+        <h2>{dashboardData.companyName || 'Company Details'}</h2>
+        <p>Tenant ID: <strong>{dashboardData.tenantId || 'N/A'}</strong></p>
+        <p>Subdomain: <strong>{dashboardData.subdomain || 'N/A'}</strong></p>
+      </section>
+
+      <div className="admin-stats-grid">
+        <div className="admin-stat-card">
+          <span>Total Employees</span>
+          <h2>{dashboardData.totalEmployees}</h2>
+        </div>
+
+        <div className="admin-stat-card">
+          <span>Active Employees</span>
+          <h2 className="green-text">{dashboardData.activeEmployees}</h2>
+        </div>
+
+        <div className="admin-stat-card">
+          <span>Inactive / Pending</span>
+          <h2 className="orange-text">
+            {Math.max(
+              0,
+              dashboardData.totalEmployees - dashboardData.activeEmployees
+            )}
+          </h2>
+        </div>
+      </div>
+
+      <section className="admin-panel">
+        <div className="admin-panel-header">
+          <h2>Recent Employees</h2>
+          <button
+            className="admin-outline-btn"
+            onClick={() => setActivePage('Employees')}
+          >
+            View Employees
+          </button>
+        </div>
+
+        {dashboardData.recentEmployees.length === 0 ? (
+          <p>No employees registered yet.</p>
+        ) : (
+          <div className="admin-table-wrapper">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Employee ID</th>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dashboardData.recentEmployees.map((emp, index) => (
+                  <tr key={emp.employeeId || index}>
+                    <td>{emp.employeeId || 'Not Generated'}</td>
+                    <td>{emp.name || emp.fullName || 'N/A'}</td>
+                    <td>{emp.role || 'Worker'}</td>
+                    <td>
+                      <span className="admin-status">
+                        {emp.status || 'N/A'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
+  );
+
+  const renderEmployees = () => (
+    <section className="admin-panel">
+      <h2>Employees</h2>
+      <p>Employee overview from the dashboard API.</p>
+      <div className="admin-stats-grid">
+        <div className="admin-stat-card">
+          <span>Total Employees</span>
+          <h2>{dashboardData.totalEmployees}</h2>
+        </div>
+        <div className="admin-stat-card">
+          <span>Active Employees</span>
+          <h2 className="green-text">{dashboardData.activeEmployees}</h2>
+        </div>
+      </div>
+      <p>Detailed employee management can be connected to your employee APIs.</p>
+    </section>
+  );
+
+  const renderPlaceholder = () => (
+    <section className="admin-panel admin-placeholder">
+      <div className="admin-placeholder-icon">▤</div>
+      <h2>{activePage}</h2>
+      <p>
+        This module is ready for UI integration.
+        Backend functionality and API connection will be added next.
+      </p>
+    </section>
+  );
+
   return (
-    <div style={styles.page}>
-
-      {/* Sidebar */}
-      <aside style={styles.sidebar}>
-        <h2 style={styles.logo}>TenantOS</h2>
-        <p style={styles.sidebarText}>ADMIN PANEL</p>
-
-        <div style={styles.activeMenu}>Dashboard</div>
-
-        <div
-          style={styles.menu}
-          onClick={() => navigate('/admin/employees')}
-        >
-          Employees
+    <div
+      className="admin-layout"
+      style={{
+        '--admin-primary': currentTheme.primary,
+        '--admin-sidebar': currentTheme.sidebar,
+        '--admin-background': currentTheme.background,
+      }}
+    >
+      <aside className="admin-sidebar">
+        <div className="admin-brand">
+          <div className="admin-brand-icon">T</div>
+          <div>
+            <h2>TenantOS</h2>
+            <span>Company Workspace</span>
+          </div>
         </div>
 
-        <div
-          style={styles.menu}
-          onClick={() => navigate('/admin/roles')}
-        >
-          Roles & Permissions
-        </div>
+        <p className="admin-sidebar-label">ADMIN PANEL</p>
 
-        <button style={styles.logoutBtn} onClick={handleLogout}>
-          Logout
-        </button>
+        <nav className="admin-menu">
+          {menuItems.map(item => (
+            <button
+              key={item.name}
+              className={`admin-menu-item ${
+                activePage === item.name ? 'active' : ''
+              }`}
+              onClick={() => setActivePage(item.name)}
+            >
+              <span className="admin-menu-icon">{item.icon}</span>
+              {item.name}
+            </button>
+          ))}
+        </nav>
+
+        <div className="admin-sidebar-bottom">
+          <div className="admin-sidebar-user">
+            <div className="admin-avatar">
+              {(dashboardData.admin?.fullName || 'A').charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <strong>
+                {dashboardData.admin?.fullName || 'Company Admin'}
+              </strong>
+              <span>Administrator</span>
+            </div>
+          </div>
+
+          <button className="admin-logout-btn" onClick={handleLogout}>
+            ⇥ Logout
+          </button>
+        </div>
       </aside>
 
-      {/* Main Content */}
-      <main style={styles.main}>
-
-        <header style={styles.header}>
+      <main className="admin-main">
+        <header className="admin-topbar">
           <div>
-            <h1 style={styles.heading}>Dashboard Overview</h1>
-            <p style={styles.subText}>
-              Manage your company and employees
+            <h1>{activePage}</h1>
+            <p>
+              {dashboardData.companyName || 'Manage your company workspace'}
             </p>
           </div>
 
-          <div style={styles.adminInfo}>
-            <strong>
-              {dashboardData.admin?.fullName || 'Company Admin'}
-            </strong>
-            <span>Administrator</span>
+          <div className="admin-topbar-profile">
+            <div className="admin-avatar">
+              {(dashboardData.admin?.fullName || 'A').charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <strong>
+                {dashboardData.admin?.fullName || 'Company Admin'}
+              </strong>
+              <span>Company Administrator</span>
+            </div>
           </div>
         </header>
 
-        {loading && (
-          <p style={styles.info}>Loading dashboard data...</p>
-        )}
+        {loading && <p className="admin-loading">Loading dashboard data...</p>}
 
-        {error && (
-          <div style={styles.error}>
-            {error}
-          </div>
-        )}
+        {error && <div className="admin-error-box">{error}</div>}
 
         {!loading && !error && (
-          <>
-            {/* Company Details */}
-            <section style={styles.companyCard}>
-              <h2>
-                {dashboardData.companyName || 'Company Details'}
-              </h2>
+          <div className="admin-content">
+            {activePage === 'Dashboard' && renderDashboard()}
+            {activePage === 'Employees' && renderEmployees()}
+            {activePage === 'Settings' && renderThemeSettings()}
 
-              <p>
-                Tenant ID: <strong>{dashboardData.tenantId || 'N/A'}</strong>
-              </p>
-
-              <p>
-                Subdomain: <strong>{dashboardData.subdomain || 'N/A'}</strong>
-              </p>
-            </section>
-
-            {/* Statistics */}
-            <section style={styles.statsGrid}>
-
-              <div style={styles.statCard}>
-                <p>Total Employees</p>
-                <h2>{dashboardData.totalEmployees}</h2>
-              </div>
-
-              <div style={styles.statCard}>
-                <p>Active Employees</p>
-                <h2 style={{ color: '#16a34a' }}>
-                  {dashboardData.activeEmployees}
-                </h2>
-              </div>
-
-              <div style={styles.statCard}>
-                <p>Inactive / Pending</p>
-                <h2 style={{ color: '#d97706' }}>
-                  {Math.max(
-                    0,
-                    dashboardData.totalEmployees -
-                    dashboardData.activeEmployees
-                  )}
-                </h2>
-              </div>
-
-            </section>
-
-            {/* Recent Employees */}
-            <section style={styles.section}>
-              <h2 style={styles.sectionTitle}>Recent Employees</h2>
-
-              {dashboardData.recentEmployees.length === 0 ? (
-                <p style={styles.subText}>
-                  No employees registered yet.
-                </p>
-              ) : (
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={styles.table}>
-                    <thead>
-                      <tr>
-                        <th style={styles.th}>Employee ID</th>
-                        <th style={styles.th}>Name</th>
-                        <th style={styles.th}>Role</th>
-                        <th style={styles.th}>Status</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {dashboardData.recentEmployees.map((emp, index) => (
-                        <tr key={emp.employeeId || index}>
-                          <td style={styles.td}>
-                            {emp.employeeId || 'Not Generated'}
-                          </td>
-
-                          <td style={styles.td}>
-                            {emp.name || 'N/A'}
-                          </td>
-
-                          <td style={styles.td}>
-                            {emp.role || 'Worker'}
-                          </td>
-
-                          <td style={styles.td}>
-                            {emp.status || 'N/A'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          </>
+            {!['Dashboard', 'Employees', 'Settings'].includes(activePage) &&
+              renderPlaceholder()}
+          </div>
         )}
-
       </main>
     </div>
   );
-};
-
-const styles = {
-  page: {
-    display: 'flex',
-    minHeight: '100vh',
-    background: '#f4f6fb',
-    fontFamily: 'Arial, sans-serif',
-    color: '#1f2937',
-  },
-
-  sidebar: {
-    width: '230px',
-    background: '#172554',
-    color: 'white',
-    padding: '25px 18px',
-    display: 'flex',
-    flexDirection: 'column',
-    flexShrink: 0,
-  },
-
-  logo: {
-    fontSize: '25px',
-    margin: '0 0 35px',
-  },
-
-  sidebarText: {
-    fontSize: '11px',
-    color: '#94a3b8',
-    letterSpacing: '2px',
-  },
-
-  activeMenu: {
-    background: '#2563eb',
-    padding: '13px',
-    borderRadius: '7px',
-    marginTop: '12px',
-  },
-
-  menu: {
-    padding: '13px',
-    cursor: 'pointer',
-    marginTop: '8px',
-    borderRadius: '7px',
-  },
-
-  logoutBtn: {
-    marginTop: 'auto',
-    padding: '12px',
-    border: '1px solid #64748b',
-    borderRadius: '7px',
-    background: 'transparent',
-    color: 'white',
-    cursor: 'pointer',
-  },
-
-  main: {
-    flex: 1,
-    padding: '30px',
-    minWidth: 0,
-  },
-
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: '15px',
-    marginBottom: '25px',
-    flexWrap: 'wrap',
-  },
-
-  heading: {
-    margin: 0,
-    fontSize: '27px',
-  },
-
-  subText: {
-    color: '#64748b',
-    fontSize: '14px',
-  },
-
-  adminInfo: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '5px',
-    fontSize: '14px',
-  },
-
-  companyCard: {
-    background: 'white',
-    padding: '22px',
-    borderRadius: '12px',
-    border: '1px solid #e5e7eb',
-    marginBottom: '22px',
-  },
-
-  statsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-    gap: '18px',
-    marginBottom: '25px',
-  },
-
-  statCard: {
-    background: 'white',
-    padding: '22px',
-    borderRadius: '12px',
-    border: '1px solid #e5e7eb',
-  },
-
-  section: {
-    background: 'white',
-    padding: '22px',
-    borderRadius: '12px',
-    border: '1px solid #e5e7eb',
-  },
-
-  sectionTitle: {
-    fontSize: '19px',
-    marginTop: 0,
-  },
-
-  table: {
-    width: '100%',
-    borderCollapse: 'collapse',
-    textAlign: 'left',
-  },
-
-  th: {
-    padding: '13px',
-    background: '#f8fafc',
-    fontSize: '13px',
-  },
-
-  td: {
-    padding: '13px',
-    borderBottom: '1px solid #e5e7eb',
-    fontSize: '14px',
-  },
-
-  info: {
-    color: '#2563eb',
-  },
-
-  error: {
-    color: '#dc2626',
-    background: '#fee2e2',
-    padding: '12px',
-    borderRadius: '7px',
-  },
 };
 
 export default AdminDashboard;

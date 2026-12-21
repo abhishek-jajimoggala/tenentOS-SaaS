@@ -1295,6 +1295,50 @@ const updateEmployeeProfile = async (req, res) => {
         return sendError(res, 500, "Failed to update employee profile");
     }
 };
+const uploadEmployeeProfileImage = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        if (!req.employee || !req.employee.employeeMongoId) {
+            return sendError(res, 401, "Employee authentication required");
+        }
+
+        if (!req.file) {
+            return sendError(res, 400, "Please select a profile image");
+        }
+
+        const { Employee } = getModels(req);
+
+        const employee = await Employee.findOne({
+            _id: req.employee.employeeMongoId,
+            tenantId: req.tenantId,
+            status: "active"
+        });
+
+        if (!employee) {
+            return sendError(res, 404, "Employee account not found");
+        }
+
+        const imagePath = `/uploads/profile-images/${req.file.filename}`;
+
+        employee.profileImage = imagePath;
+
+        await employee.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile image uploaded successfully",
+            profileImage: employee.profileImage
+        });
+
+    } catch (error) {
+        console.error("Profile Image Upload Error:", error.message);
+
+        return sendError(res, 500, "Failed to upload profile image");
+    }
+};
 
 // =====================================
 // Export Controller Functions
@@ -1308,6 +1352,7 @@ module.exports = {
     completeEmployeeProfile,
     getEmployeeProfile,
     updateEmployeeProfile,
+    uploadEmployeeProfileImage,
     forgotPassword,
     verifyForgotPasswordOTP,
     resetPassword,

@@ -1,6 +1,8 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import '../css/EmployeeLogin.css'
+import '../css/AuthBackground.css'
 
 function AdminForgotPassword() {
   const location = useLocation()
@@ -21,7 +23,73 @@ function AdminForgotPassword() {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
 
+  const [companyTheme, setCompanyTheme] = useState('blue')
+
   const API_URL = 'http://localhost:5000/api/admin'
+
+  const themeColors = {
+    blue: {
+      primary: '#2563eb',
+      sidebar: '#172554',
+      background: '#eff6ff'
+    },
+    red: {
+      primary: '#dc2626',
+      sidebar: '#7f1d1d',
+      background: '#fef2f2'
+    },
+    purple: {
+      primary: '#9333ea',
+      sidebar: '#581c87',
+      background: '#faf5ff'
+    },
+    green: {
+      primary: '#16a34a',
+      sidebar: '#14532d',
+      background: '#f0fdf4'
+    },
+    orange: {
+      primary: '#ea580c',
+      sidebar: '#7c2d12',
+      background: '#fff7ed'
+    },
+    teal: {
+      primary: '#0d9488',
+      sidebar: '#134e4a',
+      background: '#f0fdfa'
+    },
+    dark: {
+      primary: '#475569',
+      sidebar: '#0f172a',
+      background: '#e2e8f0'
+    }
+  }
+
+  // Fetch Company Theme
+  useEffect(() => {
+    const fetchTheme = async () => {
+      if (!tenant?.subdomain) return
+
+      try {
+        const response = await fetch(
+          `http://localhost:5000/api/tenants/theme/${tenant.subdomain}`
+        )
+
+        const data = await response.json()
+
+        if (response.ok && data.success && data.theme) {
+          setCompanyTheme(data.theme)
+        }
+      } catch (err) {
+        console.log('Theme loading error:', err)
+      }
+    }
+
+    fetchTheme()
+  }, [tenant?.subdomain])
+
+  const selectedTheme =
+    themeColors[companyTheme] || themeColors.blue
 
   // Common API request
   const apiRequest = async (endpoint, body) => {
@@ -145,136 +213,200 @@ function AdminForgotPassword() {
   }
 
   return (
-    <div className="employee-login-container">
+    <div
+      className="employee-login-container auth-background"
+      style={{
+        '--company-primary': selectedTheme.primary,
+        '--company-sidebar': selectedTheme.sidebar,
+        '--company-background': selectedTheme.background
+      }}
+    >
 
-      <div className="employee-login-card">
+      <div className="employee-login-wrapper">
 
-        <h2>TenantOS</h2>
+        {/* LEFT PANEL */}
 
-        <h1>Admin Forgot Password</h1>
+        <div className="employee-login-left">
 
-        <p>Reset your company admin account password</p>
+          <h2>TenantOS</h2>
 
-        {tenant && (
-          <div className="company-info">
-            <h3>{tenant.companyName}</h3>
-            <p>Tenant ID: {tenant.tenantId}</p>
-          </div>
-        )}
+          <h1>Secure Your Account!</h1>
 
-        {step === 1 && (
-          <form onSubmit={handleSendOTP}>
-
-            <label>Registered Email Address</label>
-
-            <input
-              type="email"
-              placeholder="Enter your registered email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-
-            <button type="submit" disabled={loading}>
-              {loading ? 'Sending OTP...' : 'Send OTP'}
-            </button>
-
-          </form>
-        )}
-
-        {step === 2 && (
-          <form onSubmit={handleVerifyOTP}>
-
-            <p>Enter the 6-digit OTP generated for your email.</p>
-
-            <label>Enter OTP</label>
-
-            <input
-              type="text"
-              placeholder="Enter 6-digit OTP"
-              value={otp}
-              onChange={(e) =>
-                setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))
-              }
-              maxLength={6}
-              required
-            />
-
-            <button type="submit" disabled={loading}>
-              {loading ? 'Verifying...' : 'Verify OTP'}
-            </button>
-
-            <button
-              type="button"
-              className="back-button"
-              onClick={() => {
-                setStep(1)
-                setOtp('')
-                setError('')
-                setMessage('')
-              }}
-            >
-              Change Email
-            </button>
-
-          </form>
-        )}
-
-        {step === 3 && (
-          <form onSubmit={handleResetPassword}>
-
-            <label>New Password</label>
-
-            <input
-              type="password"
-              placeholder="Enter new password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              minLength={8}
-              required
-            />
-
-            <label>Confirm New Password</label>
-
-            <input
-              type="password"
-              placeholder="Confirm new password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              minLength={8}
-              required
-            />
-
-            <button type="submit" disabled={loading}>
-              {loading ? 'Resetting...' : 'Reset Password'}
-            </button>
-
-          </form>
-        )}
-
-        {error && (
-          <p className="error-message">{error}</p>
-        )}
-
-        {message && (
-          <p style={{ color: 'green', marginTop: '12px' }}>
-            {message}
+          <p>
+            Reset your password securely and regain access
+            to your company workspace.
           </p>
-        )}
 
-        <p>
-          Remember your password?{' '}
-          <span
-            onClick={() =>
-              navigate('/admin-login', {
-                state: { tenant }
-              })
-            }
-            style={{ color: '#3978ff', cursor: 'pointer' }}
-          >
-            Back to Login
-          </span>
-        </p>
+          <div className="employee-login-caption">
+            Your Security. Our Priority.
+          </div>
+
+        </div>
+
+        {/* RIGHT PANEL */}
+
+        <div className="employee-login-right">
+
+          <div className="employee-login-form">
+
+            <h2>TenantOS</h2>
+
+            <h1>Admin Forgot Password</h1>
+
+            <p className="employee-login-subtitle">
+              Reset your company admin account password
+            </p>
+
+            {tenant && (
+              <div className="employee-login-company">
+                <h3>{tenant.companyName}</h3>
+                <p>Tenant ID: {tenant.tenantId}</p>
+              </div>
+            )}
+
+            {/* STEP 1 */}
+
+            {step === 1 && (
+              <form onSubmit={handleSendOTP}>
+
+                <label>Registered Email Address</label>
+
+                <input
+                  type="email"
+                  placeholder="Enter your registered email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+
+                <button
+                  type="submit"
+                  className="employee-login-btn"
+                  disabled={loading}
+                >
+                  {loading ? 'Sending OTP...' : 'Send OTP'}
+                </button>
+
+              </form>
+            )}
+
+            {/* STEP 2 */}
+
+            {step === 2 && (
+              <form onSubmit={handleVerifyOTP}>
+
+                <p className="employee-login-subtitle">
+                  Enter the 6-digit OTP generated for your email.
+                </p>
+
+                <label>Enter OTP</label>
+
+                <input
+                  type="text"
+                  placeholder="Enter 6-digit OTP"
+                  value={otp}
+                  onChange={(e) =>
+                    setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))
+                  }
+                  maxLength={6}
+                  required
+                />
+
+                <button
+                  type="submit"
+                  className="employee-login-btn"
+                  disabled={loading}
+                >
+                  {loading ? 'Verifying...' : 'Verify OTP'}
+                </button>
+
+                <button
+                  type="button"
+                  className="employee-login-back"
+                  onClick={() => {
+                    setStep(1)
+                    setOtp('')
+                    setError('')
+                    setMessage('')
+                  }}
+                >
+                  Change Email
+                </button>
+
+              </form>
+            )}
+
+            {/* STEP 3 */}
+
+            {step === 3 && (
+              <form onSubmit={handleResetPassword}>
+
+                <label>New Password</label>
+
+                <input
+                  type="password"
+                  placeholder="Enter new password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  minLength={8}
+                  required
+                />
+
+                <label>Confirm New Password</label>
+
+                <input
+                  type="password"
+                  placeholder="Confirm new password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  minLength={8}
+                  required
+                />
+
+                <button
+                  type="submit"
+                  className="employee-login-btn"
+                  disabled={loading}
+                >
+                  {loading ? 'Resetting...' : 'Reset Password'}
+                </button>
+
+              </form>
+            )}
+
+            {error && (
+              <p className="employee-login-error">
+                {error}
+              </p>
+            )}
+
+            {message && (
+              <p style={{
+                color: 'green',
+                marginTop: '12px',
+                fontSize: '13px'
+              }}>
+                {message}
+              </p>
+            )}
+
+            <div className="employee-login-links">
+              Remember your password?{' '}
+
+              <span
+                onClick={() =>
+                  navigate('/admin-login', {
+                    state: { tenant }
+                  })
+                }
+              >
+                Back to Login
+              </span>
+            </div>
+
+          </div>
+
+        </div>
 
       </div>
 

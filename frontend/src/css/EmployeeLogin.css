@@ -3,24 +3,32 @@
 
 .employee-login-container {
   min-height: 100vh;
-  padding: 30px;
+  width: 100%;
+  padding: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #eaf0ff, #f5efff);
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  background: var(--company-background, linear-gradient(135deg, #eaf0ff, #f5efff));
   font-family: Arial, sans-serif;
 }
 
+
+/* MAIN LOGIN WRAPPER */
+
 .employee-login-wrapper {
-  width: 100%;
-  max-width: 1050px;
+  width: 90%;
+  max-width: 1200px;
   min-height: 620px;
+  margin: 40px auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: white;
   border-radius: 22px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(35, 35, 90, 0.12);
+  flex-shrink: 0;
 }
 
 /* LEFT PANEL */
@@ -30,7 +38,18 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: linear-gradient(145deg, #172554, #4338ca, #7c3aed);
+
+  background-image:
+    linear-gradient(
+      135deg,
+      var(--company-sidebar, #172554),
+      rgba(67, 56, 202, 0.65)
+    ),
+    url('/com-disc.jpg');
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   color: white;
 }
 
@@ -71,7 +90,7 @@
 
 .employee-login-form h2 {
   text-align: center;
-  color: #4f46e5;
+  color: var(--company-primary, #4f46e5);
   font-size: 27px;
   margin-bottom: 20px;
 }
@@ -95,13 +114,13 @@
 .employee-login-company {
   padding: 13px;
   margin-bottom: 20px;
-  background: #f1efff;
-  border: 1px solid #ddd6fe;
+  background: var(--company-background, #f1efff);
+  border: 1px solid var(--company-primary, #ddd6fe);
   border-radius: 10px;
 }
 
 .employee-login-company h3 {
-  color: #5145cd;
+  color: var(--company-primary, #5145cd);
   font-size: 15px;
   margin-bottom: 5px;
 }
@@ -129,6 +148,7 @@
   width: 100%;
   height: 44px;
   padding: 0 13px;
+  box-sizing: border-box;
   background: #f8f7ff;
   border: 1px solid #dedbff;
   border-radius: 9px;
@@ -139,7 +159,7 @@
 
 .employee-login-form input:focus {
   outline: none;
-  border-color: #6254df;
+  border-color: var(--company-primary, #6254df);
   box-shadow: 0 0 0 3px rgba(98, 84, 223, 0.1);
 }
 
@@ -148,7 +168,7 @@
 .employee-forgot-link {
   display: block;
   text-align: right;
-  color: #6254df;
+  color: var(--company-primary, #6254df);
   font-size: 12px;
   cursor: pointer;
   margin: 0 0 12px;
@@ -165,15 +185,16 @@
   height: 45px;
   border: none;
   border-radius: 9px;
-  background: linear-gradient(100deg, #4f46e5, #7c3aed);
+  background: var(--company-primary, #4f46e5);
   color: white;
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
+  transition: 0.3s;
 }
 
 .employee-login-btn:hover {
-  background: linear-gradient(100deg, #4338ca, #6d28d9);
+  filter: brightness(0.9);
 }
 
 .employee-login-btn:disabled {
@@ -191,7 +212,7 @@
 }
 
 .employee-login-links span {
-  color: #6254df;
+  color: var(--company-primary, #6254df);
   font-weight: bold;
   cursor: pointer;
 }
@@ -205,7 +226,7 @@
   margin: 20px auto 0;
   background: none;
   border: none;
-  color: #6254df;
+  color: var(--company-primary, #6254df);
   font-size: 13px;
   cursor: pointer;
 }
@@ -220,12 +241,16 @@
 /* RESPONSIVE */
 
 @media (max-width: 750px) {
+
   .employee-login-wrapper {
+    width: calc(100% - 30px);
     grid-template-columns: 1fr;
+    margin: 25px auto;
   }
 
   .employee-login-left {
     padding: 30px;
+    min-height: 300px;
   }
 
   .employee-login-left img {
@@ -238,8 +263,10 @@
 }
 
 @media (max-width: 450px) {
-  .employee-login-container {
-    padding: 12px;
+
+  .employee-login-wrapper {
+    width: calc(100% - 24px);
+    margin: 18px auto;
   }
 
   .employee-login-left,
@@ -247,7 +274,9 @@
     padding: 24px 18px;
   }
 }
-/* Remove old extra TenantOS panel */
+
+/* REMOVE OLD EXTRA PANEL */
+
 .employee-login-container::before,
 .employee-login-container::after {
   content: none !important;

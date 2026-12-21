@@ -1,29 +1,125 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+
 import '../css/AdminRegister.css'
 import '../css/AuthBackground.css'
+
+const themes = {
+  blue: {
+    primary: '#2563eb',
+    sidebar: '#172554',
+    background: '#eff6ff'
+  },
+  red: {
+    primary: '#dc2626',
+    sidebar: '#7f1d1d',
+    background: '#fef2f2'
+  },
+  purple: {
+    primary: '#9333ea',
+    sidebar: '#581c87',
+    background: '#faf5ff'
+  },
+  green: {
+    primary: '#16a34a',
+    sidebar: '#14532d',
+    background: '#f0fdf4'
+  },
+  orange: {
+    primary: '#ea580c',
+    sidebar: '#7c2d12',
+    background: '#fff7ed'
+  },
+  teal: {
+    primary: '#0d9488',
+    sidebar: '#134e4a',
+    background: '#f0fdfa'
+  },
+  dark: {
+    primary: '#475569',
+    sidebar: '#0f172a',
+    background: '#e2e8f0'
+  }
+}
+
+function getStoredTenant() {
+  try {
+    return JSON.parse(localStorage.getItem('tenant') || 'null')
+  } catch {
+    return null
+  }
+}
+
 function AdminRegister() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const tenant = location.state?.tenant
+  const tenant = location.state?.tenant || getStoredTenant()
 
   const [fullName, setFullName] = useState('')
-  const [companyName, setCompanyName] = useState(tenant?.companyName || '')
+  const [companyName, setCompanyName] = useState(
+    tenant?.companyName || ''
+  )
   const [email, setEmail] = useState('')
   const [mobileNumber, setMobileNumber] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [companyTheme, setCompanyTheme] = useState('blue')
 
+  // Save tenant
+  useEffect(() => {
+    if (location.state?.tenant) {
+      localStorage.setItem(
+        'tenant',
+        JSON.stringify(location.state.tenant)
+      )
+    }
+  }, [location.state?.tenant])
+
+  // Fetch saved company theme
+  useEffect(() => {
+    const fetchCompanyTheme = async () => {
+      if (!tenant?.subdomain) {
+        setCompanyTheme('blue')
+        return
+      }
+
+      try {
+        const response = await fetch(
+          `http://localhost:5000/api/tenants/theme/${tenant.subdomain}`
+        )
+
+        const data = await response.json()
+
+        if (response.ok && data.success && themes[data.theme]) {
+          setCompanyTheme(data.theme)
+        } else {
+          setCompanyTheme('blue')
+        }
+      } catch (err) {
+        console.error('Admin Register Theme Error:', err)
+        setCompanyTheme('blue')
+      }
+    }
+
+    fetchCompanyTheme()
+  }, [tenant?.subdomain])
+
+  const selectedTheme = themes[companyTheme] || themes.blue
+
+  // Admin Registration
   const handleRegister = async (e) => {
     e.preventDefault()
     setError('')
 
     if (!tenant?.subdomain) {
-      setError('Company information is missing. Please enter your company URL again.')
+      setError(
+        'Company information is missing. Please enter your company URL again.'
+      )
       return
     }
 
@@ -76,7 +172,6 @@ function AdminRegister() {
         state: { tenant },
         replace: true
       })
-
     } catch (err) {
       setError(err.message)
     } finally {
@@ -85,34 +180,57 @@ function AdminRegister() {
   }
 
   return (
-    <div className="admin-register-container auth-background">
-
+    <div
+      className="admin-register-container auth-background"
+      style={{
+        '--company-primary': selectedTheme.primary,
+        '--company-sidebar': selectedTheme.sidebar,
+        '--company-background': selectedTheme.background
+      }}
+    >
       <div className="admin-register-wrapper">
 
-        {/* LEFT PANEL */}
-        <div className="admin-register-left">
+        {/* LEFT IMAGE PANEL */}
+        <div
+          className="admin-register-left"
+          style={{
+            backgroundImage: `
+              linear-gradient(
+                135deg,
+                ${selectedTheme.sidebar}E6,
+                ${selectedTheme.primary}99
+              ),
+              url('/com-disc.jpg')
+            `,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat'
+          }}
+        >
+          <div className="admin-register-left-content">
+            <h2>TenantOS</h2>
 
-          <h1>Join TenantOS!</h1>
+            <h1>Join TenantOS!</h1>
 
-          <p>
-            Create your company administrator account
-            and manage your business operations from
-            one secure platform.
-          </p>
+            <p>
+              Create your company administrator account
+              and manage your business operations from
+              one secure platform.
+            </p>
 
-          <img
-            src="/images/tenantos-admin-login-left-panel.png"
-            alt="TenantOS business workspace"
-          />
-
+            <div className="admin-register-caption">
+              Manage Your Company. Grow Together.
+            </div>
+          </div>
         </div>
 
-        {/* RIGHT PANEL */}
+        {/* RIGHT REGISTRATION PANEL */}
         <div className="admin-register-right">
-
           <div className="admin-register-form">
 
-            <h2>TenantOS</h2>
+            <h2 style={{ color: selectedTheme.primary }}>
+              TenantOS
+            </h2>
 
             <h3>Admin Registration</h3>
 
@@ -128,7 +246,6 @@ function AdminRegister() {
             )}
 
             <form onSubmit={handleRegister}>
-
               <label>Full Name</label>
               <input
                 type="text"
@@ -162,7 +279,9 @@ function AdminRegister() {
                 placeholder="Enter 10-digit mobile number"
                 value={mobileNumber}
                 onChange={(e) =>
-                  setMobileNumber(e.target.value.replace(/\D/g, '').slice(0, 10))
+                  setMobileNumber(
+                    e.target.value.replace(/\D/g, '').slice(0, 10)
+                  )
                 }
                 maxLength={10}
                 required
@@ -188,17 +307,19 @@ function AdminRegister() {
               />
 
               {error && (
-                <p className="admin-register-error">{error}</p>
+                <p className="admin-register-error">
+                  {error}
+                </p>
               )}
 
               <button
                 type="submit"
                 className="admin-register-btn"
+                style={{ background: selectedTheme.primary }}
                 disabled={loading}
               >
                 {loading ? 'Registering...' : 'Create Admin Account'}
               </button>
-
             </form>
 
             <div className="admin-register-links">
@@ -221,11 +342,9 @@ function AdminRegister() {
             </button>
 
           </div>
-
         </div>
 
       </div>
-
     </div>
   )
 }

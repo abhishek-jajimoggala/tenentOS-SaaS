@@ -9,6 +9,7 @@ const {
     completeEmployeeProfile,
     getEmployeeProfile,
     updateEmployeeProfile,
+    uploadEmployeeProfileImage,
     forgotPassword,
     verifyForgotPasswordOTP,
     resetPassword,
@@ -17,6 +18,7 @@ const {
 
 const employeeAuthMiddleware = require("../middleware/employeeAuthMiddleware");
 const employeeProfileMiddleware = require("../middleware/employeeProfileMiddleware");
+const uploadProfileImage = require("../middleware/profileImageUpload");
 
 const router = express.Router();
 
@@ -54,6 +56,14 @@ router.put(
     "/update-profile",
     employeeAuthMiddleware,
     updateEmployeeProfile
+);
+
+// Upload Employee Profile Image
+router.post(
+    "/upload-profile-image",
+    employeeAuthMiddleware,
+    uploadProfileImage.single("profileImage"),
+    uploadEmployeeProfileImage
 );
 
 // Get Employee Assigned Tasks

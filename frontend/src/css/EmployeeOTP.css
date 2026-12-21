@@ -1,84 +1,690 @@
 
-.employee-login-container {
-  min-height: 100vh;
-  padding: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* =========================================
+   TENANTOS EMPLOYEE OTP
+   FULL DESIGN + 7 COMPANY THEMES
+========================================= */
+
+/* ---------- THEME VARIABLES ---------- */
+
+.employee-otp-container {
+    --otp-primary: #2563eb;
+    --otp-primary-dark: #1d4ed8;
+    --otp-soft: #eff6ff;
+    --otp-border: #bfdbfe;
+    --otp-text: #1e3a8a;
+    --otp-card-bg: #ffffff;
+    --otp-heading: #172554;
+    --otp-muted: #64748b;
+    --otp-input-bg: #ffffff;
+    --otp-input-text: #1e293b;
 }
 
-.employee-login-card {
-  width: 100%;
-  max-width: 440px;
-  padding: 35px;
-  background: #ffffff;
-  border-radius: 18px;
-  box-shadow: 0 15px 45px rgba(35, 35, 90, 0.12);
+.employee-otp-container.theme-blue {
+    --otp-primary: #2563eb;
+    --otp-primary-dark: #1d4ed8;
+    --otp-soft: #eff6ff;
+    --otp-border: #bfdbfe;
+    --otp-text: #1e3a8a;
 }
 
-.employee-login-card h2 {
-  text-align: center;
-  color: #5145cd;
-  margin-bottom: 18px;
+.employee-otp-container.theme-red {
+    --otp-primary: #dc2626;
+    --otp-primary-dark: #b91c1c;
+    --otp-soft: #fef2f2;
+    --otp-border: #fecaca;
+    --otp-text: #7f1d1d;
 }
 
-.employee-login-card h1 {
-  text-align: center;
-  color: #25204f;
-  font-size: 23px;
-  margin-bottom: 12px;
+.employee-otp-container.theme-purple {
+    --otp-primary: #7c3aed;
+    --otp-primary-dark: #6d28d9;
+    --otp-soft: #f5f3ff;
+    --otp-border: #ddd6fe;
+    --otp-text: #4c1d95;
 }
 
-.employee-login-card p {
-  text-align: center;
-  color: #77749a;
-  font-size: 14px;
-  margin-bottom: 18px;
+.employee-otp-container.theme-green {
+    --otp-primary: #16a34a;
+    --otp-primary-dark: #15803d;
+    --otp-soft: #f0fdf4;
+    --otp-border: #bbf7d0;
+    --otp-text: #14532d;
 }
 
-.employee-login-card label {
-  display: block;
-  margin: 12px 0 7px;
-  color: #37336b;
-  font-size: 13px;
-  font-weight: bold;
+.employee-otp-container.theme-orange {
+    --otp-primary: #ea580c;
+    --otp-primary-dark: #c2410c;
+    --otp-soft: #fff7ed;
+    --otp-border: #fed7aa;
+    --otp-text: #7c2d12;
 }
 
-.employee-login-card input {
-  width: 100%;
-  height: 44px;
-  padding: 10px;
-  border: 1px solid #dedbff;
-  border-radius: 8px;
-  background: #f8f7ff;
-  margin-bottom: 12px;
+.employee-otp-container.theme-teal {
+    --otp-primary: #0d9488;
+    --otp-primary-dark: #0f766e;
+    --otp-soft: #f0fdfa;
+    --otp-border: #99f6e4;
+    --otp-text: #134e4a;
 }
 
-.employee-login-card button {
-  width: 100%;
-  padding: 13px;
-  margin-top: 15px;
-  background: linear-gradient(100deg, #4f46e5, #7c3aed);
-  border: none;
-  border-radius: 8px;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
+.employee-otp-container.theme-dark {
+    --otp-primary: #818cf8;
+    --otp-primary-dark: #6366f1;
+    --otp-soft: #1e293b;
+    --otp-border: #475569;
+    --otp-text: #e2e8f0;
+    --otp-card-bg: #0f172a;
+    --otp-heading: #f8fafc;
+    --otp-muted: #cbd5e1;
+    --otp-input-bg: #1e293b;
+    --otp-input-text: #f8fafc;
 }
 
-.employee-login-card .back-button {
-  background: transparent;
-  color: #6254df;
+/* ---------- MAIN CONTAINER ---------- */
+
+.employee-otp-container {
+    width: 100%;
+    min-height: 100vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 35px 20px;
+    box-sizing: border-box;
+
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
 }
 
-.company-info {
-  padding: 12px;
-  margin-bottom: 18px;
-  border-radius: 9px;
-  background: #f1efff;
-  text-align: center;
+/* ---------- CARD ---------- */
+
+.employee-otp-container .employee-otp-card {
+    width: 100%;
+    max-width: 460px;
+
+    padding: 38px;
+    box-sizing: border-box;
+
+    background: var(--otp-card-bg);
+    border: 1px solid var(--otp-border);
+    border-radius: 24px;
+
+    box-shadow: 0 25px 70px rgba(15, 23, 42, 0.18);
+
+    animation: otpCardAppear 0.45s ease;
+
+    color: var(--otp-heading);
 }
 
-.error-message {
-  color: #dc2626 !important;
+@keyframes otpCardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------- BRAND ---------- */
+
+.employee-otp-container .otp-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    margin-bottom: 30px;
+
+    color: var(--otp-heading);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.employee-otp-container .otp-brand-icon {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    background: linear-gradient(
+        135deg,
+        var(--otp-primary),
+        var(--otp-primary-dark)
+    );
+
+    color: white;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+/* ---------- OTP HEADER ---------- */
+
+.employee-otp-container .otp-header {
+    display: block;
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.employee-otp-container .otp-mail-icon {
+    width: 64px;
+    height: 64px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 18px;
+
+    background: var(--otp-soft);
+    color: var(--otp-primary);
+
+    border-radius: 20px;
+    font-size: 30px;
+}
+
+.employee-otp-container .otp-header h1 {
+    margin: 0 0 12px;
+
+    color: var(--otp-heading);
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+    line-height: 1.3;
+}
+
+.employee-otp-container .otp-header p {
+    max-width: 340px;
+
+    margin: 0 auto;
+
+    color: var(--otp-muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* ---------- COMPANY DETAILS ---------- */
+
+.employee-otp-container .otp-company-summary {
+    display: block;
+
+    padding: 18px 20px;
+    margin-bottom: 25px;
+
+    background: var(--otp-soft);
+    border: 1px solid var(--otp-border);
+    border-radius: 16px;
+
+    box-sizing: border-box;
+}
+
+.employee-otp-container .otp-company-caption {
+    display: block;
+    margin-bottom: 8px;
+
+    color: var(--otp-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.employee-otp-container .otp-company-summary h3 {
+    margin: 0;
+
+    color: var(--otp-heading);
+    font-size: 18px;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.employee-otp-container .otp-company-summary p {
+    margin: 7px 0 0;
+
+    color: var(--otp-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ---------- FORM LAYOUT ---------- */
+
+.employee-otp-container .employee-otp-form {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    margin: 0;
+    padding: 0;
+    gap: 0;
+
+    box-sizing: border-box;
+}
+
+.employee-otp-container .employee-otp-form label {
+    display: block;
+    width: 100%;
+
+    margin: 0 0 9px;
+
+    color: var(--otp-heading);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+/* ---------- INPUTS ---------- */
+
+.employee-otp-container .employee-otp-form input {
+    display: block;
+
+    width: 100%;
+    height: 50px;
+
+    margin: 0;
+    padding: 0 15px;
+
+    box-sizing: border-box;
+
+    border: 1px solid var(--otp-border);
+    border-radius: 12px;
+
+    outline: none;
+
+    background: var(--otp-input-bg);
+    color: var(--otp-input-text);
+
+    font-family: inherit;
+    font-size: 14px;
+
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+.employee-otp-container .employee-otp-form input:focus {
+    border-color: var(--otp-primary);
+
+    box-shadow: 0 0 0 4px var(--otp-soft);
+}
+
+.employee-otp-container .employee-otp-form .otp-email-input {
+    margin-bottom: 22px;
+
+    background: var(--otp-soft);
+    color: var(--otp-muted);
+}
+
+.employee-otp-container .employee-otp-form .otp-code-input {
+    height: 62px;
+
+    text-align: center;
+
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: 9px;
+}
+
+.employee-otp-container .otp-input-hint {
+    display: block;
+
+    margin: 10px 0 22px;
+
+    color: var(--otp-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ---------- ERROR ---------- */
+
+.employee-otp-container .employee-otp-error {
+    display: block;
+
+    padding: 12px 14px;
+    margin: 0 0 18px;
+
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+
+    background: #fef2f2;
+    color: #b91c1c;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* ---------- MAIN BUTTON ---------- */
+
+.employee-otp-container .employee-otp-btn {
+    width: 100%;
+    min-height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 14px 18px;
+    margin: 0;
+
+    box-sizing: border-box;
+
+    border: none;
+    border-radius: 13px;
+
+    background: linear-gradient(
+        135deg,
+        var(--otp-primary),
+        var(--otp-primary-dark)
+    );
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.18);
+
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.employee-otp-container .employee-otp-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(99, 102, 241, 0.25);
+}
+
+.employee-otp-container .employee-otp-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.employee-otp-container .employee-otp-btn span {
+    font-size: 20px;
+}
+
+/* ---------- BACK BUTTON ---------- */
+
+.employee-otp-container .employee-otp-back {
+    display: block;
+
+    width: 100%;
+
+    padding: 14px;
+    margin: 15px 0 0;
+
+    border: none;
+    background: transparent;
+
+    color: var(--otp-muted);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.employee-otp-container .employee-otp-back:hover {
+    color: var(--otp-primary);
+}
+
+/* ---------- SUCCESS CARD ---------- */
+
+.employee-otp-container .employee-otp-success-card {
+    max-width: 490px;
+    text-align: center;
+}
+
+.employee-otp-container .otp-success-icon {
+    width: 76px;
+    height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 22px;
+
+    background: #dcfce7;
+    color: #16a34a;
+
+    border-radius: 50%;
+    box-shadow: 0 0 0 9px #f0fdf4;
+}
+
+.employee-otp-container .otp-success-icon svg {
+    width: 38px;
+    height: 38px;
+}
+
+.employee-otp-container .otp-success-heading {
+    display: block;
+    margin-bottom: 27px;
+}
+
+.employee-otp-container .otp-success-label {
+    display: inline-block;
+
+    margin-bottom: 12px;
+
+    color: #16a34a;
+
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1.8px;
+}
+
+.employee-otp-container .otp-success-heading h1 {
+    margin: 0 0 12px;
+
+    color: var(--otp-heading);
+
+    font-size: 27px;
+    font-weight: 850;
+    letter-spacing: -0.8px;
+    line-height: 1.3;
+}
+
+.employee-otp-container .otp-success-heading p {
+    margin: 0;
+
+    color: var(--otp-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.employee-otp-container .employee-otp-success-card .otp-company-summary {
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+/* ---------- EMPLOYEE ID ---------- */
+
+.employee-otp-container .otp-employee-id-box {
+    display: block;
+
+    padding: 23px;
+    margin-bottom: 25px;
+
+    border: 1px solid var(--otp-border);
+    border-radius: 18px;
+
+    background: var(--otp-soft);
+
+    box-sizing: border-box;
+}
+
+.employee-otp-container .otp-id-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    color: var(--otp-muted);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.employee-otp-container .otp-id-badge {
+    display: inline-block;
+
+    padding: 5px 9px;
+
+    border-radius: 20px;
+
+    background: #dcfce7;
+    color: #15803d;
+
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 0.8px;
+}
+
+.employee-otp-container .otp-id-value {
+    display: block;
+
+    padding: 17px 0;
+
+    color: var(--otp-primary-dark);
+
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+
+    overflow-wrap: anywhere;
+}
+
+.employee-otp-container .otp-employee-id-box p {
+    margin: 0 0 18px;
+
+    color: var(--otp-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ---------- COPY BUTTON ---------- */
+
+.employee-otp-container .otp-copy-btn {
+    display: block;
+
+    width: 100%;
+
+    padding: 12px;
+    margin: 0;
+
+    border: 1px solid var(--otp-border);
+    border-radius: 11px;
+
+    background: var(--otp-card-bg);
+    color: var(--otp-primary);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    transition: background 0.2s, border 0.2s;
+}
+
+.employee-otp-container .otp-copy-btn:hover {
+    background: var(--otp-soft);
+    border-color: var(--otp-primary);
+}
+
+/* ---------- FOOTER ---------- */
+
+.employee-otp-container .otp-success-footer {
+    margin: 22px 0 0;
+
+    color: var(--otp-muted);
+    font-size: 12px;
+}
+
+.employee-otp-container .otp-security-note {
+    margin: 22px 0 0;
+
+    color: var(--otp-muted);
+    text-align: center;
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* ---------- DARK THEME ---------- */
+
+.employee-otp-container.theme-dark .employee-otp-card {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+.employee-otp-container.theme-dark .otp-company-summary {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+.employee-otp-container.theme-dark .otp-employee-id-box {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+.employee-otp-container.theme-dark .otp-copy-btn {
+    background: #0f172a;
+    border-color: #475569;
+}
+
+.employee-otp-container.theme-dark .otp-copy-btn:hover {
+    background: #1e293b;
+}
+
+/* ---------- RESPONSIVE ---------- */
+
+@media (max-width: 520px) {
+    .employee-otp-container {
+        padding: 20px 14px;
+    }
+
+    .employee-otp-container .employee-otp-card {
+        padding: 27px 22px;
+        border-radius: 20px;
+    }
+
+    .employee-otp-container .otp-brand {
+        margin-bottom: 25px;
+        font-size: 20px;
+    }
+
+    .employee-otp-container .otp-header h1,
+    .employee-otp-container .otp-success-heading h1 {
+        font-size: 23px;
+    }
+
+    .employee-otp-container .otp-id-value {
+        font-size: 29px;
+    }
+
+    .employee-otp-container .otp-employee-id-box {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 360px) {
+    .employee-otp-container .employee-otp-card {
+        padding: 22px 16px;
+    }
+
+    .employee-otp-container .otp-id-value {
+        font-size: 25px;
+        letter-spacing: 1px;
+    }
 }

@@ -1,0 +1,262 @@
+
+/* EMPLOYEE REGISTER PAGE */
+
+.employee-register-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  font-family: Arial, sans-serif;
+}
+
+/* MAIN WRAPPER */
+
+.employee-register-wrapper {
+  width: 100%;
+  max-width: 1050px;
+  min-height: 650px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(35, 35, 90, 0.12);
+}
+
+/* LEFT IMAGE PANEL */
+
+.employee-register-left {
+  position: relative;
+  min-height: 650px;
+  color: white;
+  padding: 55px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-sizing: border-box;
+}
+
+.employee-register-left-content {
+  position: relative;
+  z-index: 2;
+}
+
+.employee-register-brand {
+  font-size: 32px;
+  font-weight: bold;
+  margin-bottom: 55px;
+}
+
+.employee-register-left h1 {
+  font-size: 34px;
+  line-height: 1.3;
+  margin-bottom: 20px;
+  color: white;
+}
+
+.employee-register-left p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #e0e7ff;
+}
+
+.employee-register-caption {
+  margin-top: 35px;
+  padding: 12px 16px;
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  color: white;
+  font-size: 13px;
+}
+
+/* RIGHT PANEL */
+
+.employee-register-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 45px;
+  background: #ffffff;
+}
+
+.employee-register-form {
+  width: 100%;
+  max-width: 360px;
+}
+
+.employee-register-form h2 {
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.employee-register-subtitle {
+  color: #77749a;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+/* COMPANY INFORMATION */
+
+.employee-register-company {
+  padding: 12px;
+  background: #f1efff;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+
+.employee-register-company h3 {
+  color: var(--company-primary, #5145cd);
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.employee-register-company p {
+  color: #77749a;
+  font-size: 12px;
+}
+
+/* INPUTS */
+
+.employee-register-form label {
+  display: block;
+  color: #37336b;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+.employee-register-form input {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  margin-bottom: 13px;
+  background: #f8f7ff;
+  border: 1px solid #dedbff;
+  border-radius: 9px;
+  outline: none;
+  color: #25204f;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.employee-register-form input:focus {
+  border-color: var(--company-primary, #6254df);
+  box-shadow: 0 0 0 3px rgba(98, 84, 223, 0.1);
+}
+
+.employee-register-form input[readonly] {
+  background: #eeecf8;
+  cursor: not-allowed;
+}
+
+/* REGISTER BUTTON */
+
+.employee-register-btn {
+  width: 100%;
+  height: 44px;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.employee-register-btn:hover {
+  opacity: 0.9;
+}
+
+.employee-register-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* LOGIN LINK */
+
+.employee-register-links {
+  text-align: center;
+  margin-top: 18px;
+  color: #77749a;
+  font-size: 13px;
+}
+
+.employee-register-links span {
+  color: var(--company-primary, #6254df);
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.employee-register-links span:hover {
+  text-decoration: underline;
+}
+
+/* BACK BUTTON */
+
+.employee-register-back {
+  display: block;
+  margin: 18px auto 0;
+  background: none;
+  border: none;
+  color: var(--company-primary, #6254df);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* ERROR */
+
+.employee-register-error {
+  color: #dc2626;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+
+  .employee-register-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-register-left {
+    min-height: 250px;
+    padding: 30px 25px;
+    background-position: center 45%;
+  }
+
+  .employee-register-brand {
+    margin-bottom: 20px;
+  }
+
+  .employee-register-left h1 {
+    font-size: 25px;
+  }
+
+  .employee-register-caption {
+    margin-top: 15px;
+  }
+
+  .employee-register-right {
+    padding: 30px 25px;
+  }
+}
+
+@media (max-width: 450px) {
+
+  .employee-register-container {
+    padding: 12px;
+  }
+
+  .employee-register-left,
+  .employee-register-right {
+    padding: 25px 20px;
+  }
+}

@@ -1,44 +1,91 @@
 
-/* ADMIN REGISTRATION PAGE */
+/* =====================================
+   ADMIN REGISTRATION PAGE
+   Split Card + Dynamic Company Theme
+===================================== */
 
 .admin-register-container {
   min-height: 100vh;
+  width: 100%;
   padding: 30px;
+  box-sizing: border-box;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #eaf0ff, #f5efff);
+
+  background: var(--company-background, #eff6ff);
+
   font-family: Arial, sans-serif;
 }
+
+/* MAIN CARD */
 
 .admin-register-wrapper {
   width: 100%;
   max-width: 1100px;
   min-height: 680px;
+
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
+
   background: white;
   border-radius: 22px;
   overflow: hidden;
+
   box-shadow: 0 20px 60px rgba(35, 35, 90, 0.12);
 }
 
-/* LEFT PANEL */
+/* LEFT IMAGE PANEL */
 
 .admin-register-left {
-  background: linear-gradient(145deg, #172554, #4338ca, #7c3aed);
+  position: relative;
+
+  background-image:
+    linear-gradient(
+      135deg,
+      var(--company-sidebar, #172554),
+      color-mix(
+        in srgb,
+        var(--company-primary, #2563eb) 75%,
+        transparent
+      )
+    ),
+    url('/com-disc.jpg');
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
   color: white;
+
   display: flex;
   flex-direction: column;
   justify-content: center;
+
   padding: 40px;
   overflow: hidden;
+}
+
+/* LEFT CONTENT */
+
+.admin-register-left-content {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-register-left h2 {
+  color: white;
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 25px;
 }
 
 .admin-register-left h1 {
   font-size: 34px;
   line-height: 1.3;
   margin-bottom: 18px;
+  color: white;
 }
 
 .admin-register-left p {
@@ -48,11 +95,19 @@
   margin-bottom: 25px;
 }
 
-.admin-register-left img {
-  width: 100%;
-  max-height: 300px;
-  object-fit: contain;
-  border-radius: 12px;
+.admin-register-caption {
+  display: inline-block;
+
+  padding: 10px 16px;
+
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 25px;
+
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+
+  background: rgba(255, 255, 255, 0.1);
 }
 
 /* RIGHT PANEL */
@@ -61,33 +116,53 @@
   display: flex;
   justify-content: center;
   align-items: center;
+
   padding: 35px;
-  background: #fff;
+
+  background: #ffffff;
 }
+
+/* REGISTRATION FORM */
 
 .admin-register-form {
   width: 100%;
   max-width: 430px;
 }
 
+/* BRAND */
+
 .admin-register-form h2 {
   text-align: center;
-  color: #4f46e5;
+
+  color: var(--company-primary, #2563eb);
+
   font-size: 25px;
+  font-weight: 800;
+
   margin-bottom: 8px;
 }
+
+/* PAGE TITLE */
 
 .admin-register-form h3 {
   text-align: center;
-  color: #1e1b4b;
+
+  color: #1e293b;
+
   font-size: 23px;
+  font-weight: 700;
+
   margin-bottom: 8px;
 }
 
+/* SUBTITLE */
+
 .admin-register-subtitle {
   text-align: center;
+
   color: #77749a;
   font-size: 13px;
+
   margin-bottom: 18px;
 }
 
@@ -95,15 +170,26 @@
 
 .admin-register-company {
   padding: 12px;
-  background: #f1efff;
-  border: 1px solid #ddd6fe;
+
+  background: var(--company-background, #eff6ff);
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--company-primary, #2563eb) 25%,
+      white
+    );
+
   border-radius: 10px;
   margin-bottom: 16px;
 }
 
 .admin-register-company h4 {
-  color: #5145cd;
+  color: var(--company-primary, #2563eb);
+
   font-size: 14px;
+  font-weight: 700;
+
   margin-bottom: 5px;
 }
 
@@ -120,52 +206,88 @@
   gap: 8px;
 }
 
+/* LABELS */
+
 .admin-register-form label {
   color: #37336b;
+
   font-size: 12px;
   font-weight: bold;
 }
 
+/* INPUTS */
+
 .admin-register-form input {
   width: 100%;
-  height: 40px;
+  height: 42px;
+
   padding: 0 12px;
-  background: #f8f7ff;
-  border: 1px solid #dedbff;
+  box-sizing: border-box;
+
+  background: #f8fafc;
+
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
+
   color: #25204f;
   font-size: 13px;
+
   margin-bottom: 5px;
+
+  transition: 0.2s;
 }
 
 .admin-register-form input:focus {
   outline: none;
-  border-color: #6254df;
-  box-shadow: 0 0 0 3px rgba(98, 84, 223, 0.1);
+
+  border-color: var(--company-primary, #2563eb);
+
+  box-shadow:
+    0 0 0 3px
+    color-mix(
+      in srgb,
+      var(--company-primary, #2563eb) 12%,
+      transparent
+    );
 }
 
 .admin-register-form input::placeholder {
-  color: #aaa6c9;
+  color: #94a3b8;
 }
 
 /* REGISTER BUTTON */
 
 .admin-register-btn {
   width: 100%;
-  height: 44px;
+  height: 46px;
+
   margin-top: 8px;
+
   border: none;
   border-radius: 9px;
-  background: linear-gradient(100deg, #4f46e5, #7c3aed);
+
+  background: var(--company-primary, #2563eb);
   color: white;
+
   font-size: 14px;
   font-weight: bold;
+
   cursor: pointer;
-  transition: 0.2s;
+
+  transition: 0.25s;
 }
 
-.admin-register-btn:hover {
-  background: linear-gradient(100deg, #4338ca, #6d28d9);
+.admin-register-btn:hover:not(:disabled) {
+  filter: brightness(0.9);
+
+  transform: translateY(-1px);
+
+  box-shadow: 0 5px 15px
+    color-mix(
+      in srgb,
+      var(--company-primary, #2563eb) 25%,
+      transparent
+    );
 }
 
 .admin-register-btn:disabled {
@@ -177,13 +299,16 @@
 
 .admin-register-links {
   text-align: center;
+
   margin-top: 17px;
+
   color: #77749a;
   font-size: 13px;
 }
 
 .admin-register-links span {
-  color: #6254df;
+  color: var(--company-primary, #2563eb);
+
   font-weight: bold;
   cursor: pointer;
 }
@@ -192,20 +317,48 @@
   text-decoration: underline;
 }
 
+/* BACK BUTTON */
+
 .admin-register-back {
   display: block;
+
   margin: 15px auto 0;
-  background: none;
-  border: none;
-  color: #6254df;
+
+  padding: 9px 15px;
+
+  background: transparent;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+
+  color: #64748b;
+
   font-size: 13px;
   cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.admin-register-back:hover {
+  color: var(--company-primary, #2563eb);
+
+  border-color: var(--company-primary, #2563eb);
+
+  background: var(--company-background, #eff6ff);
 }
 
 /* ERROR */
 
 .admin-register-error {
   color: #dc2626;
+
+  background: #fef2f2;
+
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  padding: 10px;
+
   font-size: 12px;
 }
 
@@ -217,25 +370,44 @@
   }
 
   .admin-register-left {
+    min-height: 280px;
     padding: 30px;
   }
 
-  .admin-register-left img {
-    max-height: 200px;
-  }
-
   .admin-register-right {
-    padding: 30px 20px;
+    padding: 30px 25px;
   }
 }
+
+/* MOBILE */
 
 @media (max-width: 450px) {
   .admin-register-container {
     padding: 12px;
   }
 
-  .admin-register-left,
-  .admin-register-right {
-    padding: 22px 18px;
+  .admin-register-left {
+    min-height: 230px;
+    padding: 24px 18px;
   }
+
+  .admin-register-left h1 {
+    font-size: 27px;
+  }
+
+  .admin-register-right {
+    padding: 25px 18px;
+  }
+
+  .admin-register-form h3 {
+    font-size: 21px;
+  }
+}
+
+/* REMOVE OLD EXTRA BACKGROUND PANELS */
+
+.admin-register-container::before,
+.admin-register-container::after {
+  content: none !important;
+  display: none !important;
 }

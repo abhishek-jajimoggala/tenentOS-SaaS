@@ -1,6 +1,7 @@
 
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 
 const adminRoutes = require("./routes/adminRoutes");
 const tenantMiddleware = require("./middleware/tenantMiddleware");
@@ -11,7 +12,6 @@ const taskRoutes = require("./routes/taskRoutes");
 
 const app = express();
 
-// CORS Configuration
 // CORS Configuration
 app.use(cors({
     origin: [
@@ -24,6 +24,12 @@ app.use(cors({
 // JSON Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Serve Uploaded Profile Images
+app.use(
+    "/uploads",
+    express.static(path.join(__dirname, "uploads"))
+);
 
 // Home route
 app.get("/", (req, res) => {

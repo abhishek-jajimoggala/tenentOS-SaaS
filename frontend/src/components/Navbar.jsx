@@ -1,43 +1,83 @@
-import React from 'react';
 
-const Navbar = ({ companyName, userName, role, onLogout }) => {
+import React from 'react'
+import { useNavigate } from 'react-router-dom'
+import './Navbar.css'
+
+const Navbar = ({
+  type = 'dashboard',
+  companyName,
+  userName,
+  role,
+  onLogout
+}) => {
+  const navigate = useNavigate()
+
+  const scrollToSection = (id) => {
+    navigate('/')
+    setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({
+        behavior: 'smooth'
+      })
+    }, 100)
+  }
+
+  // AUTH NAVBAR
+  if (type === 'auth') {
+    return (
+      <header className="navbar auth-navbar">
+
+        <div
+          className="navbar-brand"
+          onClick={() => navigate('/')}
+        >
+          <div className="navbar-logo">≋</div>
+          <span>TenantOS</span>
+        </div>
+
+        <nav className="navbar-links">
+          <a onClick={() => scrollToSection('home')}>Home</a>
+          <a onClick={() => scrollToSection('about')}>About</a>
+          <a onClick={() => scrollToSection('features')}>Features</a>
+          <a onClick={() => scrollToSection('solutions')}>Solutions</a>
+          <a onClick={() => scrollToSection('contact')}>Contact</a>
+        </nav>
+
+        <button
+          className="navbar-start-button"
+          onClick={() => scrollToSection('get-started')}
+        >
+          Get Started
+        </button>
+
+      </header>
+    )
+  }
+
+  // DASHBOARD NAVBAR
   return (
-    <header style={styles.navbar}>
-      <div>
-        <h2 style={styles.companyTitle}>{companyName || 'TenantOS Company'}</h2>
-      </div>
-      <div style={styles.userSection}>
-        <span style={styles.userInfo}>
+    <header className="navbar dashboard-navbar">
+
+      <h2 className="dashboard-company-title">
+        {companyName || 'TenantOS Company'}
+      </h2>
+
+      <div className="dashboard-user-section">
+
+        <span className="dashboard-user-info">
           {userName || 'User'} ({role || 'Member'})
         </span>
-        <button onClick={onLogout} style={styles.logoutBtn}>
+
+        <button
+          onClick={onLogout}
+          className="dashboard-logout-btn"
+        >
           Logout
         </button>
+
       </div>
+
     </header>
-  );
-};
+  )
+}
 
-const styles = {
-  navbar: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '14px 24px',
-    backgroundColor: '#ffffff',
-    borderBottom: '1px solid #e5e7eb',
-  },
-  companyTitle: { margin: 0, fontSize: '18px', color: '#111827' },
-  userSection: { display: 'flex', alignItems: 'center', gap: '16px' },
-  userInfo: { fontSize: '14px', color: '#4b5563', fontWeight: '500' },
-  logoutBtn: {
-    padding: '6px 14px',
-    backgroundColor: '#ef4444',
-    color: '#ffffff',
-    border: 'none',
-    borderRadius: '6px',
-    cursor: 'pointer',
-  },
-};
-
-export default Navbar;
+export default Navbar

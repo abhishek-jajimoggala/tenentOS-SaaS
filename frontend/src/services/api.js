@@ -3,6 +3,8 @@ const API_BASE_URL = "http://localhost:5000/api";
 
 // Common API configuration
 const api = {
+
+  // GET Request
   get: async (endpoint, options = {}) => {
     const token = localStorage.getItem("adminToken");
 
@@ -31,9 +33,44 @@ const api = {
 
     if (!response.ok) {
       throw {
-        response: {
-          data
-        }
+        response: { data }
+      };
+    }
+
+    return { data };
+  },
+
+  // PUT Request
+  put: async (endpoint, body = {}, options = {}) => {
+    const token = localStorage.getItem("adminToken");
+
+    const tenant = JSON.parse(
+      localStorage.getItem("tenant") || "null"
+    );
+
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+
+        ...(token && {
+          Authorization: `Bearer ${token}`
+        }),
+
+        ...(tenant?.subdomain && {
+          "x-tenant-subdomain": tenant.subdomain
+        }),
+
+        ...options.headers
+      },
+      body: JSON.stringify(body)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw {
+        response: { data }
       };
     }
 

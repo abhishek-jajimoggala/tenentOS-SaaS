@@ -1,198 +1,290 @@
 
-import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import '../css/AdminLogin.css'
-import '../css/AuthBackground.css'
+import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
-function AdminLogin() {
-  const location = useLocation()
-  const navigate = useNavigate()
+import "../css/AdminLogin.css";
+import "../css/AuthBackground.css";
 
-  const tenant = location.state?.tenant
+const themes = {
+    blue: { primary: "#2563eb", sidebar: "#172554", background: "#eff6ff" },
+    red: { primary: "#dc2626", sidebar: "#7f1d1d", background: "#fef2f2" },
+    purple: { primary: "#9333ea", sidebar: "#581c87", background: "#faf5ff" },
+    green: { primary: "#16a34a", sidebar: "#14532d", background: "#f0fdf4" },
+    orange: { primary: "#ea580c", sidebar: "#7c2d12", background: "#fff7ed" },
+    teal: { primary: "#0d9488", sidebar: "#134e4a", background: "#f0fdfa" },
+    dark: { primary: "#475569", sidebar: "#0f172a", background: "#e2e8f0" }
+};
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  const handleLogin = async (e) => {
-    e.preventDefault()
-    setError('')
-
-    if (!tenant?.subdomain) {
-      setError('Company information is missing. Please enter your company URL again.')
-      return
-    }
-
-    setLoading(true)
-
+function getStoredTenant() {
     try {
-      const response = await fetch(
-        'http://localhost:5000/api/admin/login',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-tenant-subdomain': tenant.subdomain
-          },
-          body: JSON.stringify({
-            email: email.trim().toLowerCase(),
-            password
-          })
-        }
-      )
-
-      const data = await response.json()
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || 'Admin login failed')
-      }
-
-      if (!data.token || !data.admin) {
-        throw new Error('Invalid login response from backend')
-      }
-
-      localStorage.setItem('adminToken', data.token)
-      localStorage.setItem('admin', JSON.stringify(data.admin))
-      localStorage.setItem('tenant', JSON.stringify(tenant))
-
-      navigate('/admin-dashboard', {
-        state: {
-          tenant,
-          admin: data.admin
-        },
-        replace: true
-      })
-
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
+        return JSON.parse(localStorage.getItem("tenant") || "null");
+    } catch {
+        return null;
     }
-  }
-
-  return (
-    <div className="admin-login-container">
-
-      <div className="admin-login-wrapper">
-
-        {/* LEFT PANEL */}
-        <div className="admin-login-left">
-
-          <div className="admin-login-brand">
-            TenantOS
-          </div>
-
-          <h1>Welcome Back, Admin!</h1>
-
-          <p>
-            Manage your company, employees and business
-            operations from one secure workspace.
-          </p>
-
-        </div>
-
-        {/* RIGHT PANEL */}
-        <div className="admin-login-right">
-
-          <div className="admin-login-form">
-
-            <h2>Admin Login</h2>
-
-            <p className="admin-login-subtitle">
-              Sign in to access your company dashboard
-            </p>
-
-            {tenant && (
-              <div className="admin-login-company">
-                <h3>{tenant.companyName}</h3>
-                <p>Tenant ID: {tenant.tenantId}</p>
-              </div>
-            )}
-
-            <form onSubmit={handleLogin}>
-
-              <label>Email Address</label>
-
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-
-              <label>Password</label>
-
-              <input
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-
-              {error && (
-                <p className="admin-login-error">
-                  {error}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                className="admin-login-btn"
-                disabled={loading}
-              >
-                {loading ? 'Logging in...' : 'Login'}
-              </button>
-
-            </form>
-
-            <div className="admin-login-links">
-
-              <p>
-                New Admin?{' '}
-                <span
-                  onClick={() =>
-                    navigate('/admin-register', {
-                      state: { tenant }
-                    })
-                  }
-                >
-                  Register Here
-                </span>
-              </p>
-
-              <p style={{ marginTop: '15px' }}>
-                <span
-                  onClick={() =>
-                    navigate('/admin-forgot-password', {
-                      state: { tenant }
-                    })
-                  }
-                >
-                  Forgot Password?
-                </span>
-              </p>
-
-            </div>
-
-            <button
-              type="button"
-              className="admin-login-back"
-              onClick={() => navigate('/')}
-            >
-              ← Back to Home
-            </button>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-  )
 }
 
-export default AdminLogin
+function AdminLogin() {
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    const tenant = location.state?.tenant || getStoredTenant();
+
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [companyTheme, setCompanyTheme] = useState("blue");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+    const [registrationAllowed, setRegistrationAllowed] = useState(false);
+
+    useEffect(() => {
+        if (location.state?.tenant) {
+            localStorage.setItem("tenant", JSON.stringify(location.state.tenant));
+        }
+    }, [location.state?.tenant]);
+
+    // Fetch company theme
+    useEffect(() => {
+        const fetchCompanyTheme = async () => {
+            if (!tenant?.subdomain) {
+                setCompanyTheme("blue");
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `http://localhost:5000/api/tenants/theme/${tenant.subdomain}`
+                );
+
+                const data = await response.json();
+
+                if (response.ok && data.success && themes[data.theme]) {
+                    setCompanyTheme(data.theme);
+                } else {
+                    setCompanyTheme("blue");
+                }
+            } catch (error) {
+                console.error("Theme fetch error:", error);
+                setCompanyTheme("blue");
+            }
+        };
+
+        fetchCompanyTheme();
+    }, [tenant?.subdomain]);
+
+    // Check admin registration status
+    useEffect(() => {
+        const checkRegistrationStatus = async () => {
+            if (!tenant?.subdomain) {
+                setRegistrationAllowed(false);
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    "http://localhost:5000/api/admin/registration-status",
+                    {
+                        method: "GET",
+                        headers: {
+                            "x-tenant-subdomain": tenant.subdomain
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    setRegistrationAllowed(data.registrationAllowed === true);
+                }
+            } catch (error) {
+                console.error("Registration status error:", error);
+            }
+        };
+
+        checkRegistrationStatus();
+    }, [tenant?.subdomain]);
+
+    // Admin Login
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        setError("");
+
+        if (!tenant?.subdomain) {
+            setError("Company details not found. Please select your company again.");
+            return;
+        }
+
+        if (!email.trim() || !password) {
+            setError("Please enter email and password.");
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            const response = await fetch(
+                "http://localhost:5000/api/admin/login",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "x-tenant-subdomain": tenant.subdomain
+                    },
+                    body: JSON.stringify({
+                        email: email.trim().toLowerCase(),
+                        password
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                setError(data.message || "Admin login failed.");
+                return;
+            }
+
+            localStorage.setItem("adminToken", data.token);
+            localStorage.setItem("admin", JSON.stringify(data.admin));
+            localStorage.setItem("tenant", JSON.stringify(tenant));
+
+            navigate("/admin-dashboard", {
+                state: {
+                    tenant,
+                    admin: data.admin
+                }
+            });
+        } catch (error) {
+            console.error("Admin login error:", error);
+            setError("Server connection failed. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const currentTheme = themes[companyTheme] || themes.blue;
+
+    return (
+        <div
+            className="admin-login-container auth-background"
+            style={{
+                "--company-primary": currentTheme.primary,
+                "--company-sidebar": currentTheme.sidebar,
+                "--company-background": currentTheme.background
+            }}
+        >
+            <div className="admin-login-wrapper">
+
+                {/* LEFT IMAGE PANEL */}
+                <div className="admin-login-left">
+                    <div className="admin-login-left-content">
+                        <h1 className="admin-login-brand">TenantOS</h1>
+
+                        <h2>Welcome Back!</h2>
+
+                        <p>
+                            Manage your company, employees and business
+                            operations securely with TenantOS.
+                        </p>
+
+                        <div className="admin-login-caption">
+                            Smart Business Management
+                        </div>
+                    </div>
+                </div>
+
+                {/* RIGHT LOGIN FORM */}
+                <div className="admin-login-right">
+                    <form className="admin-login-form" onSubmit={handleLogin}>
+                        <h2>Admin Login</h2>
+
+                        <p className="admin-login-subtitle">
+                            Login to your company administration account
+                        </p>
+
+                        {tenant?.companyName && (
+                            <p className="admin-login-company">
+                                {tenant.companyName}
+                            </p>
+                        )}
+
+                        {error && (
+                            <p className="admin-login-error">
+                                {error}
+                            </p>
+                        )}
+
+                        <div className="admin-login-form-group">
+                            <label>Email Address</label>
+
+                            <input
+                                type="email"
+                                placeholder="Enter admin email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="admin-login-form-group">
+                            <label>Password</label>
+
+                            <input
+                                type="password"
+                                placeholder="Enter password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="admin-login-btn"
+                            disabled={loading}
+                        >
+                            {loading ? "Logging in..." : "Login"}
+                        </button>
+
+                        {registrationAllowed && (
+                            <p className="admin-login-links">
+                                Don't have an Admin account?{" "}
+                                <span
+                                    onClick={() =>
+                                        navigate("/admin-register", {
+                                            state: { tenant }
+                                        })
+                                    }
+                                >
+                                    Register
+                                </span>
+                            </p>
+                        )}
+
+                        <p className="admin-login-links">
+                            <span
+                                onClick={() =>
+                                    navigate("/admin-forgot-password", {
+                                        state: { tenant }
+                                    })
+                                }
+                            >
+                                Forgot Password?
+                            </span>
+                        </p>
+
+                        <button
+                            type="button"
+                            className="admin-login-back"
+                            onClick={() => navigate("/")}
+                        >
+                            Back to Home
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    );
+}
+
+export default AdminLogin;
