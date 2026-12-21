@@ -1,26 +1,50 @@
 
 const jwt = require("jsonwebtoken");
-const Employee = require("../models/employeeModel");
+const mongoose = require("mongoose");
 
 const employeeAuthMiddleware = async (req, res, next) => {
     try {
-        // Get token from request headers
+        // Check JWT configuration
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "JWT configuration error"
+            });
+        }
+
+        // Get Authorization header
         const authHeader = req.headers.authorization;
 
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        if (!authHeader) {
             return res.status(401).json({
                 success: false,
                 message: "Access denied. Employee token is required"
             });
         }
 
-        // Extract token
-        const token = authHeader.split(" ")[1];
+        // Strict Bearer token validation
+        const parts = authHeader.split(" ");
 
-        // Verify token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        if (
+            parts.length !== 2 ||
+            parts[0] !== "Bearer" ||
+            !parts[1]
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid authorization header"
+            });
+        }
 
-        // Check user type
+        const token = parts[1];
+
+        // Verify JWT token
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
+
+        // Verify Employee user type
         if (decoded.userType !== "employee") {
             return res.status(403).json({
                 success: false,
@@ -28,7 +52,26 @@ const employeeAuthMiddleware = async (req, res, next) => {
             });
         }
 
-        // Check tenant match
+        // Verify Employee MongoDB ID
+        if (
+            !decoded.employeeMongoId ||
+            !mongoose.Types.ObjectId.isValid(decoded.employeeMongoId)
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid employee token"
+            });
+        }
+
+        // Verify tenant context
+        if (!req.tenantId || !req.tenantModels) {
+            return res.status(400).json({
+                success: false,
+                message: "Tenant context is missing"
+            });
+        }
+
+        // Verify company / tenant
         if (decoded.tenantId !== req.tenantId) {
             return res.status(403).json({
                 success: false,
@@ -36,7 +79,10 @@ const employeeAuthMiddleware = async (req, res, next) => {
             });
         }
 
-        // Find current active employee in database
+        // Get tenant-specific Employee model
+        const Employee = req.tenantModels.Employee;
+
+        // Find active employee in the correct company database
         const employee = await Employee.findOne({
             _id: decoded.employeeMongoId,
             tenantId: req.tenantId,
@@ -54,10 +100,13 @@ const employeeAuthMiddleware = async (req, res, next) => {
         req.employee = decoded;
         req.employeeRecord = employee;
 
-        next();
+        return next();
 
     } catch (error) {
-        console.log("Employee Authentication Error:", error.message);
+        console.error(
+            "Employee Authentication Error:",
+            error.message
+        );
 
         return res.status(401).json({
             success: false,

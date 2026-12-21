@@ -18,6 +18,13 @@ const superAdminLogin = async (req, res) => {
             });
         }
 
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "JWT secret is not configured"
+            });
+        }
+
         const superAdmin = await SuperAdmin.findOne({
             email: email.toLowerCase().trim()
         }).select("+password");
@@ -55,6 +62,7 @@ const superAdminLogin = async (req, res) => {
             message: "Super Admin login successful",
             token,
             superAdmin: {
+                id: superAdmin._id,
                 fullName: superAdmin.fullName,
                 email: superAdmin.email,
                 role: superAdmin.role
@@ -62,9 +70,11 @@ const superAdminLogin = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Super Admin Login Error:", error.message);
+
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Internal server error"
         });
     }
 };
@@ -98,9 +108,11 @@ const superAdminDashboard = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Super Admin Dashboard Error:", error.message);
+
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Internal server error"
         });
     }
 };

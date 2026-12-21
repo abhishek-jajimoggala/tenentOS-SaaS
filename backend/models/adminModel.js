@@ -30,7 +30,8 @@ const adminSchema = new mongoose.Schema(
 
         password: {
             type: String,
-            required: true
+            required: true,
+            select: false
         },
 
         tenantId: {
@@ -48,11 +49,10 @@ const adminSchema = new mongoose.Schema(
     }
 );
 
+// Email unique within each tenant database
 adminSchema.index(
-    { tenantId: 1 },
+    { email: 1 },
     { unique: true }
 );
 
-const Admin = mongoose.model("Admin", adminSchema);
-
-module.exports = Admin;
+module.exports = adminSchema;

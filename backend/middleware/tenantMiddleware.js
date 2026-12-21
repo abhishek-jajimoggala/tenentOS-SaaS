@@ -1,9 +1,10 @@
 
 const Tenant = require("../models/tenantModel");
+const getTenantModels = require("../config/getTenantModels");
 
 const tenantMiddleware = async (req, res, next) => {
     try {
-        // Get company subdomain from frontend request header
+        // Get tenant subdomain from request header
         let subdomain = req.headers["x-tenant-subdomain"];
 
         // Fallback: identify tenant using request hostname
@@ -11,23 +12,33 @@ const tenantMiddleware = async (req, res, next) => {
             const hostname = req.hostname.toLowerCase();
 
             if (hostname.endsWith(".tenant.com")) {
-                subdomain = hostname.replace(".tenant.com", "");
-            } 
-            else if (hostname.endsWith(".localhost")) {
-                subdomain = hostname.replace(".localhost", "");
+                subdomain = hostname.slice(0, -".tenant.com".length);
+            } else if (hostname.endsWith(".localhost")) {
+                subdomain = hostname.slice(0, -".localhost".length);
             }
         }
 
-        // Validate subdomain
-        if (!subdomain || !/^[a-z0-9-]+$/i.test(subdomain)) {
+        // Ensure subdomain is a string
+        if (typeof subdomain !== "string") {
             return res.status(400).json({
                 success: false,
-                message: "Invalid tenant subdomain"
+                message: "Tenant subdomain is required"
             });
         }
 
         // Normalize subdomain
         subdomain = subdomain.trim().toLowerCase();
+
+        // Validate subdomain format
+        if (
+    !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(subdomain) ||
+    subdomain.length > 63
+) {
+    return res.status(400).json({
+        success: false,
+        message: "Invalid tenant subdomain"
+    });
+}
 
         // Find company in Master Database
         const tenant = await Tenant.findOne({
@@ -54,14 +65,13 @@ const tenantMiddleware = async (req, res, next) => {
         req.tenant = tenant;
         req.tenantId = tenant.tenantId;
 
-        console.log("Company:", tenant.companyName);
-        console.log("Tenant ID:", tenant.tenantId);
-        console.log("Subdomain:", tenant.subdomain);
+        // Get company-specific database models
+        req.tenantModels = getTenantModels(tenant.tenantId);
 
-        next();
+        return next();
 
     } catch (error) {
-        console.log("Tenant Middleware Error:", error.message);
+        console.error("Tenant Middleware Error:", error.message);
 
         return res.status(500).json({
             success: false,

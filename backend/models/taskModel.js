@@ -32,9 +32,10 @@ const taskSchema = new mongoose.Schema(
         },
 
         assignedBy: {
-            type: mongoose.Schema.Types.ObjectId,
-            required: true
-        },
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Admin",
+    required: true
+},
 
         deadline: {
             type: Date,
@@ -57,6 +58,7 @@ submissionFileName: {
 },
         reviewedBy: {
             type: mongoose.Schema.Types.ObjectId,
+            ref: "Admin",
             default: null
         },
 
@@ -87,6 +89,4 @@ submissionFileName: {
 // Each company can access only its own tasks
 taskSchema.index({ tenantId: 1, employeeId: 1 });
 
-const Task = mongoose.model("Task", taskSchema);
-
-module.exports = Task;
+module.exports = taskSchema;

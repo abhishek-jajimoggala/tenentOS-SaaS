@@ -1,8 +1,5 @@
 
-const Admin = require("../models/adminModel");
 const Tenant = require("../models/tenantModel");
-const Employee = require("../models/employeeModel");
-const OTP = require("../models/otpModel");
 
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -23,6 +20,15 @@ const hashOTP = (otp) => {
 
 const isValidEmail = (email) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+};
+
+// Get tenant-specific models
+const getModels = (req) => {
+    if (!req.tenantId || !req.tenantModels) {
+        throw new Error("Tenant context is missing");
+    }
+
+    return req.tenantModels;
 };
 
 // =====================================
@@ -50,6 +56,27 @@ const createAdmin = async (req, res) => {
             });
         }
 
+        if (
+            typeof fullName !== "string" ||
+            typeof companyName !== "string" ||
+            typeof email !== "string" ||
+            typeof mobileNumber !== "string" ||
+            typeof password !== "string" ||
+            typeof confirmPassword !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid input values"
+            });
+        }
+
+        if (!isValidEmail(normalizeEmail(email))) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid email address"
+            });
+        }
+
         if (password !== confirmPassword) {
             return res.status(400).json({
                 success: false,
@@ -64,7 +91,7 @@ const createAdmin = async (req, res) => {
             });
         }
 
-        if (!/^[0-9]{10}$/.test(mobileNumber)) {
+        if (!/^[0-9]{10}$/.test(mobileNumber.trim())) {
             return res.status(400).json({
                 success: false,
                 message: "Enter a valid 10-digit mobile number"
@@ -73,23 +100,23 @@ const createAdmin = async (req, res) => {
 
         const normalizedEmail = normalizeEmail(email);
         const tenantId = req.tenantId;
+        const { Admin } = getModels(req);
 
-        if (!tenantId) {
-            return res.status(400).json({
-                success: false,
-                message: "Tenant information is missing"
-            });
-        }
-
-        const tenant = await Tenant.findOne({ tenantId });
+        // Master DB tenant verification
+        const tenant = await Tenant.findOne({
+            tenantId,
+            status: "active"
+        });
 
         if (!tenant) {
             return res.status(404).json({
                 success: false,
-                message: "Tenant not found"
+                message: "Active tenant not found"
             });
         }
-
+        console.log("Resolved Tenant ID:", req.tenantId);
+console.log("DB Company Name:", tenant.companyName);
+console.log("Request Company Name:", companyName);
         if (
             tenant.companyName.trim().toLowerCase() !==
             companyName.trim().toLowerCase()
@@ -100,6 +127,7 @@ const createAdmin = async (req, res) => {
             });
         }
 
+        // Check whether company already has an Admin
         const existingAdmin = await Admin.findOne({ tenantId });
 
         if (existingAdmin) {
@@ -109,6 +137,7 @@ const createAdmin = async (req, res) => {
             });
         }
 
+        // Check email inside this tenant database
         const existingEmail = await Admin.findOne({
             email: normalizedEmail
         });
@@ -122,7 +151,7 @@ const createAdmin = async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const admin = new Admin({
+        const admin = await Admin.create({
             fullName: fullName.trim(),
             companyName: tenant.companyName,
             email: normalizedEmail,
@@ -130,8 +159,6 @@ const createAdmin = async (req, res) => {
             password: hashedPassword,
             tenantId
         });
-
-        await admin.save();
 
         return res.status(201).json({
             success: true,
@@ -159,28 +186,53 @@ const createAdmin = async (req, res) => {
 // 2. Admin Login
 // =====================================
 
+
 const adminLogin = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
 
-        if (!email || !password) {
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !email.trim() ||
+            !password
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Email and password are required"
             });
         }
 
-        const normalizedEmail = normalizeEmail(email);
+        if (!req.tenantId || !req.tenantModels) {
+            return res.status(400).json({
+                success: false,
+                message: "Tenant information is missing"
+            });
+        }
 
+        const normalizedEmail = normalizeEmail(email);
+        const { Admin } = getModels(req);
+
+        // Find Admin from the current tenant database
+        // Explicitly include password for bcrypt verification
         const admin = await Admin.findOne({
             email: normalizedEmail,
             tenantId: req.tenantId
-        });
+        }).select("+password");
 
         if (!admin) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password"
+            });
+        }
+
+        if (!admin.password) {
+            console.log("Admin Login Error: Password field not found in database");
+
+            return res.status(500).json({
+                success: false,
+                message: "Admin password data is missing"
             });
         }
 
@@ -207,7 +259,9 @@ const adminLogin = async (req, res) => {
                 role: admin.role
             },
             process.env.JWT_SECRET,
-            { expiresIn: "1d" }
+            {
+                expiresIn: "1d"
+            }
         );
 
         return res.status(200).json({
@@ -226,7 +280,7 @@ const adminLogin = async (req, res) => {
         });
 
     } catch (error) {
-        console.log("Admin Login Error:", error.message);
+        console.log("Admin Login Error:", error);
 
         return res.status(500).json({
             success: false,
@@ -241,6 +295,8 @@ const adminLogin = async (req, res) => {
 
 const getAdminDashboard = async (req, res) => {
     try {
+        const { Admin, Employee } = getModels(req);
+
         const admin = await Admin.findOne({
             _id: req.admin.adminId,
             tenantId: req.tenantId
@@ -254,7 +310,8 @@ const getAdminDashboard = async (req, res) => {
         }
 
         const tenant = await Tenant.findOne({
-            tenantId: admin.tenantId
+            tenantId: req.tenantId,
+            status: "active"
         });
 
         if (!tenant) {
@@ -265,16 +322,16 @@ const getAdminDashboard = async (req, res) => {
         }
 
         const totalEmployees = await Employee.countDocuments({
-            tenantId: admin.tenantId
+            tenantId: req.tenantId
         });
 
         const activeEmployees = await Employee.countDocuments({
-            tenantId: admin.tenantId,
+            tenantId: req.tenantId,
             status: "active"
         });
 
         const recentEmployees = await Employee.find({
-            tenantId: admin.tenantId
+            tenantId: req.tenantId
         })
             .select("employeeId fullName username email role status")
             .sort({ createdAt: -1 })
@@ -284,17 +341,23 @@ const getAdminDashboard = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Admin dashboard loaded successfully",
+
             companyName: tenant.companyName,
             tenantId: tenant.tenantId,
             subdomain: tenant.subdomain,
+
+            theme: tenant.theme || "blue",
+
             admin: {
                 fullName: admin.fullName,
                 email: admin.email,
                 mobileNumber: admin.mobileNumber,
                 role: admin.role
             },
+
             totalEmployees,
             activeEmployees,
+
             recentEmployees: recentEmployees.map((emp) => ({
                 employeeId: emp.employeeId || "Not Generated",
                 name: emp.fullName || emp.username || emp.email,
@@ -328,12 +391,14 @@ const adminForgotPassword = async (req, res) => {
             });
         }
 
+        const { Admin, OTP } = getModels(req);
+
         const admin = await Admin.findOne({
             email: normalizedEmail,
             tenantId: req.tenantId
         });
 
-        // Generic response prevents revealing whether an account exists.
+        // Generic response to avoid account enumeration
         if (!admin) {
             return res.status(200).json({
                 success: true,
@@ -359,6 +424,7 @@ const adminForgotPassword = async (req, res) => {
             expiresAt: new Date(Date.now() + 5 * 60 * 1000)
         });
 
+        // Temporary OTP console output for development/testing
         if (process.env.NODE_ENV !== "production") {
             console.log("Admin Password Reset OTP:", otp);
         }
@@ -400,6 +466,8 @@ const verifyAdminForgotPasswordOTP = async (req, res) => {
                 message: "OTP must contain 6 digits"
             });
         }
+
+        const { Admin, OTP } = getModels(req);
 
         const admin = await Admin.findOne({
             email: normalizedEmail,
@@ -569,7 +637,9 @@ const resetAdminPassword = async (req, res) => {
             });
         }
 
-        // Claim verified OTP so it cannot be reused.
+        const { Admin, OTP } = getModels(req);
+
+        // Claim verified OTP so it cannot be reused
         const otpRecord = await OTP.findOneAndUpdate(
             {
                 email: normalizedEmail,
@@ -635,6 +705,36 @@ const resetAdminPassword = async (req, res) => {
 };
 
 // =====================================
+// 7. Check Admin Registration Status
+// =====================================
+
+const checkAdminRegistrationStatus = async (req, res) => {
+    try {
+        const { Admin } = getModels(req);
+
+        const admin = await Admin.findOne({
+            tenantId: req.tenantId
+        });
+
+        return res.status(200).json({
+            success: true,
+            isRegistered: !!admin,
+            message: admin
+                ? "Company Admin already registered"
+                : "Company Admin not registered"
+        });
+
+    } catch (error) {
+        console.log("Admin Registration Status Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to check admin registration status"
+        });
+    }
+};
+
+// =====================================
 // Export Controller Functions
 // =====================================
 
@@ -644,5 +744,6 @@ module.exports = {
     getAdminDashboard,
     adminForgotPassword,
     verifyAdminForgotPasswordOTP,
-    resetAdminPassword
+    resetAdminPassword,
+    checkAdminRegistrationStatus
 };

@@ -74,6 +74,4 @@ otpSchema.index(
     { expireAfterSeconds: 0 }
 );
 
-const OTP = mongoose.model("OTP", otpSchema);
-
-module.exports = OTP;
+module.exports = otpSchema;

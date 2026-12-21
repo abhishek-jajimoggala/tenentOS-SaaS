@@ -7,6 +7,8 @@ const {
     verifyOTP,
     employeeLogin,
     completeEmployeeProfile,
+    getEmployeeProfile,
+    updateEmployeeProfile,
     forgotPassword,
     verifyForgotPasswordOTP,
     resetPassword,
@@ -16,13 +18,12 @@ const {
 const employeeAuthMiddleware = require("../middleware/employeeAuthMiddleware");
 const employeeProfileMiddleware = require("../middleware/employeeProfileMiddleware");
 
-// Create router
 const router = express.Router();
 
 // Employee Registration
 router.post("/register", registerEmployee);
 
-// OTP Verification
+// Registration OTP
 router.post("/generate-otp", generateOTP);
 router.post("/verify-otp", verifyOTP);
 
@@ -39,6 +40,20 @@ router.put(
     "/complete-profile",
     employeeAuthMiddleware,
     completeEmployeeProfile
+);
+
+// Get Employee Profile
+router.get(
+    "/my-profile",
+    employeeAuthMiddleware,
+    getEmployeeProfile
+);
+
+// Update Employee Profile
+router.put(
+    "/update-profile",
+    employeeAuthMiddleware,
+    updateEmployeeProfile
 );
 
 // Get Employee Assigned Tasks
@@ -63,5 +78,4 @@ router.get(
     }
 );
 
-// Export router
 module.exports = router;
