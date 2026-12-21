@@ -87,3 +87,9 @@ export const loginUser = ({ email, password, subdomain }) => {
   const { password: _pw, ...safeUser } = user; // don't keep the password in the session
   return safeUser;
 };
+export const getCompanies = () => COMPANIES;
+
+export const getCompanyUsers = (subdomain) =>
+  readUsers()
+    .filter((u) => u.subdomain === subdomain)
+    .map(({ password, ...safeUser }) => safeUser);

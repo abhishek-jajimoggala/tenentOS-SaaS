@@ -1,0 +1,19 @@
+.sa-page { min-height: 100vh; box-sizing: border-box; padding: 32px max(20px, calc((100% - 860px) / 2));
+  background: #f4f8f6; color: #12261e; font-family: inherit; }
+.sa-page a { color: #0b7a53; }
+.sa-center { display: grid; place-items: center; }
+.sa-card { background: #fff; border: 1px solid #d5e3dc; border-radius: 12px; padding: 24px; }
+.sa-login { display: grid; gap: 16px; width: 100%; max-width: 360px; text-align: center; }
+.sa-login label { display: grid; gap: 6px; text-align: left; }
+.sa-login input { padding: 11px; border: 1px solid #b9cec4; border-radius: 8px; font-size: 16px; }
+.sa-button { background: #0b7a53; color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; cursor: pointer; }
+.sa-error { color: #b42318; margin: 0; }
+.sa-header { display: flex; justify-content: space-between; align-items: center; }
+.sa-list { list-style: none; padding: 0; display: grid; gap: 10px; }
+.sa-page a.sa-row { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 12px; padding: 18px;
+  background: #fff; border: 1px solid #d5e3dc; border-radius: 10px; color: #12261e; text-decoration: none; }
+.sa-page a.sa-row:hover, .sa-page a.sa-row:focus-visible { border-color: #0b7a53; }
+.sa-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.sa-details dt { color: #5b7268; font-size: 14px; }
+.sa-details dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .sa-page a.sa-row { grid-template-columns: 1fr; } }
