@@ -3,7 +3,6 @@ const jwt = require("jsonwebtoken");
 
 const superAdminAuthMiddleware = (req, res, next) => {
     try {
-        // Get token from request header
         const authHeader = req.headers.authorization;
 
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -15,13 +14,18 @@ const superAdminAuthMiddleware = (req, res, next) => {
 
         const token = authHeader.split(" ")[1];
 
-        // Verify JWT token
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "JWT secret is not configured"
+            });
+        }
+
         const decoded = jwt.verify(
             token,
             process.env.JWT_SECRET
         );
 
-        // Check Super Admin role
         if (decoded.role !== "SuperAdmin") {
             return res.status(403).json({
                 success: false,

@@ -3,15 +3,22 @@ const mongoose = require("mongoose");
 
 const connectDB = async () => {
     try {
-        // Connect to MongoDB
-        await mongoose.connect(process.env.MONGO_URI);
+        if (!process.env.MONGO_URI) {
+            throw new Error("MONGO_URI is missing in .env");
+        }
 
-        console.log("MongoDB Connected Successfully");
+        await mongoose.connect(process.env.MONGO_URI, {
+            serverSelectionTimeoutMS: 15000,
+            connectTimeoutMS: 15000
+        });
+
+        console.log(
+            `MongoDB Connected Successfully: ${mongoose.connection.host}`
+        );
 
     } catch (error) {
-        console.log("MongoDB Connection Failed:", error.message);
+        console.error("MongoDB Connection Failed:", error.message);
 
-        // Stop server if database connection fails
         throw error;
     }
 };

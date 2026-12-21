@@ -6,13 +6,13 @@ const employeeSchema = new mongoose.Schema(
         // Basic Employee Details
         fullName: {
             type: String,
-            required: true,
+            default: "",
             trim: true
         },
 
         username: {
             type: String,
-            required: true,
+            default: null,
             lowercase: true,
             trim: true
         },
@@ -137,16 +137,21 @@ employeeSchema.index(
 );
 
 // Username must be unique within a tenant
+// Only string usernames are included
 employeeSchema.index(
     { tenantId: 1, username: 1 },
-    { unique: true }
+    {
+        unique: true,
+        partialFilterExpression: {
+            username: { $type: "string" }
+        }
+    }
 );
+
 // Email must be unique within a tenant
 employeeSchema.index(
     { tenantId: 1, email: 1 },
     { unique: true }
 );
 
-const Employee = mongoose.model("Employee", employeeSchema);
-
-module.exports = Employee;
+module.exports = employeeSchema;

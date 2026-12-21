@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const otpSchema = new mongoose.Schema(
@@ -17,7 +18,13 @@ const otpSchema = new mongoose.Schema(
         employeeId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Employee",
-            required: true
+            default: null
+        },
+
+        adminId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Admin",
+            default: null
         },
 
         otpHash: {
@@ -28,7 +35,11 @@ const otpSchema = new mongoose.Schema(
 
         purpose: {
             type: String,
-            enum: ["registration", "forgot-password"],
+            enum: [
+                "registration",
+                "forgot-password",
+                "admin-forgot-password"
+            ],
             required: true
         },
 
@@ -58,6 +69,9 @@ const otpSchema = new mongoose.Schema(
     }
 );
 
-const OTP = mongoose.model("OTP", otpSchema);
+otpSchema.index(
+    { expiresAt: 1 },
+    { expireAfterSeconds: 0 }
+);
 
-module.exports = OTP;
+module.exports = otpSchema;

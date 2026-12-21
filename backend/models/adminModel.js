@@ -1,8 +1,15 @@
+
 const mongoose = require("mongoose");
 
 const adminSchema = new mongoose.Schema(
     {
         fullName: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        companyName: {
             type: String,
             required: true,
             trim: true
@@ -15,9 +22,16 @@ const adminSchema = new mongoose.Schema(
             trim: true
         },
 
+        mobileNumber: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
         password: {
             type: String,
-            required: true
+            required: true,
+            select: false
         },
 
         tenantId: {
@@ -35,6 +49,10 @@ const adminSchema = new mongoose.Schema(
     }
 );
 
-const Admin = mongoose.model("Admin", adminSchema);
+// Email unique within each tenant database
+adminSchema.index(
+    { email: 1 },
+    { unique: true }
+);
 
-module.exports = Admin;
+module.exports = adminSchema;

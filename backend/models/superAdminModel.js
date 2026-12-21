@@ -24,9 +24,10 @@ const superAdminSchema = new mongoose.Schema(
         },
 
         role: {
-            type: String,
-            default: "SuperAdmin"
-        }
+    type: String,
+    enum: ["SuperAdmin"],
+    default: "SuperAdmin"
+}
     },
     {
         timestamps: true

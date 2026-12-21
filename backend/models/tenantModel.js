@@ -9,7 +9,7 @@ const tenantSchema = new mongoose.Schema(
             trim: true
         },
 
-       tenantId: {
+        tenantId: {
             type: String,
             required: true,
             unique: true,
@@ -28,6 +28,12 @@ const tenantSchema = new mongoose.Schema(
             type: String,
             enum: ["active", "inactive"],
             default: "active"
+        },
+
+        theme: {
+            type: String,
+            enum: ["blue", "red", "purple", "green", "orange", "teal", "dark"],
+            default: "blue"
         }
     },
     {
@@ -35,6 +41,4 @@ const tenantSchema = new mongoose.Schema(
     }
 );
 
-const Tenant = mongoose.model("Tenant", tenantSchema);
-
-module.exports = Tenant;
+module.exports = mongoose.model("Tenant", tenantSchema);

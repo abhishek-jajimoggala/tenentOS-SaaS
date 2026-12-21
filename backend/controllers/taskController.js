@@ -1,12 +1,14 @@
 
-const Task = require("../models/taskModel");
-const Employee = require("../models/employeeModel");
+const mongoose = require("mongoose");
 const path = require("path");
 const fs = require("fs");
 
 // Admin assigns a task to an employee
 const assignTask = async (req, res) => {
     try {
+        const Task = req.tenantModels.Task;
+        const Employee = req.tenantModels.Employee;
+
         const { title, description, employeeId, deadline } = req.body;
 
         if (!title || !description || !employeeId || !deadline) {
@@ -66,12 +68,21 @@ const assignTask = async (req, res) => {
 // Employee submits completed task with file
 const submitTask = async (req, res) => {
     try {
+        const Task = req.tenantModels.Task;
+
         const { taskId, submissionText } = req.body;
 
         if (!taskId || !submissionText) {
             return res.status(400).json({
                 success: false,
                 message: "Task ID and submission text are required"
+            });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(taskId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task ID"
             });
         }
 
@@ -149,6 +160,8 @@ const submitTask = async (req, res) => {
 // Admin views submitted tasks
 const getSubmittedTasks = async (req, res) => {
     try {
+        const Task = req.tenantModels.Task;
+
         const tasks = await Task.find({
             tenantId: req.tenantId,
             status: "Submitted"
@@ -178,8 +191,17 @@ const getSubmittedTasks = async (req, res) => {
 // Admin approves or rejects submitted task
 const reviewTask = async (req, res) => {
     try {
+        const Task = req.tenantModels.Task;
+
         const { decision, reviewComment } = req.body;
         const { taskId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(taskId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task ID"
+            });
+        }
 
         if (!["Approved", "Rejected"].includes(decision)) {
             return res.status(400).json({
@@ -229,7 +251,16 @@ const reviewTask = async (req, res) => {
 // Admin securely downloads employee submission file
 const downloadTaskFile = async (req, res) => {
     try {
+        const Task = req.tenantModels.Task;
+
         const { taskId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(taskId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task ID"
+            });
+        }
 
         const task = await Task.findOne({
             _id: taskId,

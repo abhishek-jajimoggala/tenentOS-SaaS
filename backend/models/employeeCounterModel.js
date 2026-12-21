@@ -13,9 +13,4 @@ const employeeCounterSchema = new mongoose.Schema({
     }
 });
 
-const EmployeeCounter = mongoose.model(
-    "EmployeeCounter",
-    employeeCounterSchema
-);
-
-module.exports = EmployeeCounter;
+module.exports = employeeCounterSchema;

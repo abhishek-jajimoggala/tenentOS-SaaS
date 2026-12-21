@@ -3,29 +3,71 @@ const jwt = require("jsonwebtoken");
 
 const adminAuthMiddleware = (req, res, next) => {
     try {
-        // Get token from request headers
+        // Check JWT configuration
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "JWT configuration error"
+            });
+        }
+
+        // Get Authorization header
         const authHeader = req.headers.authorization;
 
-        // Diagnostic logs
-        console.log("JWT Secret Loaded:", Boolean(process.env.JWT_SECRET));
-        console.log("Authorization Header Exists:", Boolean(authHeader));
-
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        if (!authHeader) {
             return res.status(401).json({
                 success: false,
                 message: "Access denied. Token is required"
             });
         }
 
-        // Extract token
-        const token = authHeader.split(" ")[1];
+        // Strict Bearer token validation
+        const parts = authHeader.split(" ");
 
-        console.log("Token Received:", Boolean(token));
+        if (
+            parts.length !== 2 ||
+            parts[0] !== "Bearer" ||
+            !parts[1]
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid authorization header"
+            });
+        }
 
-        // Verify token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const token = parts[1];
 
-        // Check tenant match
+        // Verify JWT token
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
+
+        // Only Admin can access
+        if (decoded.role !== "Admin") {
+            return res.status(403).json({
+                success: false,
+                message: "Admin access only"
+            });
+        }
+
+        // Verify Admin ID
+        if (!decoded.adminId) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid Admin token"
+            });
+        }
+
+        // Verify tenant context exists
+        if (!req.tenantId) {
+            return res.status(400).json({
+                success: false,
+                message: "Tenant context is missing"
+            });
+        }
+
+        // Verify company / tenant
         if (decoded.tenantId !== req.tenantId) {
             return res.status(403).json({
                 success: false,
@@ -33,10 +75,10 @@ const adminAuthMiddleware = (req, res, next) => {
             });
         }
 
-        // Attach admin details to request
+        // Attach authenticated Admin details to request
         req.admin = decoded;
 
-        next();
+        return next();
 
     } catch (error) {
         console.log("JWT Verification Error:", error.message);
