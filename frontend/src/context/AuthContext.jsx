@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from "react";
-import { loginUser } from "../utils/mockDb";
+import API from "../api/axios";
 
 const AuthContext = createContext();
 export const useAuth = () => useContext(AuthContext);
@@ -10,14 +10,22 @@ export function AuthProvider({ children }) {
     return saved ? JSON.parse(saved) : null;
   });
 
-  const login = (email, password, subdomain) => {
-    const loggedInUser = loginUser({ email, password, subdomain });
+  const login = async (employeeId, email, password, subdomain) => {
+    const { data } = await API.post("/employees/login", {
+      employeeId,
+      email,
+      password,
+    });
+
+    const loggedInUser = { ...data.employee, subdomain };
+    localStorage.setItem("token", data.token);
     localStorage.setItem("tenantos_session", JSON.stringify(loggedInUser));
     setUser(loggedInUser);
     return loggedInUser;
   };
 
   const logout = () => {
+    localStorage.removeItem("token");
     localStorage.removeItem("tenantos_session");
     setUser(null);
   };

@@ -14,3 +14,8 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the Oxlint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Backend integration
+
+- Backend URL: http://localhost:5000/api
+- The token and company subdomain are added to requests in `src/api/axios.jsx`
+- Employee login and registration are being connected (not fully tested yet)
