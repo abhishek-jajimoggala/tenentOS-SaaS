@@ -12,7 +12,9 @@ const taskRoutes = require("./routes/taskRoutes");
 
 const app = express();
 
-// CORS Configuration
+// =====================================
+// CORS CONFIGURATION
+// =====================================
 app.use(cors({
     origin: [
         /^http:\/\/localhost:5173$/,
@@ -21,53 +23,75 @@ app.use(cors({
     ]
 }));
 
-// JSON Middleware
+// =====================================
+// JSON MIDDLEWARE
+// =====================================
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve Uploaded Profile Images
+// =====================================
+// SERVE UPLOADED IMAGES & COMPANY LOGOS
+// =====================================
 app.use(
     "/uploads",
     express.static(path.join(__dirname, "uploads"))
 );
 
-// Home route
+// =====================================
+// HOME ROUTE
+// =====================================
 app.get("/", (req, res) => {
     res.send("Welcome to TenantOS Backend!");
 });
 
-// Tenant creation and validation routes
+// =====================================
+// TENANT ROUTES
+// =====================================
 app.use("/api/tenants", tenantRoutes);
 
-// Super Admin routes
+// =====================================
+// SUPER ADMIN ROUTES
+// =====================================
 app.use("/api/super-admin", superAdminRoutes);
 
-// Admin routes with tenant validation
+// =====================================
+// ADMIN ROUTES
+// =====================================
 app.use(
     "/api/admin",
     tenantMiddleware,
     adminRoutes
 );
 
-// Employee routes with tenant validation
+// =====================================
+// EMPLOYEE ROUTES
+// =====================================
 app.use(
     "/api/employees",
     tenantMiddleware,
     employeeRoutes
 );
 
-// Task routes with tenant validation
+// =====================================
+// TASK ROUTES
+// =====================================
 app.use(
     "/api/tasks",
     tenantMiddleware,
     taskRoutes
 );
 
-// Handle unknown routes
+// =====================================
+// HANDLE UNKNOWN ROUTES
+// =====================================
 app.use((req, res) => {
+    console.log("API Route Not Found:", req.method, req.originalUrl);
+
     res.status(404).json({
         success: false,
-        message: "API route not found"
+        message: "API route not found",
+        method: req.method,
+        requestedUrl: req.originalUrl
     });
 });
 

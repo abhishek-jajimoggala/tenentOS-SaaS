@@ -216,3 +216,8 @@
     padding: 26px 20px;
   }
 }
+:root {
+    --primary-color: #2563eb;
+    --sidebar-color: #172554;
+    --background-color: #f4f7fc;
+}

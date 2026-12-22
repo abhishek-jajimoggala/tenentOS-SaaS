@@ -3,15 +3,23 @@ const mongoose = require("mongoose");
 const path = require("path");
 const fs = require("fs");
 
-// Admin assigns a task to an employee
+// =====================================
+// ADMIN ASSIGNS TASK
+// =====================================
+
 const assignTask = async (req, res) => {
     try {
         const Task = req.tenantModels.Task;
         const Employee = req.tenantModels.Employee;
 
-        const { title, description, employeeId, deadline } = req.body;
+        const { title, description, employeeId, deadline } = req.body || {};
 
-        if (!title || !description || !employeeId || !deadline) {
+        if (
+            !title?.trim() ||
+            !description?.trim() ||
+            !employeeId ||
+            !deadline
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Please provide all required fields"
@@ -20,7 +28,10 @@ const assignTask = async (req, res) => {
 
         const taskDeadline = new Date(deadline);
 
-        if (isNaN(taskDeadline.getTime()) || taskDeadline <= new Date()) {
+        if (
+            isNaN(taskDeadline.getTime()) ||
+            taskDeadline <= new Date()
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Please provide a valid future deadline"
@@ -28,7 +39,7 @@ const assignTask = async (req, res) => {
         }
 
         const employee = await Employee.findOne({
-            employeeId,
+            employeeId: employeeId.trim(),
             tenantId: req.tenantId,
             status: "active"
         });
@@ -40,14 +51,17 @@ const assignTask = async (req, res) => {
             });
         }
 
+        const adminId = req.admin.adminId || req.admin.id;
+
         const task = await Task.create({
-            title,
-            description,
+            title: title.trim(),
+            description: description.trim(),
             assignedTo: employee._id,
             employeeId: employee.employeeId,
             tenantId: req.tenantId,
-            assignedBy: req.admin.adminId || req.admin.id,
-            deadline: taskDeadline
+            assignedBy: adminId,
+            deadline: taskDeadline,
+            status: "Assigned"
         });
 
         return res.status(201).json({
@@ -57,6 +71,8 @@ const assignTask = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Assign Task Error:", error);
+
         return res.status(500).json({
             success: false,
             message: error.message
@@ -65,20 +81,37 @@ const assignTask = async (req, res) => {
 };
 
 
-// Employee submits completed task with file
+// =====================================
+// EMPLOYEE SUBMITS TASK
+// =====================================
+
 const submitTask = async (req, res) => {
     try {
         const Task = req.tenantModels.Task;
 
-        const { taskId, submissionText } = req.body;
+        console.log("SUBMIT TASK BODY:", req.body);
+        console.log("UPLOADED FILE:", req.file);
+        console.log("EMPLOYEE ID:", req.employee?._id);
+        console.log("EMPLOYEE EMPLOYEEID:", req.employee?.employeeId);
+        console.log("TENANT ID:", req.tenantId);
 
-        if (!taskId || !submissionText) {
+        const { taskId, submissionText } = req.body || {};
+
+        // Task ID is compulsory.
+        // Submission text OR uploaded file must be provided.
+
+        const text = typeof submissionText === "string"
+            ? submissionText.trim()
+            : "";
+
+        if (!taskId || (!text && !req.file)) {
             return res.status(400).json({
                 success: false,
-                message: "Task ID and submission text are required"
+                message: "Please enter submission details or upload a document"
             });
         }
 
+        // Validate task ID
         if (!mongoose.Types.ObjectId.isValid(taskId)) {
             return res.status(400).json({
                 success: false,
@@ -86,6 +119,15 @@ const submitTask = async (req, res) => {
             });
         }
 
+        // Verify employee identity
+        if (!req.employee || !req.employee.employeeId) {
+            return res.status(401).json({
+                success: false,
+                message: "Employee authentication information missing"
+            });
+        }
+
+        // Find task assigned to logged-in employee
         const task = await Task.findOne({
             _id: taskId,
             employeeId: req.employee.employeeId,
@@ -95,10 +137,11 @@ const submitTask = async (req, res) => {
         if (!task) {
             return res.status(404).json({
                 success: false,
-                message: "Task not found"
+                message: "Task not found for this employee"
             });
         }
 
+        // Check deadline
         if (new Date() > task.deadline) {
             task.status = "Expired";
             await task.save();
@@ -109,6 +152,7 @@ const submitTask = async (req, res) => {
             });
         }
 
+        // Only Assigned or In Progress tasks can be submitted
         if (
             task.status !== "Assigned" &&
             task.status !== "In Progress"
@@ -119,9 +163,10 @@ const submitTask = async (req, res) => {
             });
         }
 
-        task.submissionText = submissionText;
+        // Save submission text if provided
+        task.submissionText = text;
 
-        // Save relative file path instead of absolute Windows path
+        // Save uploaded file details if provided
         if (req.file) {
             const uploadFolder = path.resolve(__dirname, "../uploads");
 
@@ -138,9 +183,10 @@ const submitTask = async (req, res) => {
 
         await task.save();
 
-        // Do not expose server file path in API response
         const taskData = task.toObject();
-        delete taskData.submissionFile;
+
+        // Do not expose server file path
+    taskData.hasSubmissionFile = !!taskData.submissionFile;
 
         return res.status(200).json({
             success: true,
@@ -149,6 +195,8 @@ const submitTask = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Submit Task Error:", error);
+
         return res.status(500).json({
             success: false,
             message: error.message
@@ -157,7 +205,67 @@ const submitTask = async (req, res) => {
 };
 
 
-// Admin views submitted tasks
+// =====================================
+// EMPLOYEE VIEWS ASSIGNED TASKS
+// =====================================
+
+const getMyTasks = async (req, res) => {
+    try {
+        const Task = req.tenantModels.Task;
+
+        if (!req.employee || !req.employee.employeeId) {
+            return res.status(401).json({
+                success: false,
+                message: "Employee authentication information missing"
+            });
+        }
+
+        // Automatically expire overdue unfinished tasks
+        await Task.updateMany(
+            {
+                employeeId: req.employee.employeeId,
+                tenantId: req.tenantId,
+                status: {
+                    $in: ["Assigned", "In Progress"]
+                },
+                deadline: {
+                    $lt: new Date()
+                }
+            },
+            {
+                $set: {
+                    status: "Expired"
+                }
+            }
+        );
+
+        // Fetch logged-in employee tasks
+        const tasks = await Task.find({
+            employeeId: req.employee.employeeId,
+            tenantId: req.tenantId
+        }).sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            totalTasks: tasks.length,
+            tasks
+        });
+
+    } catch (error) {
+        console.error("Get My Tasks Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+
+// =====================================
+// ADMIN VIEWS SUBMITTED TASKS
+// =====================================
+
 const getSubmittedTasks = async (req, res) => {
     try {
         const Task = req.tenantModels.Task;
@@ -169,7 +277,10 @@ const getSubmittedTasks = async (req, res) => {
 
         const taskList = tasks.map(task => {
             const taskData = task.toObject();
+
+            // Do not expose server file path
             delete taskData.submissionFile;
+
             return taskData;
         });
 
@@ -180,6 +291,8 @@ const getSubmittedTasks = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Get Submitted Tasks Error:", error);
+
         return res.status(500).json({
             success: false,
             message: error.message
@@ -188,12 +301,15 @@ const getSubmittedTasks = async (req, res) => {
 };
 
 
-// Admin approves or rejects submitted task
+// =====================================
+// ADMIN REVIEWS TASK
+// =====================================
+
 const reviewTask = async (req, res) => {
     try {
         const Task = req.tenantModels.Task;
 
-        const { decision, reviewComment } = req.body;
+        const { decision, reviewComment } = req.body || {};
         const { taskId } = req.params;
 
         if (!mongoose.Types.ObjectId.isValid(taskId)) {
@@ -231,6 +347,8 @@ const reviewTask = async (req, res) => {
         await task.save();
 
         const taskData = task.toObject();
+
+        // Do not expose server file path
         delete taskData.submissionFile;
 
         return res.status(200).json({
@@ -240,6 +358,8 @@ const reviewTask = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Review Task Error:", error);
+
         return res.status(500).json({
             success: false,
             message: error.message
@@ -248,11 +368,13 @@ const reviewTask = async (req, res) => {
 };
 
 
-// Admin securely downloads employee submission file
+// =====================================
+// ADMIN DOWNLOADS TASK FILE
+// =====================================
+
 const downloadTaskFile = async (req, res) => {
     try {
         const Task = req.tenantModels.Task;
-
         const { taskId } = req.params;
 
         if (!mongoose.Types.ObjectId.isValid(taskId)) {
@@ -275,8 +397,6 @@ const downloadTaskFile = async (req, res) => {
         }
 
         const uploadFolder = path.resolve(__dirname, "../uploads");
-
-        // Support both old absolute paths and new relative paths
         const storedPath = task.submissionFile;
 
         const filePath = path.isAbsolute(storedPath)
@@ -296,18 +416,25 @@ const downloadTaskFile = async (req, res) => {
             });
         }
 
-        if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+        if (
+            !fs.existsSync(filePath) ||
+            !fs.statSync(filePath).isFile()
+        ) {
             return res.status(404).json({
                 success: false,
                 message: "File does not exist"
             });
         }
 
-        const downloadName = path.basename(task.submissionFileName);
+        const downloadName = path.basename(
+            task.submissionFileName || "submission"
+        );
 
         return res.download(filePath, downloadName);
 
     } catch (error) {
+        console.error("Download Task File Error:", error);
+
         return res.status(500).json({
             success: false,
             message: error.message
@@ -316,10 +443,14 @@ const downloadTaskFile = async (req, res) => {
 };
 
 
-// Export controllers
+// =====================================
+// EXPORT CONTROLLERS
+// =====================================
+
 module.exports = {
     assignTask,
     submitTask,
+    getMyTasks,
     getSubmittedTasks,
     reviewTask,
     downloadTaskFile

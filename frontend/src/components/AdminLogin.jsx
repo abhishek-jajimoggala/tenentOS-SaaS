@@ -17,7 +17,33 @@ const themes = {
 
 function getStoredTenant() {
     try {
-        return JSON.parse(localStorage.getItem("tenant") || "null");
+        const storedTenant = JSON.parse(
+            localStorage.getItem("tenant") || "null"
+        );
+
+        const hostname = window.location.hostname.toLowerCase();
+
+        // Direct company subdomain
+        let currentSubdomain = "";
+
+        if (hostname.endsWith(".localhost")) {
+            currentSubdomain = hostname.replace(".localhost", "");
+        } else if (hostname.endsWith(".tenant.com")) {
+            currentSubdomain = hostname.replace(".tenant.com", "");
+        }
+
+        // Main website: use navigation state or stored tenant
+        if (!currentSubdomain) {
+            return storedTenant;
+        }
+
+        // Prevent using another company's stored tenant
+        if (storedTenant?.subdomain === currentSubdomain) {
+            return storedTenant;
+        }
+
+        return null;
+
     } catch {
         return null;
     }
@@ -273,12 +299,29 @@ function AdminLogin() {
                         </p>
 
                         <button
-                            type="button"
-                            className="admin-login-back"
-                            onClick={() => navigate("/")}
-                        >
-                            Back to Home
-                        </button>
+    type="button"
+    className="admin-login-back"
+    onClick={() => {
+        const hostname = window.location.hostname.toLowerCase();
+        const protocol = window.location.protocol;
+        const port = window.location.port;
+
+        let mainDomain = "";
+
+        if (hostname.endsWith(".localhost")) {
+            mainDomain = "localhost";
+        } else if (hostname.endsWith(".tenant.com")) {
+            mainDomain = "tenant.com";
+        } else {
+            navigate("/");
+            return;
+        }
+
+        window.location.href = `${protocol}//${mainDomain}${port ? `:${port}` : ""}/`;
+    }}
+>
+    Back to Home
+</button>
                     </form>
                 </div>
 

@@ -1,0 +1,230 @@
+
+/* =====================================
+   COMPANY PROFILE PAGE
+===================================== */
+
+.company-profile-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+    background: var(--background-color, #f4f7fc);
+    box-sizing: border-box;
+}
+
+/* =====================================
+   PROFILE CARD
+===================================== */
+
+.company-profile-card {
+    width: 100%;
+    max-width: 600px;
+    padding: 35px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+    box-sizing: border-box;
+}
+
+.company-profile-card h1 {
+    margin: 0 0 20px;
+    color: #1e293b;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.company-profile-card hr {
+    border: none;
+    height: 1px;
+    background: #e2e8f0;
+    margin-bottom: 25px;
+}
+
+/* =====================================
+   COMPANY INFORMATION
+===================================== */
+
+.company-profile-info {
+    margin-bottom: 25px;
+}
+
+.company-profile-info h2 {
+    margin: 0;
+    color: var(--primary-color, #2563eb);
+    font-size: 22px;
+    font-weight: 600;
+}
+
+/* =====================================
+   LOGO PREVIEW
+===================================== */
+
+.company-logo-preview {
+    width: 100%;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 25px;
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.company-logo-image {
+    max-width: 90%;
+    max-height: 90%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.company-logo-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #94a3b8;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* =====================================
+   LOGO UPLOAD SECTION
+===================================== */
+
+.company-logo-upload-section {
+    margin-bottom: 25px;
+}
+
+.company-logo-upload-section input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+.company-logo-upload-section input[type="file"]:hover {
+    border-color: var(--primary-color, #2563eb);
+}
+
+.company-logo-hint {
+    margin-top: 10px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* =====================================
+   SUCCESS MESSAGE
+===================================== */
+
+.company-profile-success {
+    margin-bottom: 20px;
+    padding: 13px 16px;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =====================================
+   ERROR MESSAGE
+===================================== */
+
+.company-profile-error {
+    margin-bottom: 20px;
+    padding: 13px 16px;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =====================================
+   UPLOAD BUTTON
+===================================== */
+
+.company-logo-upload-btn {
+    width: 100%;
+    padding: 14px 20px;
+    margin-bottom: 15px;
+    background: var(--primary-color, #2563eb);
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.company-logo-upload-btn:hover {
+    filter: brightness(0.9);
+    transform: translateY(-1px);
+}
+
+.company-logo-upload-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =====================================
+   BACK BUTTON
+===================================== */
+
+.company-profile-back-btn {
+    width: 100%;
+    padding: 13px 20px;
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.company-profile-back-btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 600px) {
+
+    .company-profile-container {
+        padding: 20px 12px;
+        align-items: flex-start;
+    }
+
+    .company-profile-card {
+        padding: 22px;
+        border-radius: 12px;
+    }
+
+    .company-profile-card h1 {
+        font-size: 24px;
+    }
+
+    .company-profile-info h2 {
+        font-size: 19px;
+    }
+
+    .company-logo-preview {
+        height: 180px;
+    }
+
+}

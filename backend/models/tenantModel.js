@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const tenantSchema = new mongoose.Schema(
@@ -24,6 +23,13 @@ const tenantSchema = new mongoose.Schema(
             trim: true
         },
 
+        // Tenant-specific database mapping
+        dbName: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
         status: {
             type: String,
             enum: ["active", "inactive"],
@@ -32,8 +38,28 @@ const tenantSchema = new mongoose.Schema(
 
         theme: {
             type: String,
-            enum: ["blue", "red", "purple", "green", "orange", "teal", "dark"],
+            enum: [
+                "blue",
+                "red",
+                "purple",
+                "green",
+                "orange",
+                "teal",
+                "dark"
+            ],
             default: "blue"
+        },
+
+        branding: {
+            primaryColor: {
+                type: String,
+                default: "#2563eb"
+            },
+
+            logoUrl: {
+                type: String,
+                default: ""
+            }
         }
     },
     {

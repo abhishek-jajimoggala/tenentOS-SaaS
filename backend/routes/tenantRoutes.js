@@ -1,32 +1,49 @@
+
 const express = require("express");
 
 const {
     createTenant,
     validateTenant,
     getCompanyTheme,
-    updateCompanyTheme
+    updateCompanyTheme,
+    uploadCompanyLogo
 } = require("../controllers/tenantController");
 
 const adminAuthMiddleware = require("../middleware/adminAuthMiddleware");
 const tenantMiddleware = require("../middleware/tenantMiddleware");
 const superAdminAuthMiddleware = require("../middleware/superAdminAuthMiddleware");
+const uploadLogo = require("../middleware/logoUploadMiddleware");
 
 const router = express.Router();
 
-// Create new tenant (Super Admin only)
+// =====================================
+// CREATE TENANT - SUPER ADMIN
+// =====================================
 router.post(
     "/create",
     superAdminAuthMiddleware,
     createTenant
 );
 
-// Validate existing tenant
-router.post("/validate", validateTenant);
+// =====================================
+// VALIDATE TENANT
+// =====================================
+router.post(
+    "/validate",
+    validateTenant
+);
 
-// Get company theme
-router.get("/theme/:subdomain", getCompanyTheme);
+// =====================================
+// GET COMPANY THEME
+// =====================================
+router.get(
+    "/theme/:subdomain",
+    getCompanyTheme
+);
 
-// Update company theme (Authenticated Admin only)
+// =====================================
+// UPDATE COMPANY THEME - ADMIN
+// =====================================
 router.put(
     "/theme",
     tenantMiddleware,
@@ -34,4 +51,54 @@ router.put(
     updateCompanyTheme
 );
 
+// =====================================
+// TEST TENANT API ROUTE
+// =====================================
+router.get("/test-route", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "Tenant API route is working"
+    });
+});
+
+// =====================================
+// UPLOAD COMPANY LOGO - ADMIN
+// =====================================
+router.put(
+    "/branding/logo",
+
+    // Check route reached
+    (req, res, next) => {
+        console.log("Logo upload route reached");
+        next();
+    },
+
+    // Validate tenant
+    tenantMiddleware,
+
+    // Check tenant middleware passed
+    (req, res, next) => {
+        console.log("Tenant middleware passed");
+        next();
+    },
+
+    // Admin authentication
+    adminAuthMiddleware,
+
+    // Check admin authentication passed
+    (req, res, next) => {
+        console.log("Admin authentication passed");
+        next();
+    },
+
+    // Upload image
+    uploadLogo.single("logo"),
+
+    // Save logo path in MongoDB
+    uploadCompanyLogo
+);
+
+// =====================================
+// EXPORT ROUTER
+// =====================================
 module.exports = router;

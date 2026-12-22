@@ -23,19 +23,21 @@ const taskSchema = new mongoose.Schema(
 
         employeeId: {
             type: String,
-            required: true
+            required: true,
+            trim: true
         },
 
         tenantId: {
             type: String,
-            required: true
+            required: true,
+            trim: true
         },
 
         assignedBy: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Admin",
-    required: true
-},
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Admin",
+            required: true
+        },
 
         deadline: {
             type: Date,
@@ -44,18 +46,37 @@ const taskSchema = new mongoose.Schema(
 
         status: {
             type: String,
-            enum: ["Assigned", "In Progress", "Submitted", "Approved", "Rejected", "Expired"],
+            enum: [
+                "Assigned",
+                "In Progress",
+                "Submitted",
+                "Approved",
+                "Rejected",
+                "Expired"
+            ],
             default: "Assigned"
         },
-        submissionFile: {
-    type: String,
-    default: ""
-},
 
-submissionFileName: {
-    type: String,
-    default: ""
-},
+        submissionText: {
+            type: String,
+            default: ""
+        },
+
+        submissionFile: {
+            type: String,
+            default: ""
+        },
+
+        submissionFileName: {
+            type: String,
+            default: ""
+        },
+
+        submittedAt: {
+            type: Date,
+            default: null
+        },
+
         reviewedBy: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Admin",
@@ -70,15 +91,6 @@ submissionFileName: {
         reviewedAt: {
             type: Date,
             default: null
-        },
-        submissionText: {
-            type: String,
-            default: ""
-        },
-
-        submittedAt: {
-            type: Date,
-            default: null
         }
     },
     {
@@ -86,7 +98,18 @@ submissionFileName: {
     }
 );
 
-// Each company can access only its own tasks
-taskSchema.index({ tenantId: 1, employeeId: 1 });
+// Tenant + employee task lookup index
+taskSchema.index({
+    tenantId: 1,
+    assignedTo: 1,
+    createdAt: -1
+});
+
+// Tenant + status lookup index for Admin
+taskSchema.index({
+    tenantId: 1,
+    status: 1,
+    submittedAt: -1
+});
 
 module.exports = taskSchema;

@@ -10,6 +10,7 @@ const upload = require("../middleware/uploadMiddleware");
 const {
     assignTask,
     submitTask,
+    getMyTasks,
     getSubmittedTasks,
     reviewTask,
     downloadTaskFile
@@ -17,6 +18,9 @@ const {
 
 // Admin assigns task
 router.post("/assign", adminAuthMiddleware, assignTask);
+
+// Employee views assigned tasks
+router.get("/my-tasks", employeeAuthMiddleware, getMyTasks);
 
 // Employee submits task with document
 router.post(

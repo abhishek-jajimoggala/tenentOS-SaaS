@@ -3,47 +3,33 @@ const jwt = require("jsonwebtoken");
 
 const adminAuthMiddleware = (req, res, next) => {
     try {
-        // Check JWT configuration
-        if (!process.env.JWT_SECRET) {
-            return res.status(500).json({
-                success: false,
-                message: "JWT configuration error"
-            });
-        }
-
-        // Get Authorization header
+        // Get token from Authorization header
         const authHeader = req.headers.authorization;
 
-        if (!authHeader) {
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
             return res.status(401).json({
                 success: false,
-                message: "Access denied. Token is required"
+                message: "Authentication token missing"
             });
         }
 
-        // Strict Bearer token validation
-        const parts = authHeader.split(" ");
+        const token = authHeader.split(" ")[1];
 
-        if (
-            parts.length !== 2 ||
-            parts[0] !== "Bearer" ||
-            !parts[1]
-        ) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid authorization header"
-            });
-        }
-
-        const token = parts[1];
-
-        // Verify JWT token
+        // Verify JWT
         const decoded = jwt.verify(
             token,
             process.env.JWT_SECRET
         );
 
-        // Only Admin can access
+        // Check Admin ID
+        if (!decoded.adminId) {
+            return res.status(403).json({
+                success: false,
+                message: "Invalid Admin token"
+            });
+        }
+
+        // Check Admin role
         if (decoded.role !== "Admin") {
             return res.status(403).json({
                 success: false,
@@ -51,23 +37,15 @@ const adminAuthMiddleware = (req, res, next) => {
             });
         }
 
-        // Verify Admin ID
-        if (!decoded.adminId) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid Admin token"
-            });
-        }
-
-        // Verify tenant context exists
+        // Check tenant context
         if (!req.tenantId) {
             return res.status(400).json({
                 success: false,
-                message: "Tenant context is missing"
+                message: "Tenant context missing"
             });
         }
 
-        // Verify company / tenant
+        // Prevent cross-company access
         if (decoded.tenantId !== req.tenantId) {
             return res.status(403).json({
                 success: false,
@@ -75,14 +53,12 @@ const adminAuthMiddleware = (req, res, next) => {
             });
         }
 
-        // Attach authenticated Admin details to request
+        // Attach Admin details to request
         req.admin = decoded;
 
-        return next();
+        next();
 
     } catch (error) {
-        console.log("JWT Verification Error:", error.message);
-
         return res.status(401).json({
             success: false,
             message: "Invalid or expired token"

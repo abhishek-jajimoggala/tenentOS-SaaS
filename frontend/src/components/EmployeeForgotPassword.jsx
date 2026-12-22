@@ -36,7 +36,7 @@ const themeColors = {
   dark: {
     primary: '#475569',
     sidebar: '#0f172a',
-    background: '#e2e8f0'
+    background: '#f1f5f9'
   }
 }
 
@@ -44,9 +44,15 @@ function EmployeeForgotPassword() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const tenant =
-    location.state?.tenant ||
-    JSON.parse(localStorage.getItem('tenant') || 'null')
+  let storedTenant = null
+
+  try {
+    storedTenant = JSON.parse(localStorage.getItem('tenant') || 'null')
+  } catch {
+    storedTenant = null
+  }
+
+  const tenant = location.state?.tenant || storedTenant
 
   const [step, setStep] = useState(1)
 
@@ -62,7 +68,6 @@ function EmployeeForgotPassword() {
 
   const [companyTheme, setCompanyTheme] = useState('blue')
 
-  // FETCH COMPANY THEME
   useEffect(() => {
     const fetchCompanyTheme = async () => {
       if (!tenant?.subdomain) return
@@ -77,7 +82,6 @@ function EmployeeForgotPassword() {
         if (response.ok && data.success) {
           setCompanyTheme(data.theme || 'blue')
         }
-
       } catch (err) {
         console.error('Employee Forgot Password Theme Error:', err)
       }
@@ -86,10 +90,8 @@ function EmployeeForgotPassword() {
     fetchCompanyTheme()
   }, [tenant?.subdomain])
 
-  const selectedTheme =
-    themeColors[companyTheme] || themeColors.blue
+  const selectedTheme = themeColors[companyTheme] || themeColors.blue
 
-  // API HEADERS
   const headers = {
     'Content-Type': 'application/json',
     'x-tenant-subdomain': tenant?.subdomain || ''
@@ -102,9 +104,7 @@ function EmployeeForgotPassword() {
     setMessage('')
 
     if (!tenant?.subdomain) {
-      setError(
-        'Company information missing. Enter your company URL again.'
-      )
+      setError('Company information missing. Enter your company URL again.')
       return
     }
 
@@ -130,13 +130,9 @@ function EmployeeForgotPassword() {
       }
 
       setStep(2)
-      setMessage(
-        'OTP generated successfully. Check backend terminal.'
-      )
-
+      setMessage('OTP generated successfully. Check backend terminal.')
     } catch (err) {
       setError(err.message)
-
     } finally {
       setLoading(false)
     }
@@ -170,13 +166,9 @@ function EmployeeForgotPassword() {
       }
 
       setStep(3)
-      setMessage(
-        'OTP verified successfully. Set your new password.'
-      )
-
+      setMessage('OTP verified successfully. Set your new password.')
     } catch (err) {
       setError(err.message)
-
     } finally {
       setLoading(false)
     }
@@ -227,357 +219,733 @@ function EmployeeForgotPassword() {
           state: { tenant }
         })
       }, 1500)
-
     } catch (err) {
       setError(err.message)
-
     } finally {
       setLoading(false)
     }
   }
 
-  // THEME STYLES
-  const styles = {
-    page: {
-      minHeight: '100vh',
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      background: 'var(--company-background)',
-      color: '#1e293b',
-      padding: '20px',
-      fontFamily: 'Arial, sans-serif',
-      boxSizing: 'border-box'
-    },
-
-    card: {
-      width: '100%',
-      maxWidth: '420px',
-      padding: '35px 28px',
-      border: '1px solid var(--company-primary)',
-      borderRadius: '20px',
-      background: '#ffffff',
-      boxShadow: '0 15px 45px rgba(35, 35, 90, 0.12)',
-      boxSizing: 'border-box'
-    },
-
-    heading: {
-      textAlign: 'center',
-      marginBottom: '12px',
-      color: 'var(--company-primary)'
-    },
-
-    subtitle: {
-      textAlign: 'center',
-      color: '#77749a',
-      fontSize: '13px',
-      lineHeight: '1.6',
-      marginBottom: '25px'
-    },
-
-    label: {
-      display: 'block',
-      marginBottom: '8px',
-      marginTop: '16px',
-      fontWeight: '600',
-      fontSize: '13px',
-      color: '#37336b'
-    },
-
-    input: {
-      width: '100%',
-      padding: '12px 14px',
-      border: '1px solid #dedbff',
-      borderRadius: '9px',
-      background: '#f8f7ff',
-      color: '#25204f',
-      fontSize: '14px',
-      boxSizing: 'border-box',
-      outline: 'none'
-    },
-
-    button: {
-      width: '100%',
-      padding: '13px',
-      marginTop: '22px',
-      border: 'none',
-      borderRadius: '9px',
-      background: 'var(--company-primary)',
-      color: '#ffffff',
-      cursor: 'pointer',
-      fontWeight: '600',
-      fontSize: '14px'
-    },
-
-    error: {
-      color: '#dc2626',
-      textAlign: 'center',
-      fontSize: '13px',
-      marginTop: '15px'
-    },
-
-    message: {
-      color: '#16a34a',
-      textAlign: 'center',
-      fontSize: '13px',
-      marginTop: '15px'
-    },
-
-    companyInfo: {
-      padding: '12px',
-      marginBottom: '20px',
-      background: 'var(--company-background)',
-      border: '1px solid var(--company-primary)',
-      borderRadius: '9px'
-    },
-
-    backLink: {
-      color: 'var(--company-primary)',
-      cursor: 'pointer',
-      fontWeight: '600'
-    }
+  const handleBackToLogin = () => {
+    navigate('/employee-login', {
+      state: { tenant }
+    })
   }
 
-  
-return (
-  <div
-    style={{
-      ...styles.page,
-      '--company-primary': selectedTheme.primary,
-      '--company-sidebar': selectedTheme.sidebar,
-      '--company-background': selectedTheme.background
-    }}
-  >
+  return (
+    <div
+      className="employee-forgot-page"
+      style={{
+        '--company-primary': selectedTheme.primary,
+        '--company-sidebar': selectedTheme.sidebar,
+        '--company-background': selectedTheme.background
+      }}
+    >
+      <style>{`
+        * {
+          box-sizing: border-box;
+        }
 
-    {/* LEFT CONTENT + IMAGE */}
+        .employee-forgot-page {
+          min-height: 100vh;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          font-family: Inter, Segoe UI, Arial, sans-serif;
+          background: #f8fafc;
+          color: #0f172a;
+        }
 
-    <div style={styles.leftPanel}>
+        .forgot-left-panel {
+          min-height: 100vh;
+          padding: 65px 8%;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          position: relative;
+          overflow: hidden;
+          color: white;
+          background:
+            radial-gradient(
+              circle at 90% 10%,
+              rgba(255,255,255,0.16),
+              transparent 30%
+            ),
+            linear-gradient(
+              145deg,
+              var(--company-sidebar),
+              var(--company-primary)
+            );
+        }
 
-      <h2 style={{ fontSize: '28px', marginBottom: '20px' }}>
-        TenantOS
-      </h2>
+        .forgot-left-panel::before {
+          content: '';
+          position: absolute;
+          width: 320px;
+          height: 320px;
+          border-radius: 50%;
+          border: 1px solid rgba(255,255,255,0.12);
+          right: -100px;
+          bottom: -100px;
+        }
 
-      <h1 style={{
-        fontSize: '38px',
-        lineHeight: '1.3',
-        marginBottom: '20px'
-      }}>
-        Secure Your Account!
-      </h1>
+        .forgot-left-panel::after {
+          content: '';
+          position: absolute;
+          width: 220px;
+          height: 220px;
+          border-radius: 50%;
+          border: 1px solid rgba(255,255,255,0.10);
+          right: -40px;
+          bottom: -40px;
+        }
 
-      <p style={{
-        fontSize: '16px',
-        lineHeight: '1.8',
-        color: '#e0e7ff',
-        maxWidth: '450px'
-      }}>
-        Forgot your password? Don't worry.
-        Verify your identity and securely reset
-        your password to access your company workspace.
-      </p>
+        .forgot-brand {
+          display: flex;
+          align-items: center;
+          gap: 13px;
+          margin-bottom: 65px;
+          position: relative;
+          z-index: 1;
+        }
 
-      <h3 style={{ marginTop: '25px' }}>
-        Secure Access. Better Work. Together.
-      </h3>
+        .forgot-brand-icon {
+          width: 48px;
+          height: 48px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 14px;
+          background: rgba(255,255,255,0.18);
+          font-size: 25px;
+          font-weight: 800;
+        }
 
-    </div>
+        .forgot-brand-name {
+          font-size: 25px;
+          font-weight: 800;
+          letter-spacing: -0.5px;
+        }
 
-    {/* RIGHT FORGOT PASSWORD FORM */}
+        .forgot-brand-tagline {
+          font-size: 12px;
+          margin-top: 3px;
+          color: rgba(255,255,255,0.7);
+        }
 
-    <div style={styles.card}>
+        .forgot-left-content {
+          position: relative;
+          z-index: 1;
+          max-width: 550px;
+        }
 
-      <h2 style={styles.heading}>
-        TenantOS
-      </h2>
+        .forgot-eyebrow {
+          display: inline-block;
+          padding: 8px 14px;
+          margin-bottom: 25px;
+          border-radius: 30px;
+          background: rgba(255,255,255,0.13);
+          border: 1px solid rgba(255,255,255,0.16);
+          color: #e0e7ff;
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+        }
 
-      <h2 style={{
-        ...styles.heading,
-        color: '#1e1b4b'
-      }}>
-        {step === 1
-          ? 'Forgot Password?'
-          : step === 2
-          ? 'OTP Verification'
-          : 'Reset Password'}
-      </h2>
+        .forgot-left-content h1 {
+          font-size: clamp(36px, 4vw, 55px);
+          line-height: 1.16;
+          letter-spacing: -1.5px;
+          margin: 0 0 24px;
+          font-weight: 800;
+        }
 
-      <p style={styles.subtitle}>
-        {step === 1
-          ? 'Reset your password to regain access to your account.'
-          : step === 2
-          ? 'Enter the 6-digit OTP sent to your email.'
-          : 'Create a new password for your account.'}
-      </p>
+        .forgot-left-content h1 span {
+          color: #bfdbfe;
+        }
 
-      {tenant && (
-        <div style={styles.companyInfo}>
+        .forgot-left-content p {
+          max-width: 440px;
+          font-size: 16px;
+          line-height: 1.85;
+          color: rgba(255,255,255,0.76);
+          margin: 0;
+        }
 
-          <label style={{ ...styles.label, marginTop: 0 }}>
-            Company Name
-          </label>
+        .forgot-benefits {
+          margin-top: 38px;
+          display: flex;
+          flex-direction: column;
+          gap: 17px;
+        }
 
-          <input
-            style={styles.input}
-            value={tenant.companyName || ''}
-            disabled
-          />
+        .forgot-benefit {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          color: rgba(255,255,255,0.88);
+          font-size: 14px;
+        }
 
-          <label style={styles.label}>
-            Tenant ID
-          </label>
+        .forgot-benefit-icon {
+          width: 30px;
+          height: 30px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 9px;
+          background: rgba(255,255,255,0.15);
+          font-size: 15px;
+        }
 
-          <input
-            style={styles.input}
-            value={tenant.tenantId || ''}
-            disabled
-          />
+        .forgot-left-footer {
+          margin-top: 65px;
+          color: rgba(255,255,255,0.55);
+          font-size: 12px;
+          position: relative;
+          z-index: 1;
+        }
 
-        </div>
-      )}
+        .forgot-right-panel {
+          min-height: 100vh;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          padding: 45px 25px;
+          background:
+            radial-gradient(
+              circle at 100% 0%,
+              var(--company-background),
+              transparent 38%
+            ),
+            #f8fafc;
+        }
 
-      {/* STEP 1 */}
+        .forgot-card {
+          width: 100%;
+          max-width: 460px;
+          padding: 42px;
+          border: 1px solid #e2e8f0;
+          border-radius: 24px;
+          background: white;
+          box-shadow: 0 20px 65px rgba(15,23,42,0.09);
+        }
 
-      {step === 1 && (
-        <form onSubmit={handleSendOTP}>
+        .forgot-card-top {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 30px;
+        }
 
-          <label style={styles.label}>Employee ID</label>
+        .forgot-card-logo {
+          font-size: 15px;
+          font-weight: 800;
+          color: var(--company-primary);
+        }
 
-          <input
-            style={styles.input}
-            placeholder="Enter your Employee ID"
-            value={employeeId}
-            onChange={(e) => setEmployeeId(e.target.value)}
-            required
-          />
+        .forgot-secure-badge {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 7px 10px;
+          background: #f0fdf4;
+          color: #15803d;
+          border-radius: 20px;
+          font-size: 11px;
+          font-weight: 700;
+        }
 
-          <label style={styles.label}>Registered Email</label>
+        .forgot-step-indicator {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 30px;
+        }
 
-          <input
-            style={styles.input}
-            type="email"
-            placeholder="Enter your registered email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+        .forgot-step-dot {
+          height: 5px;
+          flex: 1;
+          border-radius: 10px;
+          background: #e2e8f0;
+        }
 
-          <button
-            style={styles.button}
-            type="submit"
-            disabled={loading}
-          >
-            {loading ? 'Sending OTP...' : 'Send OTP'}
-          </button>
+        .forgot-step-dot.active {
+          background: var(--company-primary);
+        }
 
-        </form>
-      )}
+        .forgot-card h2 {
+          margin: 0 0 12px;
+          font-size: 29px;
+          line-height: 1.3;
+          color: #0f172a;
+          font-weight: 800;
+          letter-spacing: -0.6px;
+        }
 
-      {/* STEP 2 */}
+        .forgot-subtitle {
+          color: #64748b;
+          font-size: 14px;
+          line-height: 1.7;
+          margin: 0 0 27px;
+        }
 
-      {step === 2 && (
-        <form onSubmit={handleVerifyOTP}>
+        .forgot-company-box {
+          padding: 15px;
+          margin-bottom: 23px;
+          border: 1px solid var(--company-primary);
+          border-radius: 13px;
+          background: var(--company-background);
+        }
 
-          <label style={styles.label}>Registered Email</label>
+        .forgot-company-title {
+          font-size: 11px;
+          color: #64748b;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.7px;
+          margin-bottom: 5px;
+        }
 
-          <input
-            style={styles.input}
-            value={email}
-            disabled
-          />
+        .forgot-company-name {
+          color: #0f172a;
+          font-size: 14px;
+          font-weight: 700;
+          overflow-wrap: anywhere;
+        }
 
-          <label style={styles.label}>Enter OTP</label>
+        .forgot-company-id {
+          color: #64748b;
+          font-size: 12px;
+          margin-top: 5px;
+        }
 
-          <input
-            style={styles.input}
-            type="text"
-            inputMode="numeric"
-            maxLength={6}
-            placeholder="Enter 6-digit OTP"
-            value={otp}
-            onChange={(e) =>
-              setOtp(e.target.value.replace(/\D/g, ''))
-            }
-            required
-          />
+        .forgot-label {
+          display: block;
+          margin: 18px 0 8px;
+          color: #334155;
+          font-size: 13px;
+          font-weight: 700;
+        }
 
-          <button
-            style={styles.button}
-            type="submit"
-            disabled={loading}
-          >
-            {loading ? 'Verifying...' : 'Verify OTP'}
-          </button>
+        .forgot-input {
+          width: 100%;
+          padding: 14px 15px;
+          border: 1px solid #cbd5e1;
+          border-radius: 11px;
+          background: #fff;
+          color: #0f172a;
+          font-size: 14px;
+          outline: none;
+          transition: border 0.2s, box-shadow 0.2s;
+        }
 
-        </form>
-      )}
+        .forgot-input:focus {
+          border-color: var(--company-primary);
+          box-shadow: 0 0 0 3px var(--company-background);
+        }
 
-      {/* STEP 3 */}
+        .forgot-input:disabled {
+          background: #f8fafc;
+          color: #64748b;
+          cursor: not-allowed;
+        }
 
-      {step === 3 && (
-        <form onSubmit={handleResetPassword}>
+        .forgot-submit-button {
+          width: 100%;
+          padding: 15px;
+          margin-top: 25px;
+          border: none;
+          border-radius: 11px;
+          background: var(--company-primary);
+          color: white;
+          font-size: 14px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
+          box-shadow: 0 7px 18px var(--company-background);
+        }
 
-          <label style={styles.label}>New Password</label>
+        .forgot-submit-button:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 10px 22px rgba(15,23,42,0.13);
+        }
 
-          <input
-            style={styles.input}
-            type="password"
-            placeholder="Enter new password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            required
-          />
+        .forgot-submit-button:disabled {
+          opacity: 0.65;
+          cursor: not-allowed;
+        }
 
-          <label style={styles.label}>Confirm Password</label>
+        .forgot-alert {
+          padding: 12px 14px;
+          border-radius: 10px;
+          font-size: 13px;
+          line-height: 1.6;
+          margin-top: 18px;
+          overflow-wrap: anywhere;
+        }
 
-          <input
-            style={styles.input}
-            type="password"
-            placeholder="Confirm new password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-          />
+        .forgot-error {
+          background: #fef2f2;
+          border: 1px solid #fecaca;
+          color: #b91c1c;
+        }
 
-          <button
-            style={styles.button}
-            type="submit"
-            disabled={loading}
-          >
-            {loading ? 'Resetting...' : 'Reset Password'}
-          </button>
+        .forgot-success {
+          background: #f0fdf4;
+          border: 1px solid #bbf7d0;
+          color: #15803d;
+        }
 
-        </form>
-      )}
+        .forgot-login-footer {
+          text-align: center;
+          margin-top: 27px;
+          font-size: 13px;
+          color: #64748b;
+        }
 
-      {error && <p style={styles.error}>{error}</p>}
+        .forgot-login-link {
+          color: var(--company-primary);
+          font-weight: 700;
+          cursor: pointer;
+          margin-left: 4px;
+        }
 
-      {message && <p style={styles.message}>{message}</p>}
+        .forgot-login-link:hover {
+          text-decoration: underline;
+        }
 
-      <p style={{
-        textAlign: 'center',
-        fontSize: '12px',
-        marginTop: '25px',
-        color: '#77749a'
-      }}>
-        Remember your password?{' '}
+        .forgot-security-note {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          margin-top: 25px;
+          font-size: 11px;
+          color: #94a3b8;
+        }
 
-        <span
-          onClick={() =>
-            navigate('/employee-login', {
-              state: { tenant }
-            })
+        @media (max-width: 900px) {
+          .employee-forgot-page {
+            grid-template-columns: 1fr;
           }
-          style={styles.backLink}
-        >
-          Back to Login
-        </span>
-      </p>
 
+          .forgot-left-panel {
+            min-height: auto;
+            padding: 35px 8%;
+          }
+
+          .forgot-brand {
+            margin-bottom: 35px;
+          }
+
+          .forgot-left-content h1 {
+            font-size: 36px;
+          }
+
+          .forgot-left-content p {
+            font-size: 14px;
+          }
+
+          .forgot-benefits {
+            margin-top: 25px;
+          }
+
+          .forgot-left-footer {
+            margin-top: 30px;
+          }
+
+          .forgot-right-panel {
+            min-height: auto;
+            padding: 35px 20px;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .forgot-card {
+            padding: 27px 22px;
+            border-radius: 18px;
+          }
+
+          .forgot-card h2 {
+            font-size: 25px;
+          }
+
+          .forgot-left-content h1 {
+            font-size: 31px;
+          }
+
+          .forgot-brand {
+            margin-bottom: 25px;
+          }
+
+          .forgot-left-panel {
+            padding: 30px 23px;
+          }
+
+          .forgot-right-panel {
+            padding: 25px 15px;
+          }
+        }
+      `}</style>
+
+      {/* LEFT BRANDING PANEL */}
+      <section className="forgot-left-panel">
+        <div className="forgot-brand">
+          <div className="forgot-brand-icon">T</div>
+
+          <div>
+            <div className="forgot-brand-name">TenantOS</div>
+            <div className="forgot-brand-tagline">
+              Smart Workspace Management
+            </div>
+          </div>
+        </div>
+
+        <div className="forgot-left-content">
+          <div className="forgot-eyebrow">
+            Account Recovery Center
+          </div>
+
+          <h1>
+            Secure Your Account.
+            <br />
+            <span>Get Back to Work.</span>
+          </h1>
+
+          <p>
+            Forgot your password? No worries.
+            Verify your identity and securely reset your password
+            to get back to your company workspace.
+          </p>
+
+          <div className="forgot-benefits">
+            <div className="forgot-benefit">
+              <div className="forgot-benefit-icon">✓</div>
+              Secure identity verification
+            </div>
+
+            <div className="forgot-benefit">
+              <div className="forgot-benefit-icon">✓</div>
+              OTP-based password recovery
+            </div>
+
+            <div className="forgot-benefit">
+              <div className="forgot-benefit-icon">✓</div>
+              Protected company workspace
+            </div>
+          </div>
+        </div>
+
+        <div className="forgot-left-footer">
+          Secure Access. Better Work. Together.
+        </div>
+      </section>
+
+      {/* RIGHT FORM PANEL */}
+      <section className="forgot-right-panel">
+        <div className="forgot-card">
+          <div className="forgot-card-top">
+            <div className="forgot-card-logo">
+              TENANTOS
+            </div>
+
+            <div className="forgot-secure-badge">
+              <span>●</span> Secure Process
+            </div>
+          </div>
+
+          {/* STEP PROGRESS */}
+          <div className="forgot-step-indicator">
+            <div className={`forgot-step-dot ${step >= 1 ? 'active' : ''}`} />
+            <div className={`forgot-step-dot ${step >= 2 ? 'active' : ''}`} />
+            <div className={`forgot-step-dot ${step >= 3 ? 'active' : ''}`} />
+          </div>
+
+          <h2>
+            {step === 1
+              ? 'Forgot Password?'
+              : step === 2
+              ? 'Verify Your OTP'
+              : 'Create New Password'}
+          </h2>
+
+          <p className="forgot-subtitle">
+            {step === 1
+              ? 'Enter your employee details. We will help you securely recover your account.'
+              : step === 2
+              ? 'Enter the 6-digit verification code to confirm your identity.'
+              : 'Choose a strong new password to secure your account.'}
+          </p>
+
+          {/* COMPANY DETAILS */}
+          {tenant && (
+            <div className="forgot-company-box">
+              <div className="forgot-company-title">
+                Company Workspace
+              </div>
+
+              <div className="forgot-company-name">
+                {tenant.companyName || 'TenantOS Company'}
+              </div>
+
+              <div className="forgot-company-id">
+                Tenant ID: {tenant.tenantId || 'Not available'}
+              </div>
+            </div>
+          )}
+
+          {/* STEP 1 */}
+          {step === 1 && (
+            <form onSubmit={handleSendOTP}>
+              <label className="forgot-label">
+                Employee ID
+              </label>
+
+              <input
+                className="forgot-input"
+                placeholder="Enter your Employee ID"
+                value={employeeId}
+                onChange={(e) => setEmployeeId(e.target.value)}
+                required
+              />
+
+              <label className="forgot-label">
+                Registered Email Address
+              </label>
+
+              <input
+                className="forgot-input"
+                type="email"
+                placeholder="name@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+
+              <button
+                className="forgot-submit-button"
+                type="submit"
+                disabled={loading}
+              >
+                {loading ? 'Sending OTP...' : 'Send Verification OTP →'}
+              </button>
+            </form>
+          )}
+
+          {/* STEP 2 */}
+          {step === 2 && (
+            <form onSubmit={handleVerifyOTP}>
+              <label className="forgot-label">
+                Registered Email Address
+              </label>
+
+              <input
+                className="forgot-input"
+                value={email}
+                disabled
+              />
+
+              <label className="forgot-label">
+                Verification Code
+              </label>
+
+              <input
+                className="forgot-input"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="Enter 6-digit OTP"
+                value={otp}
+                onChange={(e) =>
+                  setOtp(e.target.value.replace(/\D/g, ''))
+                }
+                required
+              />
+
+              <button
+                className="forgot-submit-button"
+                type="submit"
+                disabled={loading || otp.length !== 6}
+              >
+                {loading ? 'Verifying OTP...' : 'Verify OTP →'}
+              </button>
+            </form>
+          )}
+
+          {/* STEP 3 */}
+          {step === 3 && (
+            <form onSubmit={handleResetPassword}>
+              <label className="forgot-label">
+                New Password
+              </label>
+
+              <input
+                className="forgot-input"
+                type="password"
+                placeholder="Enter new password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                minLength={8}
+                required
+              />
+
+              <label className="forgot-label">
+                Confirm New Password
+              </label>
+
+              <input
+                className="forgot-input"
+                type="password"
+                placeholder="Re-enter new password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                minLength={8}
+                required
+              />
+
+              <button
+                className="forgot-submit-button"
+                type="submit"
+                disabled={loading}
+              >
+                {loading ? 'Resetting Password...' : 'Reset Password →'}
+              </button>
+            </form>
+          )}
+
+          {/* ALERTS */}
+          {error && (
+            <div className="forgot-alert forgot-error">
+              {error}
+            </div>
+          )}
+
+          {message && (
+            <div className="forgot-alert forgot-success">
+              {message}
+            </div>
+          )}
+
+          {/* BACK TO LOGIN */}
+          <div className="forgot-login-footer">
+            Remember your password?
+
+            <span
+              className="forgot-login-link"
+              onClick={handleBackToLogin}
+            >
+              Back to Login
+            </span>
+          </div>
+
+          <div className="forgot-security-note">
+            🔒 Your account recovery is protected
+          </div>
+        </div>
+      </section>
     </div>
-
-  </div>
-)
-
+  )
 }
 
 export default EmployeeForgotPassword

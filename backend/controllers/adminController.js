@@ -182,10 +182,6 @@ console.log("Request Company Name:", companyName);
     }
 };
 
-// =====================================
-// 2. Admin Login
-// =====================================
-
 
 const adminLogin = async (req, res) => {
     try {
@@ -210,11 +206,17 @@ const adminLogin = async (req, res) => {
             });
         }
 
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "JWT_SECRET is not configured"
+            });
+        }
+
         const normalizedEmail = normalizeEmail(email);
         const { Admin } = getModels(req);
 
-        // Find Admin from the current tenant database
-        // Explicitly include password for bcrypt verification
+        // Find Admin inside the resolved tenant database
         const admin = await Admin.findOne({
             email: normalizedEmail,
             tenantId: req.tenantId
@@ -228,14 +230,13 @@ const adminLogin = async (req, res) => {
         }
 
         if (!admin.password) {
-            console.log("Admin Login Error: Password field not found in database");
-
             return res.status(500).json({
                 success: false,
                 message: "Admin password data is missing"
             });
         }
 
+        // Verify password
         const isPasswordCorrect = await bcrypt.compare(
             password,
             admin.password
@@ -248,15 +249,20 @@ const adminLogin = async (req, res) => {
             });
         }
 
-        if (!process.env.JWT_SECRET) {
-            throw new Error("JWT_SECRET is not configured");
+        // Confirm tenant ownership
+        if (String(admin.tenantId) !== String(req.tenantId)) {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied. Company mismatch"
+            });
         }
 
+        // Generate JWT with correct Admin role
         const token = jwt.sign(
             {
-                adminId: admin._id,
-                tenantId: admin.tenantId,
-                role: admin.role
+                adminId: String(admin._id),
+                tenantId: String(req.tenantId),
+                role: "Admin"
             },
             process.env.JWT_SECRET,
             {
@@ -269,18 +275,18 @@ const adminLogin = async (req, res) => {
             message: "Admin login successful",
             token,
             admin: {
-                id: admin._id,
+                id: String(admin._id),
                 fullName: admin.fullName,
                 companyName: admin.companyName,
                 email: admin.email,
                 mobileNumber: admin.mobileNumber,
-                tenantId: admin.tenantId,
-                role: admin.role
+                tenantId: String(req.tenantId),
+                role: "Admin"
             }
         });
 
     } catch (error) {
-        console.log("Admin Login Error:", error);
+        console.log("Admin Login Error:", error.message);
 
         return res.status(500).json({
             success: false,

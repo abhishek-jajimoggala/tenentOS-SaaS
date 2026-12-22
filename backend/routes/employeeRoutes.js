@@ -13,69 +13,145 @@ const {
     forgotPassword,
     verifyForgotPasswordOTP,
     resetPassword,
-    getEmployeeTasks
+    getEmployeeTasks,
+
+    // Admin Employee Management
+    getAllCompanyEmployees,
+    getCompanyEmployeeDetails,
+    adminCreateEmployee,
+    updateCompanyEmployee,
+    updateCompanyEmployeeStatus
 } = require("../controllers/employeeController");
 
 const employeeAuthMiddleware = require("../middleware/employeeAuthMiddleware");
 const employeeProfileMiddleware = require("../middleware/employeeProfileMiddleware");
+const adminAuthMiddleware = require("../middleware/adminAuthMiddleware");
+const tenantMiddleware = require("../middleware/tenantMiddleware");
 const uploadProfileImage = require("../middleware/profileImageUpload");
 
 const router = express.Router();
 
+// =====================================
 // Employee Registration
-router.post("/register", registerEmployee);
+// =====================================
 
+router.post(
+    "/register",
+    tenantMiddleware,
+    registerEmployee
+);
+
+// =====================================
 // Registration OTP
-router.post("/generate-otp", generateOTP);
-router.post("/verify-otp", verifyOTP);
+// =====================================
 
+router.post(
+    "/generate-otp",
+    tenantMiddleware,
+    generateOTP
+);
+
+router.post(
+    "/verify-otp",
+    tenantMiddleware,
+    verifyOTP
+);
+
+// =====================================
 // Employee Login
-router.post("/login", employeeLogin);
+// =====================================
 
+router.post(
+    "/login",
+    tenantMiddleware,
+    employeeLogin
+);
+
+// =====================================
 // Forgot Password
-router.post("/forgot-password", forgotPassword);
-router.post("/verify-forgot-password-otp", verifyForgotPasswordOTP);
-router.post("/reset-password", resetPassword);
+// =====================================
 
+router.post(
+    "/forgot-password",
+    tenantMiddleware,
+    forgotPassword
+);
+
+router.post(
+    "/verify-forgot-password-otp",
+    tenantMiddleware,
+    verifyForgotPasswordOTP
+);
+
+router.post(
+    "/reset-password",
+    tenantMiddleware,
+    resetPassword
+);
+
+// =====================================
 // Complete Employee Profile
+// =====================================
+
 router.put(
     "/complete-profile",
+    tenantMiddleware,
     employeeAuthMiddleware,
     completeEmployeeProfile
 );
 
+// =====================================
 // Get Employee Profile
+// =====================================
+
 router.get(
     "/my-profile",
+    tenantMiddleware,
     employeeAuthMiddleware,
     getEmployeeProfile
 );
 
+// =====================================
 // Update Employee Profile
+// =====================================
+
 router.put(
     "/update-profile",
+    tenantMiddleware,
     employeeAuthMiddleware,
     updateEmployeeProfile
 );
 
+// =====================================
 // Upload Employee Profile Image
+// =====================================
+
 router.post(
     "/upload-profile-image",
+    tenantMiddleware,
     employeeAuthMiddleware,
     uploadProfileImage.single("profileImage"),
     uploadEmployeeProfileImage
 );
 
+// =====================================
 // Get Employee Assigned Tasks
+// =====================================
+
 router.get(
     "/my-tasks",
+    tenantMiddleware,
     employeeAuthMiddleware,
     getEmployeeTasks
 );
 
+// =====================================
 // Employee Dashboard Test
+// =====================================
+
 router.get(
     "/dashboard-test",
+    tenantMiddleware,
     employeeAuthMiddleware,
     employeeProfileMiddleware,
     (req, res) => {
@@ -86,6 +162,50 @@ router.get(
             isProfileComplete: req.employeeRecord.isProfileComplete
         });
     }
+);
+
+// =====================================
+// Admin - Employee Management
+// =====================================
+
+// Get All Company Employees
+router.get(
+    "/admin/employees",
+    tenantMiddleware,
+    adminAuthMiddleware,
+    getAllCompanyEmployees
+);
+
+// Get Single Employee Details
+router.get(
+    "/admin/employees/:id",
+    tenantMiddleware,
+    adminAuthMiddleware,
+    getCompanyEmployeeDetails
+);
+
+// Admin Add Employee
+router.post(
+    "/admin/employees",
+    tenantMiddleware,
+    adminAuthMiddleware,
+    adminCreateEmployee
+);
+
+// Admin Edit Employee
+router.put(
+    "/admin/employees/:id",
+    tenantMiddleware,
+    adminAuthMiddleware,
+    updateCompanyEmployee
+);
+
+// Admin Activate / Deactivate Employee
+router.patch(
+    "/admin/employees/:id/status",
+    tenantMiddleware,
+    adminAuthMiddleware,
+    updateCompanyEmployeeStatus
 );
 
 module.exports = router;

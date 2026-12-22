@@ -11,6 +11,10 @@ const {
     resetAdminPassword,
     checkAdminRegistrationStatus
 } = require("../controllers/adminController");
+const {
+    getAllCompanyEmployees,
+    getCompanyEmployeeDetails
+} = require("../controllers/employeeController");
 
 const tenantMiddleware = require("../middleware/tenantMiddleware");
 const adminAuthMiddleware = require("../middleware/adminAuthMiddleware");
@@ -73,6 +77,21 @@ router.get(
     tenantMiddleware,
     adminAuthMiddleware,
     getAdminDashboard
+);
+// Get All Company Employees
+router.get(
+    "/employees",
+    tenantMiddleware,
+    adminAuthMiddleware,
+    getAllCompanyEmployees
+);
+
+// Get Single Employee Full Details
+router.get(
+    "/employees/:id",
+    tenantMiddleware,
+    adminAuthMiddleware,
+    getCompanyEmployeeDetails
 );
 
 module.exports = router;
