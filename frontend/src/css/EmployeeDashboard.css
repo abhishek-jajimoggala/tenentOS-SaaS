@@ -1133,3 +1133,458 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* =========================================
+   TENANTOS EMPLOYEE DASHBOARD
+   ADDITIONAL UI IMPROVEMENTS
+========================================= */
+
+/* TASK GRID */
+
+.employee-task-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 22px;
+  margin-top: 20px;
+}
+
+.employee-task-card {
+  min-width: 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e7edf5;
+  border-radius: 17px;
+  box-shadow: 0 5px 18px rgba(15, 23, 42, 0.035);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.employee-task-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 25px rgba(15, 23, 42, .07);
+}
+
+.employee-task-card h2 {
+  color: #1e293b;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.employee-task-description {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* TASK STATUS BADGES */
+
+.employee-task-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.employee-status-assigned {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.employee-status-progress {
+  color: #0369a1;
+  background: #e0f2fe;
+}
+
+.employee-status-submitted {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.employee-status-approved {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.employee-status-rejected {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.employee-status-expired {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+/* TASK DEADLINE */
+
+.employee-task-deadline {
+  padding: 14px;
+  margin-top: 15px;
+  border: 1px solid #e8edf5;
+  border-radius: 11px;
+  background: var(--company-background);
+}
+
+.employee-task-deadline strong {
+  color: #334155;
+  font-size: 12px;
+}
+
+.employee-task-deadline p {
+  margin: 7px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* SUBMISSION FORM */
+
+.employee-task-submission {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #fafcff;
+}
+
+.employee-task-submission label {
+  display: block;
+  margin-bottom: 9px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.employee-task-submission textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 13px;
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  resize: vertical;
+  font-size: 13px;
+  line-height: 1.6;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.employee-task-submission textarea:focus {
+  border-color: var(--company-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+  outline: none;
+}
+
+/* FILE UPLOAD */
+
+.employee-file-upload {
+  display: block;
+  padding: 17px;
+  border: 1px dashed #b9c8df;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.employee-file-upload input[type="file"] {
+  width: 100%;
+  font-size: 12px;
+}
+
+.employee-selected-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border: 1px solid #dbeafe;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* REVIEW COMMENT */
+
+.employee-review-comment {
+  margin-top: 16px;
+  padding: 15px;
+  border-left: 4px solid var(--company-primary);
+  border-radius: 9px;
+  background: #f1f5f9;
+}
+
+.employee-review-comment strong {
+  color: #334155;
+  font-size: 12px;
+}
+
+.employee-review-comment p {
+  margin: 7px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* TASK FEEDBACK */
+
+.employee-task-alert {
+  padding: 14px 17px;
+  margin-bottom: 18px;
+  border-radius: 11px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.employee-task-alert.error {
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.employee-task-alert.success {
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+/* TASK SUBMISSION STATUS */
+
+.employee-task-result {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.employee-task-result.approved {
+  color: #166534;
+  background: #f0fdf4;
+}
+
+.employee-task-result.rejected {
+  color: #991b1b;
+  background: #fef2f2;
+}
+
+.employee-task-result.submitted {
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+/* TASK SUBMIT BUTTON */
+
+.employee-task-submission .employee-primary-button {
+  min-height: 44px;
+  margin-top: 16px;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .employee-task-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+
+  .employee-task-card {
+    padding: 18px;
+  }
+
+  .employee-task-submission {
+    padding: 14px;
+  }
+
+  .employee-task-status {
+    font-size: 10px;
+    padding: 6px 9px;
+  }
+}
+
+/* Professional Employee Topbar */
+
+.employee-topbar {
+  min-height: 76px;
+  width: 100%;
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-bottom: 1px solid #e9edf3;
+  box-sizing: border-box;
+  gap: 20px;
+}
+
+.employee-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.employee-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #8993a4;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.employee-breadcrumb strong {
+  color: #202b3c;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.employee-breadcrumb-separator {
+  color: #c5cbd5;
+  font-size: 16px;
+}
+
+.employee-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.employee-company-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  background: #f7f9fc;
+  border: 1px solid #e9edf3;
+  border-radius: 9px;
+  color: #465267;
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 200px;
+}
+
+.employee-company-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: #16a36a;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #e5f6ee;
+}
+
+.employee-company-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.employee-topbar-divider {
+  width: 1px;
+  height: 34px;
+  background: #e9edf3;
+}
+
+.employee-profile-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.employee-profile-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.employee-profile-name {
+  color: #202b3c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.employee-profile-role {
+  color: #929bab;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.employee-topbar-avatar {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(79, 70, 229, 0.18);
+}
+
+.employee-mobile-menu {
+  display: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .employee-topbar {
+    min-height: 66px;
+    padding: 0 16px;
+  }
+
+  .employee-mobile-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid #e9edf3;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #344054;
+    font-size: 19px;
+    cursor: pointer;
+  }
+
+  .employee-topbar-right {
+    gap: 10px;
+  }
+
+  .employee-company-chip {
+    max-width: 125px;
+    padding: 8px 10px;
+  }
+
+  .employee-profile-details,
+  .employee-topbar-divider {
+    display: none;
+  }
+
+  .employee-topbar-avatar {
+    width: 37px;
+    height: 37px;
+  }
+}
+
+@media (max-width: 420px) {
+  .employee-breadcrumb {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .employee-company-chip {
+    max-width: 95px;
+    font-size: 11px;
+  }
+}
