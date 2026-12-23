@@ -1,47 +1,65 @@
-import { StatCard, Panel, Progress, LineChart, Donut } from "./ui";
+import { useEffect, useState } from "react";
+import API from "../../api/axios";
+import { StatCard, Panel } from "./ui";
 
-const money = (n) => "₹" + n.toLocaleString("en-IN");
+const EMPTY = { employeeId: "", title: "", description: "", deadline: "" };
 
-export default function AdminDashboard({ company }) {
+export default function AdminDashboard() {
+  const [stats, setStats] = useState(null);
+  const [task, setTask] = useState(EMPTY);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    API.get("/admin/dashboard")
+      .then(({ data }) => setStats(data))
+      .catch((err) => setMessage(err.response?.data?.message || err.message));
+  }, []);
+
+  const handleChange = (e) =>
+    setTask({ ...task, [e.target.name]: e.target.value });
+
+  const assign = async (e) => {
+    e.preventDefault();
+    try {
+      const { data } = await API.post("/tasks/assign", {
+        ...task,
+        deadline: new Date(task.deadline).toISOString(),
+      });
+      setMessage(data.message);
+      setTask(EMPTY);
+    } catch (err) {
+      setMessage(err.response?.data?.message || err.message);
+    }
+  };
+
   return (
     <>
       <div className="grid grid--stats">
-        <StatCard label="Total Employees" value="248" hint="+12% this month" variant="primary" />
-        <StatCard label="Total Projects" value="18" hint="+4% this month" variant="green" />
-        <StatCard label="Departments" value="6" hint="No change" variant="purple" />
-        <StatCard label="Company Revenue" value={money(482000)} hint="+15% this month" variant="orange" />
+        <StatCard label="Total Employees" value={String(stats?.totalEmployees ?? 0)} hint="All" variant="primary" />
+        <StatCard label="Active Employees" value={String(stats?.activeEmployees ?? 0)} hint="Verified" variant="green" />
       </div>
 
       <div className="grid grid--2">
-        <Panel title="Company Growth" action="This Month">
-          <LineChart series={[{ values: [20, 35, 30, 55, 60, 75, 90], color: "var(--primary)" }]} />
-        </Panel>
-        <Panel title="Employees Overview" action="View All">
-          <Donut
-            center="248" caption="Total"
-            segments={[
-              { label: "Active", value: 220, color: "#16a34a" },
-              { label: "On Leave", value: 18, color: "#ea580c" },
-              { label: "Inactive", value: 10, color: "#94a3b8" },
-            ]}
-          />
-        </Panel>
-      </div>
-
-      <div className="grid grid--2">
-        <Panel title="Recent Activities" action="View All">
+        <Panel title="Recent Employees">
           <ul className="list">
-            <li><span>New employee John Doe added</span><small>2 min ago</small></li>
-            <li><span>Project "TenantOS v2.0" updated</span><small>1 hr ago</small></li>
-            <li><span>Leave request from Sneha Reddy</span><small>3 hrs ago</small></li>
-            <li><span>Payment received: ₹50,000</span><small>Yesterday</small></li>
+            {stats?.recentEmployees.map((e) => (
+              <li key={e.employeeId + e.name}>
+                <span>{e.name}<br /><small>{e.employeeId}</small></span>
+                <span className="badge">{e.status}</span>
+              </li>
+            ))}
           </ul>
         </Panel>
-        <Panel title="Top Departments" action="View Details">
-          <Progress label="Engineering" value={35} />
-          <Progress label="Product" value={30} />
-          <Progress label="Design" value={20} />
-          <Progress label="Marketing" value={15} />
+
+        <Panel title="Assign Task">
+          <form onSubmit={assign}>
+            <input name="employeeId" placeholder="Employee ID (EMP-0001)" value={task.employeeId} onChange={handleChange} required />
+            <input name="title" placeholder="Title" value={task.title} onChange={handleChange} required />
+            <input name="description" placeholder="Description" value={task.description} onChange={handleChange} required />
+            <input type="datetime-local" name="deadline" value={task.deadline} onChange={handleChange} required />
+            <button type="submit">Assign</button>
+          </form>
+          {message && <p>{message}</p>}
         </Panel>
       </div>
     </>

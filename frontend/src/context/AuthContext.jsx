@@ -11,18 +11,23 @@ export function AuthProvider({ children }) {
   });
 
   const login = async (employeeId, email, password, subdomain) => {
-    const { data } = await API.post("/employees/login", {
-      employeeId,
-      email,
-      password,
-    });
+    const isAdmin = !employeeId.trim();
+    const { data } = await API.post(
+      isAdmin ? "/admin/login" : "/employees/login",
+      isAdmin ? { email, password } : { employeeId, email, password }
+    );
 
-    const loggedInUser = { ...data.employee, subdomain };
+    const loggedInUser = isAdmin
+      ? { ...data.admin, role: "admin", subdomain }
+      : { ...data.employee, subdomain };
+
     localStorage.setItem("token", data.token);
     localStorage.setItem("tenantos_session", JSON.stringify(loggedInUser));
     setUser(loggedInUser);
     return loggedInUser;
   };
+
+  
 
   const logout = () => {
     localStorage.removeItem("token");

@@ -15,11 +15,14 @@ const PAGES = {
 export default function Dashboard() {
   const { user } = useAuth();
   const { company } = useOutletContext();
-  const Page = PAGES[user.role] ?? EmployeeDashboard;
+
+  const role = user.role === "Worker" ? "employee" : user.role.toLowerCase();
+  const viewUser = { ...user, role, name: user.fullName || user.email };
+  const Page = PAGES[role] ?? EmployeeDashboard;
 
   return (
-    <DashboardShell user={user} company={company}>
-      <Page user={user} company={company} />
+    <DashboardShell user={viewUser} company={company}>
+      <Page user={viewUser} company={company} />
     </DashboardShell>
   );
 }
