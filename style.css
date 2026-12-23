@@ -1,0 +1,35 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+h1, h2 {
+    text-align: center;
+}
+
+body {
+    color: white;
+}
+
+h1 {
+    font-size: 45px;
+    margin-bottom: 15px;
+    letter-spacing: 2px;
+}
+
+h2 {
+    font-size: 25px;
+    color: #f0e7ff;
+    letter-spacing: 3px;
+}
