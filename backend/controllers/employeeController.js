@@ -1393,6 +1393,7 @@ const uploadEmployeeProfileImage = async (req, res) => {
     }
 };
 
+
 // =====================================
 // 13. Admin - Get All Company Employees
 // =====================================
@@ -1932,6 +1933,146 @@ const updateCompanyEmployeeStatus = async (req, res) => {
 };
 
 // =====================================
+// 18. Get Employee Notification Preferences
+// =====================================
+
+const getNotificationPreferences = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        if (!req.employee?.employeeMongoId) {
+            return sendError(res, 401, "Employee authentication required");
+        }
+
+        const { Employee } = getModels(req);
+
+        const employee = await Employee.findOne({
+            _id: req.employee.employeeMongoId,
+            tenantId: req.tenantId,
+            status: "active"
+        }).select("notificationPreferences");
+
+        if (!employee) {
+            return sendError(res, 404, "Employee account not found");
+        }
+
+        const preferences = {
+            taskUpdates: true,
+            leaveUpdates: true,
+            announcements: true,
+            emailNotifications: false,
+            ...(employee.notificationPreferences?.toObject?.() ||
+                employee.notificationPreferences ||
+                {})
+        };
+
+        return res.status(200).json({
+            success: true,
+            message: "Notification preferences fetched successfully",
+            preferences
+        });
+
+    } catch (error) {
+        console.error("Get Notification Preferences Error:", error.message);
+        return sendError(res, 500, "Failed to fetch notification preferences");
+    }
+};
+
+
+// =====================================
+// 19. Update Employee Notification Preferences
+// =====================================
+
+const updateNotificationPreferences = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        if (!req.employee?.employeeMongoId) {
+            return sendError(res, 401, "Employee authentication required");
+        }
+
+        const { Employee } = getModels(req);
+
+        const employee = await Employee.findOne({
+            _id: req.employee.employeeMongoId,
+            tenantId: req.tenantId,
+            status: "active"
+        });
+
+        if (!employee) {
+            return sendError(res, 404, "Employee account not found");
+        }
+
+        const allowedKeys = [
+            "taskUpdates",
+            "leaveUpdates",
+            "announcements",
+            "emailNotifications"
+        ];
+
+        const updates = req.body?.preferences;
+
+        if (
+            !updates ||
+            typeof updates !== "object" ||
+            Array.isArray(updates)
+        ) {
+            return sendError(res, 400, "Invalid notification preferences");
+        }
+
+        const updateKeys = Object.keys(updates);
+
+        if (
+            updateKeys.length === 0 ||
+            updateKeys.some(key => !allowedKeys.includes(key))
+        ) {
+            return sendError(res, 400, "Invalid preference fields");
+        }
+
+        for (const key of updateKeys) {
+            if (typeof updates[key] !== "boolean") {
+                return sendError(
+                    res,
+                    400,
+                    `${key} must be true or false`
+                );
+            }
+        }
+
+        const currentPreferences = {
+            taskUpdates: true,
+            leaveUpdates: true,
+            announcements: true,
+            emailNotifications: false,
+            ...(employee.notificationPreferences?.toObject?.() ||
+                employee.notificationPreferences ||
+                {})
+        };
+
+        employee.notificationPreferences = {
+            ...currentPreferences,
+            ...updates
+        };
+
+        await employee.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Notification preferences updated successfully",
+            preferences: employee.notificationPreferences
+        });
+
+    } catch (error) {
+        console.error("Update Notification Preferences Error:", error.message);
+        return sendError(res, 500, "Failed to update notification preferences");
+    }
+};
+
+// =====================================
 // Export Controller Functions
 // =====================================
 
@@ -1952,5 +2093,7 @@ module.exports = {
     getCompanyEmployeeDetails,
     adminCreateEmployee,
     updateCompanyEmployee,
-    updateCompanyEmployeeStatus
+    updateCompanyEmployeeStatus,
+    getNotificationPreferences,
+    updateNotificationPreferences
 };

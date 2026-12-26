@@ -1,21 +1,40 @@
 
 const mongoose = require("mongoose");
 
-// Get database connection for each company
+// =====================================
+// GET TENANT DATABASE CONNECTION
+// =====================================
+
 const getTenantConnection = (tenantId) => {
-    if (!tenantId) {
-        throw new Error("Tenant ID is required");
+    // 1. Validate Tenant ID
+    if (
+        !tenantId ||
+        typeof tenantId !== "string" ||
+        !tenantId.trim()
+    ) {
+        throw new Error("Valid Tenant ID is required");
     }
 
-    // Create a separate database name for each company
-    const databaseName = `tenant_${tenantId}`;
+    // 2. Normalize Tenant ID
+    const normalizedTenantId = tenantId.trim();
 
-    // Reuse existing connection if already created
+    // 3. Generate Tenant Database Name
+    const databaseName = `tenant_${normalizedTenantId}`;
+
+    // 4. Check Main MongoDB Connection
+    if (mongoose.connection.readyState !== 1) {
+        throw new Error("Main MongoDB connection is not established");
+    }
+
+    // 5. Reuse Existing Tenant Connection
     const tenantConnection = mongoose.connection.useDb(
         databaseName,
-        { useCache: true }
+        {
+            useCache: true
+        }
     );
 
+    // 6. Return Tenant Connection
     return tenantConnection;
 };
 

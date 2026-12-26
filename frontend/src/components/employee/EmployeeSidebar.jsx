@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 const menuItems = [
   { name: "Dashboard", icon: "▦" },
@@ -18,7 +18,15 @@ const EmployeeSidebar = ({
   sidebarOpen,
   onClose,
   onLogout,
+  companyLogo,
+  companyName,
 }) => {
+  const [logoError, setLogoError] = useState(false);
+
+  useEffect(() => {
+    setLogoError(false);
+  }, [companyLogo]);
+
   return (
     <>
       {sidebarOpen && (
@@ -33,12 +41,29 @@ const EmployeeSidebar = ({
           sidebarOpen ? "sidebar-open" : ""
         }`}
       >
-        {/* BRAND */}
+        {/* COMPANY BRAND */}
         <div className="employee-sidebar-brand">
-          <div className="employee-brand-logo">T</div>
+          <div className="employee-brand-logo">
+            {companyLogo && !logoError ? (
+              <img
+                src={companyLogo}
+                alt={`${companyName || "Company"} logo`}
+                className="employee-company-logo-image"
+                onError={() => setLogoError(true)}
+              />
+            ) : (
+              <span>
+                {companyName
+                  ? companyName.charAt(0).toUpperCase()
+                  : "T"}
+              </span>
+            )}
+          </div>
 
-          <div>
-            <h2>TenantOS</h2>
+          <div className="employee-sidebar-company-info">
+            <h2 title={companyName || "TenantOS"}>
+              {companyName || "TenantOS"}
+            </h2>
             <p>Employee Workspace</p>
           </div>
         </div>
@@ -98,6 +123,3 @@ const EmployeeSidebar = ({
 };
 
 export default EmployeeSidebar;
-
-
-

@@ -1,6 +1,56 @@
 
 const mongoose = require("mongoose");
 
+// =====================================
+// EMPLOYEE SUBMISSION HISTORY
+// =====================================
+
+const submissionHistorySchema = new mongoose.Schema(
+    {
+        submissionText: {
+            type: String,
+            default: ""
+        },
+
+        submissionFile: {
+            type: String,
+            default: ""
+        },
+
+        submissionFileName: {
+            type: String,
+            default: ""
+        },
+
+        submissionFileType: {
+            type: String,
+            default: ""
+        },
+
+        submissionFileSize: {
+            type: Number,
+            default: 0
+        },
+
+        submittedAt: {
+            type: Date,
+            default: Date.now
+        },
+
+        attemptNumber: {
+            type: Number,
+            required: true
+        }
+    },
+    {
+        _id: true
+    }
+);
+
+// =====================================
+// TASK SCHEMA
+// =====================================
+
 const taskSchema = new mongoose.Schema(
     {
         title: {
@@ -39,9 +89,17 @@ const taskSchema = new mongoose.Schema(
             required: true
         },
 
+        // Current deadline
         deadline: {
             type: Date,
-            required: true
+            required: true,
+            validate: {
+                validator: function (value) {
+                    return value instanceof Date &&
+                        !isNaN(value.getTime());
+                },
+                message: "Valid task deadline is required"
+            }
         },
 
         status: {
@@ -56,6 +114,31 @@ const taskSchema = new mongoose.Schema(
             ],
             default: "Assigned"
         },
+
+        // =====================================
+        // RESUBMISSION PERMISSION
+        // Admin controls this permission
+        // =====================================
+
+        resubmissionAllowed: {
+            type: Boolean,
+            default: false
+        },
+
+        resubmissionCount: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
+
+        submissionHistory: {
+            type: [submissionHistorySchema],
+            default: []
+        },
+
+        // =====================================
+        // LATEST EMPLOYEE SUBMISSION
+        // =====================================
 
         submissionText: {
             type: String,
@@ -72,10 +155,24 @@ const taskSchema = new mongoose.Schema(
             default: ""
         },
 
+        submissionFileType: {
+            type: String,
+            default: ""
+        },
+
+        submissionFileSize: {
+            type: Number,
+            default: 0
+        },
+
         submittedAt: {
             type: Date,
             default: null
         },
+
+        // =====================================
+        // ADMIN REVIEW
+        // =====================================
 
         reviewedBy: {
             type: mongoose.Schema.Types.ObjectId,
@@ -98,14 +195,16 @@ const taskSchema = new mongoose.Schema(
     }
 );
 
-// Tenant + employee task lookup index
+// =====================================
+// INDEXES
+// =====================================
+
 taskSchema.index({
     tenantId: 1,
     assignedTo: 1,
     createdAt: -1
 });
 
-// Tenant + status lookup index for Admin
 taskSchema.index({
     tenantId: 1,
     status: 1,

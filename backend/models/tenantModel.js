@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const tenantSchema = new mongoose.Schema(
@@ -36,6 +37,7 @@ const tenantSchema = new mongoose.Schema(
             default: "active"
         },
 
+        // Company Theme
         theme: {
             type: String,
             enum: [
@@ -50,6 +52,7 @@ const tenantSchema = new mongoose.Schema(
             default: "blue"
         },
 
+        // Company Branding
         branding: {
             primaryColor: {
                 type: String,
@@ -59,6 +62,67 @@ const tenantSchema = new mongoose.Schema(
             logoUrl: {
                 type: String,
                 default: ""
+            }
+        },
+
+        // =====================================
+        // Company Profile
+        // =====================================
+
+        companyProfile: {
+            description: {
+                type: String,
+                default: "",
+                trim: true
+            },
+
+            industry: {
+                type: String,
+                default: "",
+                trim: true
+            },
+
+            website: {
+                type: String,
+                default: "",
+                trim: true
+            },
+
+            companyEmail: {
+                type: String,
+                default: "",
+                trim: true,
+                lowercase: true
+            },
+
+            contactNumber: {
+                type: String,
+                default: "",
+                trim: true
+            },
+
+            address: {
+                type: String,
+                default: "",
+                trim: true
+            },
+
+            city: {
+                type: String,
+                default: "",
+                trim: true
+            },
+
+            state: {
+                type: String,
+                default: "",
+                trim: true
+            },
+
+            country: {
+                type: String,
+                default: "",
+                trim: true
             }
         }
     },

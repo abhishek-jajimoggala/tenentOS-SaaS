@@ -1,0 +1,1110 @@
+
+/* =========================================
+   ADMIN REPORTS PAGE
+========================================= */
+
+.admin-reports-page {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding-bottom: 30px;
+    color: #252747;
+    animation: reportsFadeIn 0.4s ease;
+    box-sizing: border-box;
+}
+
+.admin-reports-page * {
+    box-sizing: border-box;
+}
+
+@keyframes reportsFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   COMMON PANEL
+========================================= */
+
+.admin-reports-page .admin-panel {
+    width: 100%;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e9e9f2;
+    border-radius: 17px;
+    box-shadow: 0 5px 20px rgba(48, 45, 100, 0.045);
+}
+
+.admin-reports-page .admin-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.admin-reports-page .admin-section-header h2 {
+    margin: 0 0 7px;
+    font-size: 20px;
+    font-weight: 750;
+    color: #292947;
+}
+
+.admin-reports-page .admin-section-header p {
+    margin: 0;
+    color: #85859b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   REPORT FILTER AREA
+========================================= */
+
+.admin-reports-page .admin-report-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 19px 0;
+    border-top: 1px solid #eeeef4;
+}
+
+.admin-reports-page .admin-report-filters:last-of-type {
+    padding-bottom: 0;
+}
+
+.admin-reports-page .admin-report-filters > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 225px;
+    min-width: 170px;
+}
+
+.admin-reports-page .admin-report-filters label {
+    font-size: 12px;
+    font-weight: 650;
+    color: #50506e;
+}
+
+.admin-reports-page .admin-report-filters input {
+    width: 100%;
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid #dedeea;
+    border-radius: 9px;
+    outline: none;
+    color: #34344f;
+    background: #fbfbfe;
+    font-family: inherit;
+    font-size: 12px;
+    transition: 0.2s ease;
+}
+
+.admin-reports-page .admin-report-filters input:hover {
+    border-color: #c8c4e7;
+}
+
+.admin-reports-page .admin-report-filters input:focus {
+    border-color: #7565cf;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(117, 101, 207, 0.10);
+}
+
+/* Employee search row */
+
+.admin-reports-page form.admin-report-filters {
+    margin: 0;
+}
+
+.admin-reports-page form.admin-report-filters > div {
+    width: 225px;
+}
+
+/* =========================================
+   BUTTONS - COMMON
+========================================= */
+
+.admin-reports-page .task-download-btn,
+.admin-reports-page .task-approve-btn,
+.admin-reports-page .task-reject-btn,
+.admin-reports-page .admin-section-header button,
+.admin-reports-page .admin-report-filters button {
+    min-height: 38px;
+    width: auto;
+    padding: 0 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease,
+        transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-reports-page button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Primary button */
+
+.admin-reports-page .task-download-btn {
+    color: #ffffff;
+    background: #7060c8;
+    border-color: #7060c8;
+}
+
+.admin-reports-page .task-download-btn:hover:not(:disabled) {
+    background: #5d4eb4;
+    border-color: #5d4eb4;
+    box-shadow: 0 4px 10px rgba(93, 78, 180, 0.16);
+    transform: translateY(-1px);
+}
+
+/* Approve */
+
+.admin-reports-page .task-approve-btn {
+    color: #16845f;
+    background: #e9f8f1;
+    border-color: #ccebdc;
+}
+
+.admin-reports-page .task-approve-btn:hover:not(:disabled) {
+    background: #d9f2e5;
+}
+
+/* Reject / Clear */
+
+.admin-reports-page .task-reject-btn {
+    color: #c44f63;
+    background: #fff1f3;
+    border-color: #f5dce1;
+}
+
+.admin-reports-page .task-reject-btn:hover:not(:disabled) {
+    background: #ffe5e9;
+}
+
+/* Refresh button */
+
+.admin-reports-page .admin-section-header > button {
+    min-height: 40px;
+    padding: 0 17px;
+    color: #6254b8;
+    background: #f2efff;
+    border-color: #e4dfff;
+}
+
+.admin-reports-page .admin-section-header > button:hover {
+    background: #e9e4ff;
+    border-color: #d8d0ff;
+}
+
+/* Search button */
+
+.admin-reports-page .admin-report-filters button[type="submit"] {
+    color: #ffffff;
+    background: #6558c5;
+    border-color: #6558c5;
+}
+
+.admin-reports-page .admin-report-filters button[type="submit"]:hover {
+    background: #5144ad;
+}
+
+/* =========================================
+   EMPLOYEE SEARCH / EXCEL ACTION ROW
+========================================= */
+
+.admin-reports-page form.admin-report-filters {
+    column-gap: 12px;
+    row-gap: 12px;
+}
+
+.admin-reports-page form.admin-report-filters button {
+    flex-shrink: 0;
+}
+
+/* Excel button - last button in employee form */
+
+.admin-reports-page form.admin-report-filters button:last-child {
+    color: #ffffff;
+    background: #21865e;
+    border-color: #21865e;
+}
+
+.admin-reports-page form.admin-report-filters button:last-child:hover {
+    background: #176e4c;
+}
+
+/* Employee search info */
+
+.admin-reports-page > .admin-panel > p {
+    margin: 0 0 12px;
+    color: #686783;
+    font-size: 12px;
+}
+
+.admin-reports-page > .admin-panel > p strong {
+    color: #6254b8;
+}
+
+/* =========================================
+   OVERVIEW CARDS
+========================================= */
+
+.admin-reports-page .admin-report-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.admin-reports-page .admin-report-card {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 21px 18px;
+    background: #ffffff;
+    border: 1px solid #e9e8f3;
+    border-radius: 13px;
+    box-shadow: 0 3px 13px rgba(75, 65, 130, 0.035);
+    transition: 0.25s ease;
+}
+
+.admin-reports-page .admin-report-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px rgba(75, 65, 130, 0.075);
+    border-color: #d9d2fa;
+}
+
+.admin-reports-page .admin-report-card-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #f0edff;
+    font-size: 21px;
+}
+
+.admin-reports-page .admin-report-card h3 {
+    margin: 0 0 7px;
+    font-size: 12px;
+    font-weight: 650;
+    color: #85859e;
+}
+
+.admin-reports-page .admin-report-card p {
+    margin: 0 0 5px;
+    font-size: 26px;
+    font-weight: 750;
+    color: #35335e;
+}
+
+.admin-reports-page .admin-report-card span {
+    font-size: 11px;
+    color: #9999ad;
+}
+
+/* =========================================
+   TASK STATUS BREAKDOWN
+========================================= */
+
+.admin-reports-page .admin-report-status-list {
+    display: flex;
+    flex-direction: column;
+    gap: 21px;
+}
+
+.admin-reports-page .admin-report-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.admin-reports-page .admin-report-status-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-reports-page .admin-report-status-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555675;
+}
+
+.admin-reports-page .admin-report-status-count {
+    min-width: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.admin-reports-page .admin-report-status-count strong {
+    font-size: 14px;
+    color: #35355b;
+}
+
+.admin-reports-page .admin-report-status-count span {
+    font-size: 11px;
+    color: #9292a8;
+}
+
+.admin-reports-page .admin-report-progress-track {
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+    background: #f0eff7;
+    border-radius: 20px;
+}
+
+.admin-reports-page .admin-report-progress-fill {
+    height: 100%;
+    min-width: 0;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.admin-reports-page .admin-report-progress-fill.assigned {
+    background: #8c83e8;
+}
+
+.admin-reports-page .admin-report-progress-fill.in-progress {
+    background: #4b9de8;
+}
+
+.admin-reports-page .admin-report-progress-fill.submitted {
+    background: #e6a34b;
+}
+
+.admin-reports-page .admin-report-progress-fill.approved {
+    background: #24b586;
+}
+
+.admin-reports-page .admin-report-progress-fill.rejected {
+    background: #e66b7e;
+}
+
+.admin-reports-page .admin-report-progress-fill.expired {
+    background: #9696a8;
+}
+
+/* =========================================
+   STATUS DOTS
+========================================= */
+
+.admin-reports-page .admin-task-status-dot {
+    width: 9px;
+    height: 9px;
+    display: inline-block;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.admin-reports-page .admin-task-status-dot.assigned {
+    background: #8c83e8;
+}
+
+.admin-reports-page .admin-task-status-dot.in-progress {
+    background: #4b9de8;
+}
+
+.admin-reports-page .admin-task-status-dot.submitted {
+    background: #e6a34b;
+}
+
+.admin-reports-page .admin-task-status-dot.approved {
+    background: #24b586;
+}
+
+.admin-reports-page .admin-task-status-dot.rejected {
+    background: #e66b7e;
+}
+
+.admin-reports-page .admin-task-status-dot.expired {
+    background: #9696a8;
+}
+
+/* =========================================
+   TABLES
+========================================= */
+
+.admin-reports-page .admin-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #ededf5;
+    border-radius: 10px;
+}
+
+.admin-reports-page .admin-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-reports-page .admin-table thead {
+    background: #f6f5ff;
+}
+
+.admin-reports-page .admin-table th {
+    padding: 14px 15px;
+    color: #555477;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid #e9e8f4;
+}
+
+.admin-reports-page .admin-table td {
+    padding: 14px 15px;
+    color: #65657e;
+    font-size: 12px;
+    border-bottom: 1px solid #f0f0f6;
+    vertical-align: middle;
+}
+
+.admin-reports-page .admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-reports-page .admin-table tbody tr:hover {
+    background: #faf9ff;
+}
+
+.admin-reports-page .admin-table td strong {
+    color: #353553;
+    font-weight: 650;
+}
+
+.admin-reports-page .admin-table td p {
+    max-width: 220px;
+    margin: 5px 0;
+    color: #88889e;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.admin-reports-page .admin-table td small {
+    color: #9999ac;
+    font-size: 10px;
+}
+
+/* =========================================
+   TASK SUBMISSIONS
+========================================= */
+
+.admin-reports-page .task-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.admin-reports-page .task-submissions-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #f0edff;
+    font-size: 21px;
+}
+
+.admin-reports-page .task-heading h2 {
+    margin: 0 0 5px;
+    font-size: 19px;
+    color: #303052;
+}
+
+.admin-reports-page .task-heading p {
+    margin: 0;
+    font-size: 12px;
+    color: #89899e;
+}
+
+.admin-reports-page .task-count-badge {
+    margin-left: auto;
+    padding: 7px 12px;
+    border-radius: 20px;
+    color: #7564ce;
+    background: #f0edff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.admin-reports-page .task-submission-document {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+}
+
+.admin-reports-page .task-submission-document strong {
+    max-width: 180px;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+}
+
+.admin-reports-page .task-review-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.admin-reports-page .admin-task-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-reports-page .admin-task-status.assigned {
+    color: #6659bd;
+    background: #efedff;
+}
+
+.admin-reports-page .admin-task-status.in-progress {
+    color: #2779c5;
+    background: #e9f4ff;
+}
+
+.admin-reports-page .admin-task-status.submitted {
+    color: #b77b20;
+    background: #fff5e4;
+}
+
+.admin-reports-page .admin-task-status.approved {
+    color: #14835e;
+    background: #e5f8ef;
+}
+
+.admin-reports-page .admin-task-status.rejected {
+    color: #ca4059;
+    background: #ffedf0;
+}
+
+.admin-reports-page .admin-task-status.expired {
+    color: #737386;
+    background: #eeeeF3;
+}
+
+.admin-reports-page .task-reviewed-label {
+    color: #85859c;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* =========================================
+   EMPLOYEE PERFORMANCE
+========================================= */
+
+.admin-reports-page .admin-report-completion {
+    min-width: 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.admin-reports-page .admin-report-completion strong {
+    color: #239a75 !important;
+    font-size: 12px;
+}
+
+/* =========================================
+   LEAVE REPORTS
+========================================= */
+
+.admin-reports-page .admin-panel > h3 {
+    margin: 25px 0 18px;
+    font-size: 15px;
+    color: #414164;
+}
+
+.admin-reports-page .admin-report-leave-days {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    padding: 16px;
+    background: #f8f7ff;
+    border-radius: 10px;
+}
+
+.admin-reports-page .admin-report-leave-days p {
+    margin: 0;
+    font-size: 12px;
+    color: #77778e;
+}
+
+.admin-reports-page .admin-report-leave-days strong {
+    color: #5146a5;
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.admin-reports-page .admin-empty-state {
+    padding: 35px 20px;
+    text-align: center;
+    border: 1px dashed #dedced;
+    border-radius: 12px;
+    background: #fbfaff;
+}
+
+.admin-reports-page .admin-empty-state h3 {
+    margin: 0 0 8px;
+    color: #555477;
+    font-size: 15px;
+}
+
+.admin-reports-page .admin-empty-state p {
+    margin: 0;
+    color: #9292a8;
+    font-size: 12px;
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.admin-reports-page .admin-error {
+    padding: 13px 16px;
+    color: #c53d56;
+    background: #fff0f2;
+    border: 1px solid #ffd9df;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+    .admin-reports-page .admin-report-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .admin-reports-page {
+        gap: 16px;
+    }
+
+    .admin-reports-page .admin-panel {
+        padding: 17px;
+        border-radius: 13px;
+    }
+
+    .admin-reports-page .admin-section-header {
+        align-items: flex-start;
+    }
+
+    .admin-reports-page .admin-section-header h2 {
+        font-size: 18px;
+    }
+
+    .admin-reports-page .admin-report-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .admin-reports-page .admin-report-card {
+        padding: 17px;
+    }
+
+    .admin-reports-page .admin-report-filters {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-reports-page .admin-report-filters > div,
+    .admin-reports-page form.admin-report-filters > div {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .admin-reports-page .admin-report-filters button {
+        align-self: flex-start;
+    }
+
+    .admin-reports-page .admin-report-leave-days {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .admin-reports-page .task-heading {
+        align-items: flex-start;
+    }
+
+    .admin-reports-page .task-count-badge {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 400px) {
+    .admin-reports-page .admin-report-card p {
+        font-size: 23px;
+    }
+
+    .admin-reports-page .admin-report-status-row {
+        gap: 10px;
+    }
+
+    .admin-reports-page .admin-section-header > button {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   REPORT FILTERS - LAYOUT FIX
+========================================= */
+
+.admin-reports-page .admin-panel .admin-report-filters {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-end !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    width: 100% !important;
+    padding: 20px 0 !important;
+    border-top: 1px solid #eeeef4 !important;
+}
+
+.admin-reports-page .admin-panel .admin-report-filters > div {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 225px !important;
+    min-width: 180px !important;
+    flex: 0 1 225px !important;
+}
+
+.admin-reports-page .admin-panel .admin-report-filters label {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #50506e !important;
+}
+
+.admin-reports-page .admin-panel .admin-report-filters input {
+    display: block !important;
+    width: 100% !important;
+    height: 43px !important;
+    padding: 0 13px !important;
+    border: 1px solid #dedeea !important;
+    border-radius: 9px !important;
+    background: #fbfbfe !important;
+    color: #34344f !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    outline: none !important;
+}
+
+.admin-reports-page .admin-panel .admin-report-filters input:focus {
+    border-color: #7565cf !important;
+    box-shadow: 0 0 0 3px rgba(117, 101, 207, 0.1) !important;
+}
+
+.admin-reports-page .admin-panel .admin-report-filters button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-width: 105px !important;
+    height: 40px !important;
+    padding: 0 15px !important;
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    font-family: inherit !important;
+    font-size: 12px !important;
+    font-weight: 650 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+}
+
+/* Search and Apply */
+
+.admin-reports-page .admin-panel .admin-report-filters button[type="submit"],
+.admin-reports-page .admin-panel .admin-report-filters button:not(.task-reject-btn):last-child {
+    background: #6d5fc5 !important;
+    color: #ffffff !important;
+}
+
+/* Clear buttons */
+
+.admin-reports-page .admin-panel .admin-report-filters .task-reject-btn {
+    background: #fff0f2 !important;
+    color: #c44f63 !important;
+    border-color: #f5dce1 !important;
+}
+
+/* Excel button */
+
+.admin-reports-page .admin-panel form.admin-report-filters button:last-child {
+    background: #21865e !important;
+    color: #ffffff !important;
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+    .admin-reports-page .admin-panel .admin-report-filters {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+
+    .admin-reports-page .admin-panel .admin-report-filters > div {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+
+    .admin-reports-page .admin-panel .admin-report-filters button {
+        align-self: flex-start !important;
+    }
+}
+/* =========================================
+   REPORT FILTER PANEL - UPDATED
+========================================= */
+
+.admin-reports-page .reports-filter-panel {
+    padding: 28px 30px;
+    background: #ffffff;
+    border: 1px solid #e9e7f3;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(55, 45, 100, 0.05);
+}
+
+.admin-reports-page .reports-filter-panel .admin-section-header {
+    margin-bottom: 25px;
+}
+
+/* =========================================
+   EMPLOYEE SEARCH ROW
+========================================= */
+
+.admin-reports-page .reports-search-row {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 22px 0;
+    border-top: 1px solid #eeeeF5;
+    border-bottom: 1px solid #eeeeF5;
+}
+
+.admin-reports-page .reports-search-input {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 230px;
+}
+
+.admin-reports-page .reports-search-input label,
+.admin-reports-page .reports-date-row label {
+    color: #4b4b68;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-reports-page .reports-search-input input,
+.admin-reports-page .reports-date-row input {
+    width: 100%;
+    height: 43px;
+    padding: 0 13px;
+    color: #34344f;
+    background: #fafaff;
+    border: 1px solid #deddec;
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+.admin-reports-page .reports-search-input input:focus,
+.admin-reports-page .reports-date-row input:focus {
+    border-color: #7968d5;
+    box-shadow: 0 0 0 3px rgba(121, 104, 213, 0.12);
+}
+
+/* =========================================
+   DATE FILTER ROW
+========================================= */
+
+.admin-reports-page .reports-date-row {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 13px;
+    padding-top: 22px;
+}
+
+.admin-reports-page .reports-date-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 210px;
+}
+
+/* =========================================
+   FILTER BUTTONS
+========================================= */
+
+.admin-reports-page .reports-search-btn,
+.admin-reports-page .reports-clear-btn,
+.admin-reports-page .reports-excel-btn,
+.admin-reports-page .reports-apply-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 17px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Search */
+
+.admin-reports-page .reports-search-btn {
+    color: #ffffff;
+    background: #6d5bc7;
+}
+
+.admin-reports-page .reports-search-btn:hover {
+    background: #5847b0;
+    transform: translateY(-1px);
+}
+
+/* Clear */
+
+.admin-reports-page .reports-clear-btn {
+    color: #c05265;
+    background: #fff1f3;
+    border-color: #f5dce1;
+}
+
+.admin-reports-page .reports-clear-btn:hover {
+    background: #ffe5e9;
+}
+
+/* Excel */
+
+.admin-reports-page .reports-excel-btn {
+    color: #ffffff;
+    background: #198b65;
+}
+
+.admin-reports-page .reports-excel-btn:hover {
+    background: #127451;
+    transform: translateY(-1px);
+}
+
+/* Apply Filter */
+
+.admin-reports-page .reports-apply-btn {
+    color: #ffffff;
+    background: #6d5bc7;
+}
+
+.admin-reports-page .reports-apply-btn:hover {
+    background: #5847b0;
+    transform: translateY(-1px);
+}
+
+/* Disabled */
+
+.admin-reports-page .reports-search-btn:disabled,
+.admin-reports-page .reports-clear-btn:disabled,
+.admin-reports-page .reports-excel-btn:disabled,
+.admin-reports-page .reports-apply-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =========================================
+   SEARCH RESULT
+========================================= */
+
+.admin-reports-page .reports-search-result {
+    margin: 15px 0 0;
+    padding: 11px 14px;
+    color: #5d50a9;
+    background: #f5f2ff;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.admin-reports-page .reports-search-result strong {
+    color: #44358f;
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 700px) {
+    .admin-reports-page .reports-filter-panel {
+        padding: 18px;
+    }
+
+    .admin-reports-page .reports-search-row,
+    .admin-reports-page .reports-date-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-reports-page .reports-search-input,
+    .admin-reports-page .reports-date-row > div {
+        width: 100%;
+    }
+
+    .admin-reports-page .reports-search-row button,
+    .admin-reports-page .reports-date-row button {
+        width: fit-content;
+    }
+}

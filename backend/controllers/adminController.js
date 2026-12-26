@@ -1,4 +1,6 @@
-
+﻿
+const fs = require("fs");
+const path = require("path");
 const Tenant = require("../models/tenantModel");
 
 const bcrypt = require("bcryptjs");
@@ -31,6 +33,17 @@ const getModels = (req) => {
     return req.tenantModels;
 };
 
+// Safely delete an uploaded file
+const deleteUploadedFile = (filePath) => {
+    try {
+        if (filePath && fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+        }
+    } catch (error) {
+        console.log("File Delete Error:", error.message);
+    }
+};
+
 // =====================================
 // 1. Create Admin (Registration)
 // =====================================
@@ -44,7 +57,7 @@ const createAdmin = async (req, res) => {
             mobileNumber,
             password,
             confirmPassword
-        } = req.body;
+        } = req.body || {};
 
         if (
             !fullName || !companyName || !email ||
@@ -102,7 +115,6 @@ const createAdmin = async (req, res) => {
         const tenantId = req.tenantId;
         const { Admin } = getModels(req);
 
-        // Master DB tenant verification
         const tenant = await Tenant.findOne({
             tenantId,
             status: "active"
@@ -114,9 +126,7 @@ const createAdmin = async (req, res) => {
                 message: "Active tenant not found"
             });
         }
-        console.log("Resolved Tenant ID:", req.tenantId);
-console.log("DB Company Name:", tenant.companyName);
-console.log("Request Company Name:", companyName);
+
         if (
             tenant.companyName.trim().toLowerCase() !==
             companyName.trim().toLowerCase()
@@ -127,7 +137,7 @@ console.log("Request Company Name:", companyName);
             });
         }
 
-        // Check whether company already has an Admin
+        // Only one Admin is allowed per company
         const existingAdmin = await Admin.findOne({ tenantId });
 
         if (existingAdmin) {
@@ -137,7 +147,6 @@ console.log("Request Company Name:", companyName);
             });
         }
 
-        // Check email inside this tenant database
         const existingEmail = await Admin.findOne({
             email: normalizedEmail
         });
@@ -151,7 +160,7 @@ console.log("Request Company Name:", companyName);
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const admin = await Admin.create({
+        await Admin.create({
             fullName: fullName.trim(),
             companyName: tenant.companyName,
             email: normalizedEmail,
@@ -182,6 +191,9 @@ console.log("Request Company Name:", companyName);
     }
 };
 
+// =====================================
+// 2. Admin Login
+// =====================================
 
 const adminLogin = async (req, res) => {
     try {
@@ -199,24 +211,9 @@ const adminLogin = async (req, res) => {
             });
         }
 
-        if (!req.tenantId || !req.tenantModels) {
-            return res.status(400).json({
-                success: false,
-                message: "Tenant information is missing"
-            });
-        }
-
-        if (!process.env.JWT_SECRET) {
-            return res.status(500).json({
-                success: false,
-                message: "JWT_SECRET is not configured"
-            });
-        }
-
-        const normalizedEmail = normalizeEmail(email);
         const { Admin } = getModels(req);
+        const normalizedEmail = normalizeEmail(email);
 
-        // Find Admin inside the resolved tenant database
         const admin = await Admin.findOne({
             email: normalizedEmail,
             tenantId: req.tenantId
@@ -236,7 +233,6 @@ const adminLogin = async (req, res) => {
             });
         }
 
-        // Verify password
         const isPasswordCorrect = await bcrypt.compare(
             password,
             admin.password
@@ -249,20 +245,15 @@ const adminLogin = async (req, res) => {
             });
         }
 
-        // Confirm tenant ownership
-        if (String(admin.tenantId) !== String(req.tenantId)) {
-            return res.status(403).json({
-                success: false,
-                message: "Access denied. Company mismatch"
-            });
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is not configured");
         }
 
-        // Generate JWT with correct Admin role
         const token = jwt.sign(
             {
-                adminId: String(admin._id),
-                tenantId: String(req.tenantId),
-                role: "Admin"
+                adminId: admin._id,
+                tenantId: admin.tenantId,
+                role: admin.role
             },
             process.env.JWT_SECRET,
             {
@@ -275,13 +266,13 @@ const adminLogin = async (req, res) => {
             message: "Admin login successful",
             token,
             admin: {
-                id: String(admin._id),
+                id: admin._id,
                 fullName: admin.fullName,
                 companyName: admin.companyName,
                 email: admin.email,
                 mobileNumber: admin.mobileNumber,
-                tenantId: String(req.tenantId),
-                role: "Admin"
+                tenantId: admin.tenantId,
+                role: admin.role
             }
         });
 
@@ -347,11 +338,10 @@ const getAdminDashboard = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Admin dashboard loaded successfully",
-
             companyName: tenant.companyName,
             tenantId: tenant.tenantId,
             subdomain: tenant.subdomain,
-
+            logoUrl: tenant.branding?.logoUrl || "",
             theme: tenant.theme || "blue",
 
             admin: {
@@ -388,7 +378,7 @@ const getAdminDashboard = async (req, res) => {
 
 const adminForgotPassword = async (req, res) => {
     try {
-        const normalizedEmail = normalizeEmail(req.body.email);
+        const normalizedEmail = normalizeEmail(req.body?.email);
 
         if (!normalizedEmail || !isValidEmail(normalizedEmail)) {
             return res.status(400).json({
@@ -404,7 +394,6 @@ const adminForgotPassword = async (req, res) => {
             tenantId: req.tenantId
         });
 
-        // Generic response to avoid account enumeration
         if (!admin) {
             return res.status(200).json({
                 success: true,
@@ -430,7 +419,6 @@ const adminForgotPassword = async (req, res) => {
             expiresAt: new Date(Date.now() + 5 * 60 * 1000)
         });
 
-        // Temporary OTP console output for development/testing
         if (process.env.NODE_ENV !== "production") {
             console.log("Admin Password Reset OTP:", otp);
         }
@@ -456,8 +444,8 @@ const adminForgotPassword = async (req, res) => {
 
 const verifyAdminForgotPasswordOTP = async (req, res) => {
     try {
-        const { otp } = req.body;
-        const normalizedEmail = normalizeEmail(req.body.email);
+        const { otp } = req.body || {};
+        const normalizedEmail = normalizeEmail(req.body?.email);
 
         if (!normalizedEmail || !otp) {
             return res.status(400).json({
@@ -603,12 +591,15 @@ const verifyAdminForgotPasswordOTP = async (req, res) => {
 // =====================================
 
 const resetAdminPassword = async (req, res) => {
+    let otpRecord = null;
+    let passwordUpdated = false;
+
     try {
         const {
             email,
             newPassword,
             confirmPassword
-        } = req.body;
+        } = req.body || {};
 
         const normalizedEmail = normalizeEmail(email);
 
@@ -645,8 +636,7 @@ const resetAdminPassword = async (req, res) => {
 
         const { Admin, OTP } = getModels(req);
 
-        // Claim verified OTP so it cannot be reused
-        const otpRecord = await OTP.findOneAndUpdate(
+        otpRecord = await OTP.findOneAndUpdate(
             {
                 email: normalizedEmail,
                 tenantId: req.tenantId,
@@ -681,6 +671,7 @@ const resetAdminPassword = async (req, res) => {
 
         if (!admin) {
             await OTP.deleteOne({ _id: otpRecord._id });
+            otpRecord = null;
 
             return res.status(404).json({
                 success: false,
@@ -693,7 +684,11 @@ const resetAdminPassword = async (req, res) => {
         admin.password = hashedPassword;
         await admin.save();
 
-        await OTP.deleteOne({ _id: otpRecord._id });
+        passwordUpdated = true;
+
+        await OTP.deleteOne({
+            _id: otpRecord._id
+        });
 
         return res.status(200).json({
             success: true,
@@ -702,6 +697,30 @@ const resetAdminPassword = async (req, res) => {
 
     } catch (error) {
         console.log("Admin Password Reset Error:", error.message);
+
+        if (otpRecord && !passwordUpdated) {
+            try {
+                const { OTP } = getModels(req);
+
+                await OTP.updateOne(
+                    {
+                        _id: otpRecord._id,
+                        verificationStatus: "processing"
+                    },
+                    {
+                        $set: {
+                            verificationStatus: "verified"
+                        }
+                    }
+                );
+
+            } catch (restoreError) {
+                console.log(
+                    "OTP Restore Error:",
+                    restoreError.message
+                );
+            }
+        }
 
         return res.status(500).json({
             success: false,
@@ -741,6 +760,373 @@ const checkAdminRegistrationStatus = async (req, res) => {
 };
 
 // =====================================
+// 8. Get Admin Profile
+// =====================================
+
+const getAdminProfile = async (req, res) => {
+    try {
+        const { Admin } = getModels(req);
+
+        const admin = await Admin.findOne({
+            _id: req.admin.adminId,
+            tenantId: req.tenantId
+        }).select("-password");
+
+        if (!admin) {
+            return res.status(404).json({
+                success: false,
+                message: "Admin not found"
+            });
+        }
+
+        const tenant = await Tenant.findOne({
+            tenantId: req.tenantId,
+            status: "active"
+        });
+
+        if (!tenant) {
+            return res.status(404).json({
+                success: false,
+                message: "Company not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Admin profile fetched successfully",
+            admin: {
+                id: admin._id,
+                fullName: admin.fullName,
+                companyName: admin.companyName,
+                email: admin.email,
+                mobileNumber: admin.mobileNumber,
+                tenantId: admin.tenantId,
+                role: admin.role,
+                logoUrl: tenant.branding?.logoUrl || ""
+            }
+        });
+
+    } catch (error) {
+        console.error("Get Admin Profile Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch admin profile"
+        });
+    }
+};
+
+// =====================================
+// 9. Update Admin Profile
+// =====================================
+
+const updateAdminProfile = async (req, res) => {
+    try {
+        const { fullName, mobileNumber } = req.body || {};
+
+        if (typeof fullName !== "string" || !fullName.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Full name is required"
+            });
+        }
+
+        if (
+            typeof mobileNumber !== "string" ||
+            !/^[0-9]{10}$/.test(mobileNumber.trim())
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid 10-digit mobile number"
+            });
+        }
+
+        const { Admin } = getModels(req);
+
+        const admin = await Admin.findOne({
+            _id: req.admin.adminId,
+            tenantId: req.tenantId
+        });
+
+        if (!admin) {
+            return res.status(404).json({
+                success: false,
+                message: "Admin not found"
+            });
+        }
+
+        admin.fullName = fullName.trim();
+        admin.mobileNumber = mobileNumber.trim();
+
+        await admin.save();
+
+        const tenant = await Tenant.findOne({
+            tenantId: req.tenantId,
+            status: "active"
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Admin profile updated successfully",
+            admin: {
+                id: admin._id,
+                fullName: admin.fullName,
+                companyName: admin.companyName,
+                email: admin.email,
+                mobileNumber: admin.mobileNumber,
+                tenantId: admin.tenantId,
+                role: admin.role,
+                logoUrl: tenant?.branding?.logoUrl || ""
+            }
+        });
+
+    } catch (error) {
+        console.error("Update Admin Profile Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update admin profile"
+        });
+    }
+};
+
+// =====================================
+// 10. Upload Company Logo
+// =====================================
+
+const uploadCompanyLogo = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a company logo"
+            });
+        }
+
+        const tenant = await Tenant.findOne({
+            tenantId: req.tenantId,
+            status: "active"
+        });
+
+        if (!tenant) {
+            deleteUploadedFile(req.file.path);
+
+            return res.status(404).json({
+                success: false,
+                message: "Company not found"
+            });
+        }
+
+        const oldLogoUrl = tenant.branding?.logoUrl || "";
+        const logoUrl = `/uploads/${req.file.filename}`;
+
+        const updateResult = await Tenant.updateOne(
+            {
+                tenantId: req.tenantId,
+                status: "active"
+            },
+            {
+                $set: {
+                    "branding.logoUrl": logoUrl
+                }
+            }
+        );
+
+        if (updateResult.matchedCount === 0) {
+            deleteUploadedFile(req.file.path);
+
+            return res.status(404).json({
+                success: false,
+                message: "Company not found"
+            });
+        }
+
+        if (
+            oldLogoUrl.startsWith("/uploads/") &&
+            oldLogoUrl !== logoUrl
+        ) {
+            const oldFileName = path.basename(oldLogoUrl);
+
+            const oldFilePath = path.join(
+                __dirname,
+                "../uploads",
+                oldFileName
+            );
+
+            deleteUploadedFile(oldFilePath);
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Company logo uploaded successfully",
+            logoUrl
+        });
+
+    } catch (error) {
+        console.log("Company Logo Upload Error:", error.message);
+
+        if (req.file) {
+            deleteUploadedFile(req.file.path);
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to upload company logo"
+        });
+    }
+};
+
+// =====================================
+// 11. Get Company Profile
+// =====================================
+
+const getCompanyProfile = async (req, res) => {
+    try {
+        const tenant = await Tenant.findOne({
+            tenantId: req.tenantId,
+            status: "active"
+        });
+
+        if (!tenant) {
+            return res.status(404).json({
+                success: false,
+                message: "Company not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Company profile fetched successfully",
+            company: {
+                companyName: tenant.companyName,
+                tenantId: tenant.tenantId,
+                subdomain: tenant.subdomain,
+                logoUrl: tenant.branding?.logoUrl || "",
+                description: tenant.companyProfile?.description || "",
+                industry: tenant.companyProfile?.industry || "",
+                website: tenant.companyProfile?.website || "",
+                companyEmail: tenant.companyProfile?.companyEmail || "",
+                contactNumber: tenant.companyProfile?.contactNumber || "",
+                address: tenant.companyProfile?.address || "",
+                city: tenant.companyProfile?.city || "",
+                state: tenant.companyProfile?.state || "",
+                country: tenant.companyProfile?.country || ""
+            }
+        });
+
+    } catch (error) {
+        console.log("Get Company Profile Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch company profile"
+        });
+    }
+};
+
+// =====================================
+// 12. Update Company Profile
+// =====================================
+
+const updateCompanyProfile = async (req, res) => {
+    try {
+        const body = req.body || {};
+
+        const {
+            companyEmail,
+            contactNumber
+        } = body;
+
+        if (
+            companyEmail &&
+            (
+                typeof companyEmail !== "string" ||
+                !isValidEmail(normalizeEmail(companyEmail))
+            )
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid company email address"
+            });
+        }
+
+        if (
+            contactNumber &&
+            (
+                typeof contactNumber !== "string" ||
+                !/^[0-9]{10}$/.test(contactNumber.trim())
+            )
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid 10-digit contact number"
+            });
+        }
+
+        const tenant = await Tenant.findOne({
+            tenantId: req.tenantId,
+            status: "active"
+        });
+
+        if (!tenant) {
+            return res.status(404).json({
+                success: false,
+                message: "Company not found"
+            });
+        }
+
+        const fields = [
+            "description",
+            "industry",
+            "website",
+            "companyEmail",
+            "contactNumber",
+            "address",
+            "city",
+            "state",
+            "country"
+        ];
+
+        fields.forEach((field) => {
+            if (typeof body[field] === "string") {
+                tenant.set(
+                    `companyProfile.${field}`,
+                    field === "companyEmail"
+                        ? normalizeEmail(body[field])
+                        : body[field].trim()
+                );
+            }
+        });
+
+        await tenant.save();
+
+        const companyProfile = tenant.companyProfile
+            ? tenant.companyProfile.toObject()
+            : {};
+
+        return res.status(200).json({
+            success: true,
+            message: "Company profile updated successfully",
+            company: {
+                companyName: tenant.companyName,
+                tenantId: tenant.tenantId,
+                subdomain: tenant.subdomain,
+                logoUrl: tenant.branding?.logoUrl || "",
+                ...companyProfile
+            }
+        });
+
+    } catch (error) {
+        console.log("Update Company Profile Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update company profile"
+        });
+    }
+};
+
+// =====================================
 // Export Controller Functions
 // =====================================
 
@@ -751,5 +1137,10 @@ module.exports = {
     adminForgotPassword,
     verifyAdminForgotPasswordOTP,
     resetAdminPassword,
-    checkAdminRegistrationStatus
+    checkAdminRegistrationStatus,
+    getAdminProfile,
+    updateAdminProfile,
+    getCompanyProfile,
+    updateCompanyProfile,
+    uploadCompanyLogo
 };

@@ -1,0 +1,258 @@
+
+/* =====================================
+   EMPLOYEE NOTIFICATIONS
+===================================== */
+
+.employee-notification-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.employee-notification-bell {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  transition: 0.2s ease;
+}
+
+.employee-notification-bell:hover {
+  background: #f1f5f9;
+  border-color: var(--company-primary, #2563eb);
+}
+
+.employee-bell-icon {
+  line-height: 1;
+}
+
+.employee-notification-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 20px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+}
+
+/* DROPDOWN */
+
+.employee-notification-dropdown {
+  position: absolute;
+  top: 54px;
+  right: 0;
+  width: 370px;
+  max-width: calc(100vw - 30px);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.15);
+  z-index: 1000;
+  overflow: hidden;
+  animation: notificationDropdownIn 0.2s ease;
+}
+
+@keyframes notificationDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* HEADER */
+
+.employee-notification-header {
+  padding: 17px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.employee-notification-header h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: #172033;
+}
+
+.employee-notification-header span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.employee-notification-close {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+/* ACTIONS */
+
+.employee-notification-actions {
+  padding: 9px 17px;
+  text-align: right;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.employee-notification-actions button {
+  border: none;
+  background: transparent;
+  color: var(--company-primary, #2563eb);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* NOTIFICATION LIST */
+
+.employee-notification-list {
+  max-height: 390px;
+  overflow-y: auto;
+}
+
+.employee-notification-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 17px;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.2s ease;
+}
+
+.employee-notification-item.unread {
+  background: #f8faff;
+}
+
+.employee-notification-item:hover {
+  background: #f1f5f9;
+}
+
+.employee-notification-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.employee-notification-item-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.employee-notification-item-title strong {
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.employee-notification-item-content p {
+  margin: 6px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.employee-notification-date {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.employee-notification-unread-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #2563eb;
+}
+
+.employee-notification-read-button {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--company-primary, #2563eb);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+/* EMPTY / ERROR */
+
+.employee-notification-empty {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+}
+
+.employee-empty-bell {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.employee-notification-empty strong {
+  color: #334155;
+  font-size: 13px;
+}
+
+.employee-notification-empty p {
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+
+.employee-notification-error {
+  padding: 20px;
+  color: #dc2626;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* FOOTER */
+
+.employee-notification-footer {
+  padding: 10px;
+  text-align: center;
+  background: #f8fafc;
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .employee-notification-dropdown {
+    position: fixed;
+    top: 75px;
+    right: 12px;
+    width: calc(100vw - 24px);
+    max-width: none;
+  }
+}

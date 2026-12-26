@@ -1,5 +1,30 @@
 
-import React from "react";
+import React, { useMemo } from "react";
+
+const getTaskStatus = (task, deadlineExpired) => {
+  if (
+    deadlineExpired &&
+    ["Assigned", "In Progress"].includes(task.status)
+  ) {
+    return "Deadline Passed";
+  }
+
+  return task.status || "Assigned";
+};
+
+const getStatusClass = (status) => {
+  const classes = {
+    Assigned: "assigned",
+    "In Progress": "in-progress",
+    Submitted: "submitted",
+    Approved: "approved",
+    Rejected: "rejected",
+    Expired: "expired",
+    "Deadline Passed": "expired",
+  };
+
+  return classes[status] || "assigned";
+};
 
 const EmployeeTasks = ({
   fetchMyTasks,
@@ -16,20 +41,52 @@ const EmployeeTasks = ({
   submittingTask,
   handleSubmitTask,
 }) => {
-  return (
-    <div className="employee-page-body">
 
-      {/* PAGE HEADING */}
+  // =====================================
+  // TASK SERIAL NUMBERS
+  // Oldest task = 1
+  // Latest task = highest number
+  // =====================================
+
+  const taskNumberMap = useMemo(() => {
+    const sortedTasks = [...(myTasks || [])].sort((a, b) => {
+      const dateA = new Date(a.createdAt).getTime();
+      const dateB = new Date(b.createdAt).getTime();
+
+      const dateDifference = dateA - dateB;
+
+      if (dateDifference !== 0) {
+        return dateDifference;
+      }
+
+      return String(a._id).localeCompare(String(b._id));
+    });
+
+    const numberMap = {};
+
+    sortedTasks.forEach((task, index) => {
+      numberMap[task._id] = index + 1;
+    });
+
+    return numberMap;
+  }, [myTasks]);
+
+  return (
+    <div className="employee-page-body employee-tasks-page">
+
+      {/* PAGE HEADER */}
+
       <section className="employee-section-heading employee-inner-page-heading">
         <div>
           <span className="employee-eyebrow">
-            EMPLOYEE WORKSPACE
+            WORKSPACE / TASK MANAGEMENT
           </span>
 
           <h1>My Tasks</h1>
 
           <p>
-            View tasks assigned by your company administrator.
+            Manage your assigned work, submit deliverables
+            and track review progress.
           </p>
         </div>
 
@@ -39,75 +96,51 @@ const EmployeeTasks = ({
           onClick={fetchMyTasks}
           disabled={tasksLoading}
         >
-          {tasksLoading ? "Loading..." : "↻ Refresh Tasks"}
+          {tasksLoading ? "Loading..." : "↻ Refresh"}
         </button>
       </section>
 
-      {/* TASK ERROR */}
-      {tasksError && (
-        <div
-          style={{
-            background: "#fee2e2",
-            color: "#991b1b",
-            padding: "15px 20px",
-            borderRadius: "12px",
-            marginBottom: "20px",
-            border: "1px solid #fecaca",
-          }}
-        >
-          <strong>Task Error</strong>
+      {/* SUCCESS MESSAGE */}
 
-          <p style={{ marginBottom: 0 }}>
-            {tasksError}
-          </p>
-        </div>
-      )}
-
-      {/* TASK SUCCESS MESSAGE */}
       {taskMessage && (
-        <div
-          style={{
-            background: "#dcfce7",
-            color: "#166534",
-            padding: "15px 20px",
-            borderRadius: "12px",
-            marginBottom: "20px",
-            border: "1px solid #bbf7d0",
-          }}
-        >
-          ✓ {taskMessage}
+        <div className="employee-task-alert success">
+          <span>✓</span>
+          {taskMessage}
         </div>
       )}
 
-      {/* TASK LOADING */}
+      {/* ERROR MESSAGE */}
+
+      {tasksError && (
+        <div className="employee-task-alert error">
+          <strong>Task Error</strong>
+          <p>{tasksError}</p>
+        </div>
+      )}
+
+      {/* LOADING */}
+
       {tasksLoading && (
-        <section className="employee-coming-soon-panel">
-          <div className="employee-coming-soon-icon">
-            ◷
-          </div>
-
-          <h2>Loading Your Tasks</h2>
-
-          <p>
-            Please wait while we fetch your assigned tasks.
-          </p>
+        <section className="employee-task-empty">
+          <div className="employee-task-empty-icon">◷</div>
+          <h2>Loading Tasks</h2>
+          <p>Please wait while we retrieve your assignments.</p>
         </section>
       )}
 
-      {/* NO TASKS */}
+      {/* EMPTY STATE */}
+
       {!tasksLoading &&
         !tasksError &&
         myTasks.length === 0 && (
-          <section className="employee-coming-soon-panel">
-            <div className="employee-coming-soon-icon">
-              ✓
-            </div>
+          <section className="employee-task-empty">
+            <div className="employee-task-empty-icon">✓</div>
 
-            <h2>No Tasks Assigned Yet</h2>
+            <h2>No Tasks Assigned</h2>
 
             <p>
-              Your administrator has not assigned any
-              tasks to you yet.
+              There are currently no tasks assigned to you.
+              New assignments will appear here.
             </p>
 
             <button
@@ -121,177 +154,171 @@ const EmployeeTasks = ({
         )}
 
       {/* TASK LIST */}
+
       {!tasksLoading && myTasks.length > 0 && (
         <>
-          <section className="employee-section-heading">
+          <div className="employee-task-list-heading">
             <div>
-              <h2>Assigned Tasks</h2>
+              <h2>Assigned Work</h2>
 
               <p>
-                You have {myTasks.length} task
-                {myTasks.length !== 1 ? "s" : ""}
-                {" "}in your workspace.
+                {myTasks.length} task
+                {myTasks.length !== 1 ? "s" : ""} in your workspace
               </p>
             </div>
-          </section>
+          </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fit, minmax(290px, 1fr))",
-              gap: "22px",
-            }}
-          >
+          <div className="employee-task-grid">
+
             {myTasks.map((task) => {
+
               const deadlineTime = task.deadline
                 ? new Date(task.deadline).getTime()
                 : 0;
 
               const deadlineExpired =
-                !deadlineTime ||
-                deadlineTime <= currentTime;
+                !deadlineTime || deadlineTime <= currentTime;
 
               const canSubmit =
-                ["Assigned", "In Progress"].includes(task.status) &&
-                !deadlineExpired;
+                ["Assigned", "In Progress", "Rejected"].includes(
+                  task.status
+                ) && !deadlineExpired;
+
+              const displayStatus = getTaskStatus(
+                task,
+                deadlineExpired
+              );
+
+              const statusClass = getStatusClass(displayStatus);
 
               return (
-                <section
+                <article
+                  className="employee-professional-task-card"
                   key={task._id}
-                  className="employee-info-card"
-                  style={{
-                    display: "block",
-                    padding: "25px",
-                    borderRadius: "16px",
-                    minWidth: 0,
-                  }}
                 >
 
-                  {/* TASK TITLE AND STATUS */}
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "flex-start",
-                      gap: "12px",
-                    }}
-                  >
-                    <h2
-                      style={{
-                        margin: 0,
-                        fontSize: "20px",
-                        color: "#1e293b",
-                        overflowWrap: "anywhere",
-                      }}
-                    >
-                      {task.title}
-                    </h2>
+                  {/* CARD HEADER */}
+
+                  <div className="employee-task-card-header">
+
+                    <div className="employee-task-reference">
+
+                      <span className="employee-task-number">
+                        TASK {String(
+                          taskNumberMap[task._id] || "-"
+                        ).padStart(3, "0")}
+                      </span>
+
+                      <span className="employee-task-category">
+                        Assigned Work
+                      </span>
+
+                    </div>
 
                     <span
-                      style={{
-                        background:
-                          task.status === "Approved"
-                            ? "#dcfce7"
-                            : task.status === "Rejected"
-                            ? "#fee2e2"
-                            : task.status === "Submitted"
-                            ? "#dbeafe"
-                            : task.status === "Expired"
-                            ? "#f1f5f9"
-                            : "#fef3c7",
-
-                        color:
-                          task.status === "Approved"
-                            ? "#166534"
-                            : task.status === "Rejected"
-                            ? "#991b1b"
-                            : task.status === "Submitted"
-                            ? "#1d4ed8"
-                            : task.status === "Expired"
-                            ? "#475569"
-                            : "#92400e",
-
-                        padding: "6px 10px",
-                        borderRadius: "20px",
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        whiteSpace: "nowrap",
-                      }}
+                      className={`employee-task-status ${statusClass}`}
                     >
-                      {deadlineExpired &&
-                      ["Assigned", "In Progress"].includes(task.status)
-                        ? "Deadline Passed"
-                        : task.status || "Assigned"}
+                      <span className="status-dot"></span>
+                      {displayStatus}
                     </span>
+
                   </div>
 
-                  {/* DESCRIPTION */}
-                  <p
-                    style={{
-                      color: "#64748b",
-                      lineHeight: "1.7",
-                      marginTop: "15px",
-                      overflowWrap: "anywhere",
-                    }}
-                  >
-                    {task.description}
-                  </p>
+                  {/* TASK DETAILS */}
 
-                  {/* DEADLINE */}
-                  <div
-                    style={{
-                      background: "var(--company-background)",
-                      padding: "14px",
-                      borderRadius: "10px",
-                      marginTop: "15px",
-                    }}
-                  >
-                    <strong>◷ Deadline</strong>
+                  <div className="employee-task-main">
 
-                    <p style={{ margin: "5px 0 0" }}>
-                      {task.deadline
-                        ? new Date(task.deadline).toLocaleString("en-IN")
-                        : "Not specified"}
+                    <h3>{task.title}</h3>
+
+                    <p className="employee-task-description">
+                      {task.description ||
+                        "No additional description provided."}
                     </p>
+
                   </div>
 
-                  {/* REVIEW COMMENTS */}
-                  {task.reviewComment && (
-                    <div
-                      style={{
-                        marginTop: "15px",
-                        padding: "12px",
-                        background: "#f1f5f9",
-                        borderRadius: "10px",
-                      }}
-                    >
-                      <strong>Admin Review</strong>
+                  {/* TASK INFORMATION */}
 
-                      <p style={{ margin: "5px 0 0" }}>
-                        {task.reviewComment}
-                      </p>
+                  <div className="employee-task-meta">
+
+                    <div className="employee-task-meta-item">
+
+                      <span className="meta-label">
+                        <span>◷</span> Deadline
+                      </span>
+
+                      <strong>
+                        {task.deadline
+                          ? new Date(task.deadline).toLocaleDateString(
+                              "en-IN",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              }
+                            )
+                          : "Not specified"}
+                      </strong>
+
                     </div>
-                  )}
+
+                    <div className="employee-task-meta-item">
+
+                      <span className="meta-label">
+                        <span>▣</span> Assigned On
+                      </span>
+
+                      <strong>
+                        {task.createdAt
+                          ? new Date(task.createdAt).toLocaleDateString(
+                              "en-IN",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              }
+                            )
+                          : "Not available"}
+                      </strong>
+
+                    </div>
+
+                  </div>
 
                   {/* SUBMISSION FORM */}
-                  {canSubmit && (
-                    <div style={{ marginTop: "20px" }}>
 
-                      <label
-                        style={{
-                          display: "block",
-                          fontWeight: "600",
-                          marginBottom: "8px",
-                          color: "#334155",
-                        }}
-                      >
-                        Task Submission (Required)
+                  {canSubmit && (
+                    <div className="employee-task-submission-panel">
+
+                      <div className="employee-task-panel-heading">
+
+                        <div>
+
+                          <h4>
+                            {task.status === "Rejected"
+                              ? "Resubmit Your Work"
+                              : "Submit Your Work"}
+                          </h4>
+
+                          <p>
+                            Provide your work details and attach
+                            your completed document.
+                          </p>
+
+                        </div>
+
+                        <span className="submission-icon">↑</span>
+
+                      </div>
+
+                      <label className="employee-task-field-label">
+                        Work Description
+                        <span>*</span>
                       </label>
 
                       <textarea
                         rows={4}
-                        placeholder="Enter your completed task details..."
+                        placeholder="Describe the work you have completed..."
                         value={submissionTexts[task._id] || ""}
                         onChange={(e) =>
                           setSubmissionTexts((prev) => ({
@@ -299,158 +326,202 @@ const EmployeeTasks = ({
                             [task._id]: e.target.value,
                           }))
                         }
-                        style={{
-                          width: "100%",
-                          padding: "12px",
-                          border: "1px solid #cbd5e1",
-                          borderRadius: "10px",
-                          boxSizing: "border-box",
-                          resize: "vertical",
-                          fontFamily: "inherit",
-                          fontSize: "14px",
-                        }}
+                        className="employee-task-textarea"
                       />
 
-                      <label
-                        style={{
-                          display: "block",
-                          fontWeight: "600",
-                          margin: "15px 0 8px",
-                          color: "#334155",
-                        }}
-                      >
-                        Attach Document (Required)
+                      <label className="employee-task-field-label">
+                        Attach Document
+                        <span>*</span>
                       </label>
 
-                      <input
-                        key={`${task._id}-${fileInputReset}`}
-                        type="file"
-                        accept=".pdf,.doc,.docx"
-                        required
-                        onChange={(e) =>
-                          setSubmissionFiles((prev) => ({
-                            ...prev,
-                            [task._id]: e.target.files?.[0] || null,
-                          }))
-                        }
-                        style={{
-                          width: "100%",
-                          fontSize: "13px",
-                        }}
-                      />
+                      <label className="employee-task-file-upload">
 
-                      <small
-                        style={{
-                          display: "block",
-                          color: "#64748b",
-                          marginTop: "8px",
-                        }}
-                      >
-                        Allowed formats: PDF, DOC, DOCX.
-                        Maximum size: 5 MB.
-                      </small>
+                        <input
+                          key={`${task._id}-${fileInputReset}`}
+                          type="file"
+                          accept=".pdf,.doc,.docx"
+                          onChange={(e) =>
+                            setSubmissionFiles((prev) => ({
+                              ...prev,
+                              [task._id]: e.target.files?.[0] || null,
+                            }))
+                          }
+                        />
+
+                        <span className="employee-file-upload-icon">
+                          ↑
+                        </span>
+
+                        <span>
+                          <strong>Choose a file</strong>
+
+                          <small>
+                            PDF, DOC or DOCX · Maximum 5 MB
+                          </small>
+                        </span>
+
+                      </label>
 
                       {submissionFiles[task._id] && (
-                        <p
-                          style={{
-                            color: "#64748b",
-                            fontSize: "12px",
-                            marginTop: "8px",
-                            overflowWrap: "anywhere",
-                          }}
-                        >
-                          Selected: {submissionFiles[task._id].name}
-                        </p>
+                        <div className="employee-selected-file">
+
+                          <span>▤</span>
+
+                          <div>
+                            <strong>
+                              {submissionFiles[task._id].name}
+                            </strong>
+
+                            <small>
+                              Selected for submission
+                            </small>
+                          </div>
+
+                        </div>
                       )}
 
                       <button
                         type="button"
-                        className="employee-primary-button"
+                        className="employee-task-submit-button"
                         onClick={() => handleSubmitTask(task._id)}
                         disabled={submittingTask === task._id}
-                        style={{
-                          width: "100%",
-                          marginTop: "18px",
-                          opacity:
-                            submittingTask === task._id ? 0.6 : 1,
-                        }}
                       >
                         {submittingTask === task._id
-                          ? "Submitting Task..."
-                          : "Submit Completed Task →"}
+                          ? "Submitting..."
+                          : task.status === "Rejected"
+                          ? "Resubmit Task →"
+                          : "Submit Completed Work →"}
                       </button>
+
                     </div>
                   )}
 
-                  {/* DEADLINE EXPIRED */}
+                  {/* REVIEW FEEDBACK */}
+
+                  {task.reviewComment && (
+                    <div
+                      className={`employee-task-review ${
+                        task.status === "Rejected"
+                          ? "rejected"
+                          : "approved"
+                      }`}
+                    >
+
+                      <div className="employee-task-review-heading">
+
+                        <strong>Administrator Feedback</strong>
+
+                        <span>
+                          {task.status === "Rejected"
+                            ? "✕"
+                            : "✓"}
+                        </span>
+
+                      </div>
+
+                      <p>{task.reviewComment}</p>
+
+                    </div>
+                  )}
+
+                  {/* SUBMITTED STATE */}
+
+                  {task.status === "Submitted" && (
+                    <div className="employee-task-result submitted">
+
+                      <span>◷</span>
+
+                      <div>
+                        <strong>Submission Received</strong>
+
+                        <p>
+                          Your work has been submitted successfully
+                          and is awaiting administrator review.
+                        </p>
+                      </div>
+
+                    </div>
+                  )}
+
+                  {/* APPROVED STATE */}
+
+                  {task.status === "Approved" && (
+                    <div className="employee-task-result approved">
+
+                      <span>✓</span>
+
+                      <div>
+                        <strong>Task Successfully Approved</strong>
+
+                        <p>
+                          Your submitted work has been reviewed
+                          and approved.
+                        </p>
+                      </div>
+
+                    </div>
+                  )}
+
+                  {/* REJECTED STATE */}
+
+                  {task.status === "Rejected" && (
+                    <div className="employee-task-result rejected">
+
+                      <span>!</span>
+
+                      <div>
+                        <strong>Revision Required</strong>
+
+                        <p>
+                          Review the administrator feedback
+                          and submit your updated work.
+                        </p>
+                      </div>
+
+                    </div>
+                  )}
+
+                  {/* EXPIRED STATE */}
+
                   {!canSubmit &&
                     ["Assigned", "In Progress"].includes(task.status) && (
-                      <p
-                        style={{
-                          color: "#dc2626",
-                          fontWeight: "600",
-                          marginTop: "20px",
-                        }}
-                      >
-                        Deadline expired. Task submission is closed.
-                      </p>
+                      <div className="employee-task-result expired">
+
+                        <span>!</span>
+
+                        <div>
+                          <strong>Submission Deadline Passed</strong>
+
+                          <p>
+                            The submission period for this task
+                            has ended. Contact your administrator
+                            for assistance.
+                          </p>
+                        </div>
+
+                      </div>
                     )}
 
-                  {/* SUBMITTED */}
-                  {task.status === "Submitted" && (
-                    <p
-                      style={{
-                        color: "#2563eb",
-                        fontWeight: "600",
-                        marginTop: "20px",
-                      }}
-                    >
-                      ✓ Task submitted. Waiting for Admin review.
-                    </p>
-                  )}
-
-                  {/* APPROVED */}
-                  {task.status === "Approved" && (
-                    <p
-                      style={{
-                        color: "#16a34a",
-                        fontWeight: "600",
-                        marginTop: "20px",
-                      }}
-                    >
-                      ✓ Your task has been approved.
-                    </p>
-                  )}
-
-                  {/* REJECTED */}
-                  {task.status === "Rejected" && (
-                    <p
-                      style={{
-                        color: "#dc2626",
-                        fontWeight: "600",
-                        marginTop: "20px",
-                      }}
-                    >
-                      Task rejected. Check Admin review comments.
-                    </p>
-                  )}
-
-                  {/* EXPIRED */}
                   {task.status === "Expired" && (
-                    <p
-                      style={{
-                        color: "#64748b",
-                        fontWeight: "600",
-                        marginTop: "20px",
-                      }}
-                    >
-                      This task deadline has expired.
-                    </p>
+                    <div className="employee-task-result expired">
+
+                      <span>!</span>
+
+                      <div>
+                        <strong>Task Expired</strong>
+
+                        <p>
+                          This task is no longer accepting submissions.
+                        </p>
+                      </div>
+
+                    </div>
                   )}
 
-                </section>
+                </article>
               );
             })}
+
           </div>
         </>
       )}

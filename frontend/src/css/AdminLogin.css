@@ -1,5 +1,7 @@
 
-/* ADMIN LOGIN PAGE */
+/* =================================
+   ADMIN LOGIN PAGE
+================================= */
 
 .admin-login-container {
     min-height: 100vh;
@@ -9,9 +11,12 @@
     justify-content: center;
     background: var(--company-background, #eff6ff);
     font-family: Arial, sans-serif;
+    box-sizing: border-box;
 }
 
-/* MAIN SPLIT CARD */
+/* =================================
+   MAIN SPLIT CARD
+================================= */
 
 .admin-login-wrapper {
     width: 100%;
@@ -25,7 +30,9 @@
     box-shadow: 0 20px 55px rgba(0, 0, 0, 0.15);
 }
 
-/* LEFT IMAGE PANEL */
+/* =================================
+   LEFT IMAGE PANEL
+================================= */
 
 .admin-login-left {
     position: relative;
@@ -38,10 +45,10 @@
     background-image:
         linear-gradient(
             135deg,
-            var(--company-sidebar, #172554)E6,
-            var(--company-primary, #2563eb)99
+            rgba(23, 37, 84, 0.85),
+            rgba(37, 99, 235, 0.65)
         ),
-        url("/tech.jpg");
+        url("/com-disc.jpg");
 
     background-size: cover;
     background-position: center;
@@ -81,7 +88,9 @@
     opacity: 0.85;
 }
 
-/* RIGHT FORM PANEL */
+/* =================================
+   RIGHT FORM PANEL
+================================= */
 
 .admin-login-right {
     display: flex;
@@ -109,17 +118,36 @@
     margin-bottom: 25px;
 }
 
-.admin-login-company {
+/* =================================
+   COMPANY NAME AND TENANT ID
+================================= */
+
+.admin-login-company-details {
     background: var(--company-background, #eff6ff);
-    color: var(--company-primary, #2563eb);
     border-left: 4px solid var(--company-primary, #2563eb);
-    padding: 12px 15px;
-    border-radius: 6px;
-    font-weight: 600;
-    margin-bottom: 25px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin: 20px 0 25px;
 }
 
-/* INPUTS */
+.admin-login-company {
+    color: var(--company-primary, #2563eb);
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 7px;
+}
+
+.admin-login-tenant-id {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 0.4px;
+}
+
+/* =================================
+   INPUTS
+================================= */
 
 .admin-login-form-group {
     display: flex;
@@ -150,7 +178,9 @@
     box-shadow: 0 0 0 3px var(--company-background, #eff6ff);
 }
 
-/* LOGIN BUTTON */
+/* =================================
+   LOGIN BUTTON
+================================= */
 
 .admin-login-btn {
     width: 100%;
@@ -177,7 +207,9 @@
     transform: none;
 }
 
-/* ERROR */
+/* =================================
+   ERROR MESSAGE
+================================= */
 
 .admin-login-error {
     background: #fee2e2;
@@ -188,7 +220,9 @@
     margin-bottom: 20px;
 }
 
-/* LINKS */
+/* =================================
+   LINKS
+================================= */
 
 .admin-login-links {
     text-align: center;
@@ -207,6 +241,10 @@
     text-decoration: underline;
 }
 
+/* =================================
+   BACK BUTTON
+================================= */
+
 .admin-login-back {
     display: block;
     margin: 25px auto 0;
@@ -223,9 +261,12 @@
     background: var(--company-background, #eff6ff);
 }
 
-/* RESPONSIVE */
+/* =================================
+   RESPONSIVE - TABLET
+================================= */
 
 @media (max-width: 850px) {
+
     .admin-login-wrapper {
         grid-template-columns: 1fr;
         max-width: 520px;
@@ -249,7 +290,12 @@
     }
 }
 
+/* =================================
+   RESPONSIVE - MOBILE
+================================= */
+
 @media (max-width: 480px) {
+
     .admin-login-container {
         padding: 15px;
     }
@@ -278,24 +324,12 @@
     .admin-login-form h2 {
         font-size: 25px;
     }
-}
-.admin-login-left {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 50px;
-    color: white;
 
-    background:
-        linear-gradient(
-            135deg,
-            rgba(23, 37, 84, 0.85),
-            rgba(37, 99, 235, 0.65)
-        ),
-        url("/com-disc.jpg");
+    .admin-login-company {
+        font-size: 15px;
+    }
 
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    .admin-login-tenant-id {
+        font-size: 12px;
+    }
 }

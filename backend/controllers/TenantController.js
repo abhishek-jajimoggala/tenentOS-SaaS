@@ -1,5 +1,6 @@
 
 const Tenant = require("../models/tenantModel");
+const TenantCounter = require("../models/tenantCounterModel");
 
 // =====================================
 // 1. Create New Tenant
@@ -8,16 +9,27 @@ const createTenant = async (req, res) => {
     try {
         const { companyName, subdomain } = req.body;
 
-        if (!companyName || !subdomain) {
+        if (
+            !companyName ||
+            typeof companyName !== "string" ||
+            !subdomain ||
+            typeof subdomain !== "string"
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Company name and subdomain are required"
             });
         }
 
-        const normalizedSubdomain = subdomain
-            .trim()
-            .toLowerCase();
+        const normalizedCompanyName = companyName.trim();
+        const normalizedSubdomain = subdomain.trim().toLowerCase();
+
+        if (!normalizedCompanyName || !normalizedSubdomain) {
+            return res.status(400).json({
+                success: false,
+                message: "Company name and subdomain are required"
+            });
+        }
 
         const subdomainRegex = /^[a-z0-9-]+$/;
 
@@ -28,6 +40,7 @@ const createTenant = async (req, res) => {
             });
         }
 
+        // Check existing subdomain
         const existingTenant = await Tenant.findOne({
             subdomain: normalizedSubdomain
         });
@@ -39,21 +52,24 @@ const createTenant = async (req, res) => {
             });
         }
 
-        const TenantCounter = require("../models/tenantCounterModel");
-
-        const counter = await TenantCounter.findOneAndUpdate(
-            { name: "tenantId" },
-            { $inc: { value: 1 } },
+        // Generate unique Tenant ID using existing schema
+        const counter = await TenantCounter.findByIdAndUpdate(
+            "tenantId",
+            {
+                $inc: { seq: 1 }
+            },
             {
                 new: true,
-                upsert: true
+                upsert: true,
+                setDefaultsOnInsert: true
             }
         );
 
-        const tenantId = `TENT-${String(counter.value).padStart(4, "0")}`;
+        const tenantId = `TENT-${String(counter.seq).padStart(4, "0")}`;
 
+        // Create tenant
         const tenant = await Tenant.create({
-            companyName: companyName.trim(),
+            companyName: normalizedCompanyName,
             tenantId,
             subdomain: normalizedSubdomain,
             dbName: `tenant_${normalizedSubdomain}`,
@@ -71,7 +87,7 @@ const createTenant = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Create Tenant Error:", error.message);
+        console.error("Create Tenant Error:", error);
 
         return res.status(500).json({
             success: false,
@@ -149,8 +165,15 @@ const validateTenant = async (req, res) => {
 const getCompanyTheme = async (req, res) => {
     try {
         const subdomain = req.params.subdomain
-            .trim()
+            ?.trim()
             .toLowerCase();
+
+        if (!subdomain) {
+            return res.status(400).json({
+                success: false,
+                message: "Company subdomain is required"
+            });
+        }
 
         const tenant = await Tenant.findOne({ subdomain });
 
@@ -168,19 +191,19 @@ const getCompanyTheme = async (req, res) => {
             });
         }
 
+        const logoUrl = tenant.branding?.logoUrl || "";
+
         return res.status(200).json({
             success: true,
             theme: tenant.theme || "blue",
             companyName: tenant.companyName,
             tenantId: tenant.tenantId,
             subdomain: tenant.subdomain,
-
+            logoUrl,
             branding: {
                 primaryColor:
                     tenant.branding?.primaryColor || "#2563eb",
-
-                logoUrl:
-                    tenant.branding?.logoUrl || ""
+                logoUrl
             }
         });
 
@@ -256,6 +279,9 @@ const updateCompanyTheme = async (req, res) => {
     }
 };
 
+// =====================================
+// 5. Upload Company Logo
+// =====================================
 const uploadCompanyLogo = async (req, res) => {
     try {
         if (!req.file) {
@@ -300,7 +326,6 @@ const uploadCompanyLogo = async (req, res) => {
         });
     }
 };
-
 
 // =====================================
 // EXPORT CONTROLLERS

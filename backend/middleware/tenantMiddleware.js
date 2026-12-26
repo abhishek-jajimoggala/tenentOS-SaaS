@@ -1,5 +1,7 @@
 
 const Tenant = require("../models/tenantModel");
+
+const getTenantConnection = require("../config/tenantDB");
 const getTenantModels = require("../config/getTenantModels");
 
 // =====================================
@@ -8,16 +10,10 @@ const getTenantModels = require("../config/getTenantModels");
 
 const tenantMiddleware = async (req, res, next) => {
     try {
-        // =====================================
-        // 1. Get Tenant Subdomain from Header
-        // =====================================
-
+        // 1. Get Tenant Subdomain from Request Header
         let subdomain = req.headers["x-tenant-subdomain"];
 
-        // =====================================
-        // 2. Fallback: Identify Tenant by Hostname
-        // =====================================
-
+        // 2. Fallback: Get Subdomain from Hostname
         if (!subdomain) {
             const hostname = req.hostname.toLowerCase();
 
@@ -34,27 +30,21 @@ const tenantMiddleware = async (req, res, next) => {
             }
         }
 
-        // =====================================
-        // 3. Ensure Subdomain Exists
-        // =====================================
-
-        if (typeof subdomain !== "string" || !subdomain.trim()) {
+        // 3. Validate Subdomain
+        if (
+            typeof subdomain !== "string" ||
+            !subdomain.trim()
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Tenant subdomain is required"
             });
         }
 
-        // =====================================
         // 4. Normalize Subdomain
-        // =====================================
-
         subdomain = subdomain.trim().toLowerCase();
 
-        // =====================================
         // 5. Validate Subdomain Format
-        // =====================================
-
         const subdomainRegex =
             /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 
@@ -68,10 +58,7 @@ const tenantMiddleware = async (req, res, next) => {
             });
         }
 
-        // =====================================
         // 6. Find Tenant in Master Database
-        // =====================================
-
         const tenant = await Tenant.findOne({
             subdomain: subdomain
         });
@@ -83,35 +70,40 @@ const tenantMiddleware = async (req, res, next) => {
             });
         }
 
-        // =====================================
         // 7. Check Tenant Status
-        // =====================================
-
-        if (tenant.status !== "active") {
+        if (
+            String(tenant.status).toLowerCase() !== "active"
+        ) {
             return res.status(403).json({
                 success: false,
                 message: "Tenant account is inactive"
             });
         }
 
-        // =====================================
-        // 8. Attach Tenant Context to Request
-        // =====================================
+        // 8. Validate Tenant ID
+        if (
+            !tenant.tenantId ||
+            typeof tenant.tenantId !== "string"
+        ) {
+            throw new Error("Invalid tenant ID in tenant record");
+        }
 
+        // 9. Attach Tenant Details to Request
         req.tenant = tenant;
         req.tenantId = tenant.tenantId;
         req.subdomain = tenant.subdomain;
 
-        // =====================================
-        // 9. Get Tenant-Specific Database Models
-        // =====================================
+        // 10. Get Tenant Database Connection
+        const tenantConnection = getTenantConnection(
+            tenant.tenantId
+        );
 
-        req.tenantModels = getTenantModels(tenant.tenantId);
+        // 11. Register Tenant Models
+        req.tenantModels = getTenantModels(
+            tenantConnection
+        );
 
-        // =====================================
-        // 10. Continue to Next Middleware / Route
-        // =====================================
-
+        // 12. Continue to Next Middleware / Controller
         return next();
 
     } catch (error) {
@@ -126,9 +118,5 @@ const tenantMiddleware = async (req, res, next) => {
         });
     }
 };
-
-// =====================================
-// EXPORT MIDDLEWARE
-// =====================================
 
 module.exports = tenantMiddleware;

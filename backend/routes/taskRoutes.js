@@ -3,26 +3,88 @@ const express = require("express");
 
 const router = express.Router();
 
+// =====================================
+// MIDDLEWARE IMPORTS
+// =====================================
+
 const adminAuthMiddleware = require("../middleware/adminAuthMiddleware");
 const employeeAuthMiddleware = require("../middleware/employeeAuthMiddleware");
 const upload = require("../middleware/uploadMiddleware");
+
+// =====================================
+// CONTROLLER IMPORTS
+// =====================================
 
 const {
     assignTask,
     submitTask,
     getMyTasks,
     getSubmittedTasks,
+    getAllTasks,
     reviewTask,
     downloadTaskFile
 } = require("../controllers/taskController");
 
-// Admin assigns task
-router.post("/assign", adminAuthMiddleware, assignTask);
+// =====================================
+// ADMIN ASSIGNS TASK
+// POST /api/tasks/assign
+// =====================================
 
-// Employee views assigned tasks
-router.get("/my-tasks", employeeAuthMiddleware, getMyTasks);
+router.post(
+    "/assign",
+    adminAuthMiddleware,
+    assignTask
+);
 
-// Employee submits task with document
+// =====================================
+// ADMIN VIEWS ALL COMPANY TASKS
+// GET /api/tasks/all
+// =====================================
+
+router.get(
+    "/all",
+    adminAuthMiddleware,
+    getAllTasks
+);
+
+// =====================================
+// ADMIN VIEWS SUBMITTED TASKS
+// GET /api/tasks/submitted
+// =====================================
+
+router.get(
+    "/submitted",
+    adminAuthMiddleware,
+    getSubmittedTasks
+);
+
+// =====================================
+// ADMIN VIEWS TASK REPORTS
+// GET /api/tasks/report
+// =====================================
+
+router.get(
+    "/report",
+    adminAuthMiddleware,
+    getAllTasks
+);
+
+// =====================================
+// EMPLOYEE VIEWS ASSIGNED TASKS
+// GET /api/tasks/my-tasks
+// =====================================
+
+router.get(
+    "/my-tasks",
+    employeeAuthMiddleware,
+    getMyTasks
+);
+
+// =====================================
+// EMPLOYEE SUBMITS TASK
+// POST /api/tasks/submit
+// =====================================
+
 router.post(
     "/submit",
     employeeAuthMiddleware,
@@ -30,13 +92,31 @@ router.post(
     submitTask
 );
 
-// Admin views submitted tasks
-router.get("/submitted", adminAuthMiddleware, getSubmittedTasks);
+// =====================================
+// ADMIN REVIEWS TASK
+// APPROVE / REJECT / ALLOW RESUBMISSION
+// PATCH /api/tasks/:taskId/review
+// =====================================
 
-// Admin approves or rejects submitted task
-router.patch("/:taskId/review", adminAuthMiddleware, reviewTask);
+router.patch(
+    "/:taskId/review",
+    adminAuthMiddleware,
+    reviewTask
+);
 
-// Admin downloads employee submission file
-router.get("/:taskId/download", adminAuthMiddleware, downloadTaskFile);
+// =====================================
+// ADMIN DOWNLOADS TASK SUBMISSION
+// GET /api/tasks/:taskId/download
+// =====================================
+
+router.get(
+    "/:taskId/download",
+    adminAuthMiddleware,
+    downloadTaskFile
+);
+
+// =====================================
+// EXPORT ROUTER
+// =====================================
 
 module.exports = router;

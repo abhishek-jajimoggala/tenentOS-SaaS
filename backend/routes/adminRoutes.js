@@ -2,96 +2,146 @@
 const express = require("express");
 const router = express.Router();
 
+// =====================================
+// Admin Controller Functions
+// =====================================
+
 const {
     createAdmin,
     adminLogin,
     getAdminDashboard,
+    getAdminProfile,
+    updateAdminProfile,
+    getCompanyProfile,
+    updateCompanyProfile,
+    uploadCompanyLogo,
     adminForgotPassword,
     verifyAdminForgotPasswordOTP,
     resetAdminPassword,
     checkAdminRegistrationStatus
 } = require("../controllers/adminController");
+
+// =====================================
+// Employee Controller Functions
+// =====================================
+
 const {
     getAllCompanyEmployees,
     getCompanyEmployeeDetails
 } = require("../controllers/employeeController");
 
-const tenantMiddleware = require("../middleware/tenantMiddleware");
+// =====================================
+// Middleware
+// =====================================
+
 const adminAuthMiddleware = require("../middleware/adminAuthMiddleware");
+const uploadLogo = require("../middleware/logoUploadMiddleware");
 
-// Admin Registration
-router.post("/create", tenantMiddleware, createAdmin);
+// =====================================
+// Admin Registration & Authentication
+// =====================================
 
-// Check Admin Registration Status
+router.post("/create", createAdmin);
+
 router.get(
     "/registration-status",
-    tenantMiddleware,
     checkAdminRegistrationStatus
 );
 
-// Admin Login
-router.post("/login", tenantMiddleware, adminLogin);
+router.post("/login", adminLogin);
 
+// =====================================
 // Admin Forgot Password
+// =====================================
+
 router.post(
     "/forgot-password",
-    tenantMiddleware,
     adminForgotPassword
 );
 
-// Verify Forgot Password OTP
 router.post(
     "/verify-forgot-password-otp",
-    tenantMiddleware,
     verifyAdminForgotPasswordOTP
 );
 
-// Reset Admin Password
 router.post(
     "/reset-password",
-    tenantMiddleware,
     resetAdminPassword
 );
 
+// =====================================
 // Admin Profile
+// =====================================
+
 router.get(
     "/profile",
-    tenantMiddleware,
     adminAuthMiddleware,
-    (req, res) => {
-        return res.status(200).json({
-            success: true,
-            message: "Admin authenticated successfully",
-            admin: {
-                adminId: req.admin.adminId,
-                tenantId: req.admin.tenantId,
-                role: req.admin.role
-            }
-        });
-    }
+    getAdminProfile
 );
 
+router.put(
+    "/profile",
+    adminAuthMiddleware,
+    updateAdminProfile
+);
+
+// =====================================
+// Company Logo Upload
+// =====================================
+
+router.put(
+    "/profile/company-logo",
+    adminAuthMiddleware,
+    uploadLogo.single("companyLogo"),
+    uploadCompanyLogo
+);
+
+// =====================================
+// Company Profile
+// =====================================
+
+router.get(
+    "/company-profile",
+    adminAuthMiddleware,
+    getCompanyProfile
+);
+
+router.put(
+    "/company-profile",
+    adminAuthMiddleware,
+    updateCompanyProfile
+);
+
+// =====================================
 // Admin Dashboard
+// =====================================
+
 router.get(
     "/dashboard",
-    tenantMiddleware,
     adminAuthMiddleware,
     getAdminDashboard
 );
-// Get All Company Employees
+
+// =====================================
+// Employee Management
+// =====================================
+
 router.get(
     "/employees",
-    tenantMiddleware,
     adminAuthMiddleware,
     getAllCompanyEmployees
 );
 
-// Get Single Employee Full Details
 router.get(
     "/employees/:id",
-    tenantMiddleware,
     adminAuthMiddleware,
     getCompanyEmployeeDetails
 );
+
+// =====================================
+// Debug
+// =====================================
+
+console.log("ADMIN ROUTES LOADED:", __filename);
 
 module.exports = router;

@@ -1,0 +1,835 @@
+
+/* =========================================
+   EMPLOYEE REPORTS - MODERN SAAS DESIGN
+========================================= */
+
+.employee-reports-page {
+    --report-primary: var(--company-primary, #6958dd);
+    --report-bg: var(--employee-theme-background, #f6f7fc);
+    --report-text: var(--employee-theme-text, #292d45);
+    --report-card: var(--employee-theme-card, #ffffff);
+    --report-border: var(--employee-theme-border, #e9eaf2);
+    --report-muted: #858ba3;
+
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+    padding: 5px 0 35px;
+    color: var(--report-text);
+    animation: employeeReportsFadeIn 0.4s ease;
+}
+
+@keyframes employeeReportsFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.employee-reports-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.employee-reports-header h2 {
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: -0.7px;
+    color: var(--report-text);
+    margin: 0 0 7px;
+}
+
+.employee-reports-header p {
+    color: var(--report-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 7px;
+}
+
+.employee-reports-header span {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--report-primary);
+    background: color-mix(in srgb, var(--report-primary) 10%, transparent);
+    padding: 6px 11px;
+    border-radius: 20px;
+}
+
+.employee-export-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    outline: none;
+    background: var(--report-primary);
+    color: #ffffff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 15px color-mix(in srgb, var(--report-primary) 25%, transparent);
+    transition: all 0.25s ease;
+}
+
+.employee-export-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--report-primary) 30%, transparent);
+}
+
+/* =========================================
+   DATE FILTER
+========================================= */
+
+.employee-report-filter {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 20px;
+    background: var(--report-card);
+    border: 1px solid var(--report-border);
+    border-radius: 15px;
+    box-shadow: 0 4px 18px rgba(30, 35, 75, 0.035);
+}
+
+.employee-report-filter div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.employee-report-filter label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--report-muted);
+    letter-spacing: 0.2px;
+}
+
+.employee-report-filter input {
+    width: 175px;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--report-border);
+    border-radius: 9px;
+    outline: none;
+    color: var(--report-text);
+    background: var(--report-bg);
+    font-size: 12px;
+    transition: all 0.2s ease;
+}
+
+.employee-report-filter input:focus {
+    border-color: var(--report-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--report-primary) 13%, transparent);
+}
+
+.employee-report-filter button {
+    height: 42px;
+    padding: 0 19px;
+    border: none;
+    border-radius: 9px;
+    background: var(--report-primary);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.employee-report-filter button:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.employee-report-filter .employee-clear-filter {
+    background: color-mix(in srgb, var(--report-primary) 10%, transparent);
+    color: var(--report-primary);
+}
+
+.employee-report-filter .employee-clear-filter:hover {
+    background: color-mix(in srgb, var(--report-primary) 17%, transparent);
+}
+
+/* =========================================
+   REPORT SECTIONS
+========================================= */
+
+.employee-report-section {
+    width: 100%;
+    min-width: 0;
+    padding: 23px;
+    background: var(--report-card);
+    border: 1px solid var(--report-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(30, 35, 75, 0.035);
+    transition: box-shadow 0.25s ease;
+}
+
+.employee-report-section:hover {
+    box-shadow: 0 7px 23px rgba(30, 35, 75, 0.055);
+}
+
+.employee-report-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.employee-report-section-header h3 {
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--report-text);
+    margin: 0 0 6px;
+    letter-spacing: -0.2px;
+}
+
+.employee-report-section-header p {
+    font-size: 12px;
+    color: var(--report-muted);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.employee-report-section-header strong {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--report-primary);
+}
+
+/* =========================================
+   OVERVIEW CARDS
+========================================= */
+
+.employee-report-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.employee-report-card {
+    position: relative;
+    min-width: 0;
+    min-height: 125px;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid var(--report-border);
+    border-left: 4px solid var(--report-primary);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background: var(--report-bg);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.employee-report-card::after {
+    content: "";
+    position: absolute;
+    width: 85px;
+    height: 85px;
+    right: -25px;
+    top: -25px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--report-primary) 9%, transparent);
+}
+
+.employee-report-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 22px rgba(30, 35, 75, 0.08);
+}
+
+.employee-report-card span {
+    position: relative;
+    z-index: 1;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--report-muted);
+}
+
+.employee-report-card h2 {
+    position: relative;
+    z-index: 1;
+    font-size: 31px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    margin: 13px 0 0;
+    color: var(--report-text);
+}
+
+.employee-report-card.total {
+    background: color-mix(in srgb, var(--report-primary) 8%, var(--report-card));
+    border-color: color-mix(in srgb, var(--report-primary) 20%, var(--report-border));
+    border-left-color: var(--report-primary);
+}
+
+.employee-report-card.completed {
+    background: #effaf4;
+    border-color: #d8f1e2;
+    border-left-color: #27a66d;
+}
+
+.employee-report-card.pending {
+    background: #fff8ec;
+    border-color: #f5e9d0;
+    border-left-color: #e6a23c;
+}
+
+.employee-report-card.submitted {
+    background: #eff6ff;
+    border-color: #dceaff;
+    border-left-color: #4788df;
+}
+
+.employee-report-card.rejected {
+    background: #fff1f1;
+    border-color: #f7dddd;
+    border-left-color: #df626c;
+}
+
+.employee-report-card.expired {
+    background: #f2f3f7;
+    border-color: #e5e6ed;
+    border-left-color: #888da1;
+}
+
+/* =========================================
+   COMPLETION PROGRESS
+========================================= */
+
+.employee-completion-track {
+    width: 100%;
+    height: 12px;
+    border-radius: 30px;
+    background: var(--report-bg);
+    border: 1px solid var(--report-border);
+    overflow: hidden;
+}
+
+.employee-completion-fill {
+    height: 100%;
+    border-radius: 30px;
+    background: linear-gradient(
+        90deg,
+        var(--report-primary),
+        color-mix(in srgb, var(--report-primary) 55%, #a9a0ff)
+    );
+    transition: width 0.6s ease;
+}
+
+.employee-completion-text {
+    font-size: 12px;
+    color: var(--report-muted);
+    margin: 12px 0 0;
+    line-height: 1.6;
+}
+
+/* =========================================
+   STATUS BREAKDOWN
+========================================= */
+
+.employee-status-list {
+    display: flex;
+    flex-direction: column;
+    gap: 21px;
+}
+
+.employee-status-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.employee-status-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.employee-status-info span {
+    color: var(--report-muted);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.employee-status-info strong {
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--report-text);
+}
+
+.employee-status-track {
+    width: 100%;
+    height: 9px;
+    background: var(--report-bg);
+    border: 1px solid var(--report-border);
+    border-radius: 30px;
+    overflow: hidden;
+}
+
+.employee-status-fill {
+    height: 100%;
+    border-radius: 30px;
+    transition: width 0.5s ease;
+}
+
+.employee-status-fill.assigned {
+    background: #e5a33c;
+}
+
+.employee-status-fill.in-progress {
+    background: #568de8;
+}
+
+.employee-status-fill.submitted {
+    background: #8a70df;
+}
+
+.employee-status-fill.approved {
+    background: #35b77c;
+}
+
+.employee-status-fill.rejected {
+    background: #e36c73;
+}
+
+.employee-status-fill.expired {
+    background: #9294a5;
+}
+
+/* =========================================
+   TABLES
+========================================= */
+
+.employee-report-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--report-border);
+    border-radius: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #c8c9d8 transparent;
+}
+
+.employee-report-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+}
+
+.employee-report-table thead {
+    background: var(--report-bg);
+}
+
+.employee-report-table th {
+    padding: 15px 16px;
+    font-size: 11px;
+    font-weight: 750;
+    color: var(--report-muted);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--report-border);
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+}
+
+.employee-report-table td {
+    padding: 15px 16px;
+    font-size: 12px;
+    color: var(--report-muted);
+    border-bottom: 1px solid var(--report-border);
+    vertical-align: middle;
+    line-height: 1.5;
+}
+
+.employee-report-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.employee-report-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.employee-report-table tbody tr:hover {
+    background: color-mix(in srgb, var(--report-primary) 5%, var(--report-card));
+}
+
+.employee-report-table tbody td:first-child {
+    color: var(--report-text);
+    font-weight: 700;
+}
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.employee-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+
+.employee-status-badge.assigned {
+    color: #a66c13;
+    background: #fff2d8;
+}
+
+.employee-status-badge.in-progress {
+    color: #326dc4;
+    background: #e7f1ff;
+}
+
+.employee-status-badge.submitted {
+    color: #7054c9;
+    background: #f0eaff;
+}
+
+.employee-status-badge.approved {
+    color: #208858;
+    background: #e4f7ed;
+}
+
+.employee-status-badge.rejected {
+    color: #c34d56;
+    background: #ffebed;
+}
+
+.employee-status-badge.expired {
+    color: #707184;
+    background: #eeeeF2;
+}
+
+/* =========================================
+   LOADING
+========================================= */
+
+.employee-reports-loading {
+    min-height: 350px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    color: var(--report-muted);
+    font-size: 13px;
+    background: var(--report-card);
+    border: 1px solid var(--report-border);
+    border-radius: 15px;
+}
+
+.employee-reports-spinner {
+    width: 39px;
+    height: 39px;
+    border: 3px solid color-mix(in srgb, var(--report-primary) 15%, transparent);
+    border-top-color: var(--report-primary);
+    border-radius: 50%;
+    animation: employeeReportSpin 0.8s linear infinite;
+}
+
+@keyframes employeeReportSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   ERROR
+========================================= */
+
+.employee-reports-error {
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 13px;
+    padding: 28px;
+    background: var(--report-card);
+    border: 1px solid #f0dede;
+    border-radius: 15px;
+}
+
+.employee-reports-error h3 {
+    color: #c34d56;
+    font-size: 18px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.employee-reports-error p {
+    font-size: 13px;
+    color: var(--report-muted);
+    margin: 0;
+    line-height: 1.6;
+}
+
+.employee-reports-error button {
+    border: none;
+    padding: 11px 20px;
+    background: var(--report-primary);
+    color: #ffffff;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.employee-reports-error button:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   RESPONSIVE - TABLET
+========================================= */
+
+@media (max-width: 1000px) {
+    .employee-report-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .employee-report-section {
+        padding: 20px;
+    }
+}
+
+/* =========================================
+   RESPONSIVE - MOBILE
+========================================= */
+
+@media (max-width: 650px) {
+    .employee-reports-page {
+        gap: 17px;
+        padding-bottom: 20px;
+    }
+
+    .employee-reports-header {
+        align-items: flex-start;
+    }
+
+    .employee-reports-header h2 {
+        font-size: 22px;
+    }
+
+    .employee-export-btn {
+        width: 100%;
+    }
+
+    .employee-report-filter {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .employee-report-filter div {
+        width: 100%;
+    }
+
+    .employee-report-filter input {
+        width: 100%;
+    }
+
+    .employee-report-filter button {
+        flex: 1;
+    }
+
+    .employee-report-section {
+        padding: 16px;
+        border-radius: 13px;
+    }
+
+    .employee-report-section-header {
+        align-items: flex-start;
+        margin-bottom: 17px;
+    }
+
+    .employee-report-section-header h3 {
+        font-size: 14px;
+    }
+
+    .employee-report-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+    }
+
+    .employee-report-card {
+        min-height: 105px;
+        padding: 15px;
+    }
+
+    .employee-report-card h2 {
+        font-size: 25px;
+    }
+
+    .employee-report-card span {
+        font-size: 11px;
+    }
+
+    .employee-report-table {
+        min-width: 760px;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+    .employee-report-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-report-header h2 {
+        font-size: 20px;
+    }
+
+    .employee-report-section {
+        padding: 13px;
+    }
+
+    .employee-report-card {
+        min-height: 90px;
+    }
+}
+
+/* =========================================
+   DARK MODE SUPPORT
+========================================= */
+
+.employee-reports-page.dark,
+.dark .employee-reports-page,
+[data-theme="dark"] .employee-reports-page {
+    --report-bg: #191d30;
+    --report-card: #22273c;
+    --report-text: #eef0ff;
+    --report-muted: #a4aac2;
+    --report-border: #343a53;
+}
+
+.employee-reports-page.dark .employee-report-card,
+.dark .employee-reports-page .employee-report-card,
+[data-theme="dark"] .employee-reports-page .employee-report-card {
+    background: #252b42;
+    border-color: #3a4059;
+}
+
+.employee-reports-page.dark .employee-report-card h2,
+.dark .employee-reports-page .employee-report-card h2,
+[data-theme="dark"] .employee-reports-page .employee-report-card h2 {
+    color: #f0f1ff;
+}
+
+.employee-reports-page.dark .employee-report-table thead,
+.dark .employee-reports-page .employee-report-table thead,
+[data-theme="dark"] .employee-reports-page .employee-report-table thead {
+    background: #292f47;
+}
+
+.employee-reports-page.dark .employee-report-table td,
+.dark .employee-reports-page .employee-report-table td,
+[data-theme="dark"] .employee-reports-page .employee-report-table td {
+    border-color: #343a53;
+}
+
+.employee-reports-page.dark .employee-report-table tbody tr:hover,
+.dark .employee-reports-page .employee-report-table tbody tr:hover,
+[data-theme="dark"] .employee-reports-page .employee-report-table tbody tr:hover {
+    background: #2a3048;
+}
+
+.employee-reports-page.dark .employee-report-filter input,
+.dark .employee-reports-page .employee-report-filter input,
+[data-theme="dark"] .employee-reports-page .employee-report-filter input {
+    background: #191d30;
+    color: #eef0ff;
+}
+
+/* =========================================
+   REPORTS PAGE - SPACING FIX
+========================================= */
+
+.employee-reports-page {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 12px 22px 35px;
+    overflow-x: hidden;
+}
+
+.employee-reports-page *,
+.employee-reports-page *::before,
+.employee-reports-page *::after {
+    box-sizing: border-box;
+}
+
+.employee-reports-header {
+    padding: 5px 2px 12px;
+}
+
+.employee-report-filter,
+.employee-report-section {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.employee-report-cards {
+    gap: 20px;
+}
+
+.employee-report-card {
+    min-height: 135px;
+    padding: 22px;
+}
+
+.employee-report-section {
+    padding: 25px;
+}
+
+.employee-report-table-wrapper {
+    max-width: 100%;
+}
+
+@media (max-width: 650px) {
+    .employee-reports-page {
+        padding: 10px 12px 25px;
+    }
+
+    .employee-report-section {
+        padding: 16px;
+    }
+
+    .employee-report-cards {
+        gap: 12px;
+    }
+
+    .employee-report-card {
+        min-height: 105px;
+        padding: 15px;
+    }
+}

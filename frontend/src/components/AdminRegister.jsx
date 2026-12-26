@@ -70,6 +70,10 @@ function AdminRegister() {
   const [loading, setLoading] = useState(false)
   const [companyTheme, setCompanyTheme] = useState('blue')
 
+  // Registration status
+  const [checkingStatus, setCheckingStatus] = useState(true)
+  const [adminRegistered, setAdminRegistered] = useState(false)
+
   // Save tenant
   useEffect(() => {
     if (location.state?.tenant) {
@@ -109,6 +113,51 @@ function AdminRegister() {
     fetchCompanyTheme()
   }, [tenant?.subdomain])
 
+  // Check Admin Registration Status
+  useEffect(() => {
+    const checkRegistrationStatus = async () => {
+      if (!tenant?.subdomain) {
+        setError(
+          'Company information is missing. Please enter your company URL again.'
+        )
+        setCheckingStatus(false)
+        return
+      }
+
+      setCheckingStatus(true)
+      setError('')
+
+      try {
+        const response = await fetch(
+          'http://localhost:5000/api/admin/registration-status',
+          {
+            method: 'GET',
+            headers: {
+              'x-tenant-subdomain': tenant.subdomain
+            }
+          }
+        )
+
+        const data = await response.json()
+
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.message || 'Unable to check registration status'
+          )
+        }
+
+        setAdminRegistered(data.isRegistered === true)
+      } catch (err) {
+        console.error('Admin Registration Status Error:', err)
+        setError(err.message)
+      } finally {
+        setCheckingStatus(false)
+      }
+    }
+
+    checkRegistrationStatus()
+  }, [tenant?.subdomain])
+
   const selectedTheme = themes[companyTheme] || themes.blue
 
   // Admin Registration
@@ -120,6 +169,11 @@ function AdminRegister() {
       setError(
         'Company information is missing. Please enter your company URL again.'
       )
+      return
+    }
+
+    if (adminRegistered) {
+      setError('Admin is already registered for this company.')
       return
     }
 
@@ -165,6 +219,8 @@ function AdminRegister() {
       if (!response.ok || !data.success) {
         throw new Error(data.message || 'Admin registration failed')
       }
+
+      setAdminRegistered(true)
 
       alert('Admin registration successful! Please login.')
 
@@ -245,93 +301,136 @@ function AdminRegister() {
               </div>
             )}
 
-            <form onSubmit={handleRegister}>
-              <label>Full Name</label>
-              <input
-                type="text"
-                placeholder="Enter your full name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-              />
+            {/* Checking Registration Status */}
+            {checkingStatus ? (
+              <p>
+                Checking Admin registration status...
+              </p>
+            ) : adminRegistered ? (
 
-              <label>Company Name</label>
-              <input
-                type="text"
-                placeholder="Enter company name"
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                required
-              />
+              /* Admin Already Registered */
+              <div className="admin-register-already">
+                <h3 style={{ color: selectedTheme.primary }}>
+                  Admin Already Registered!
+                </h3>
 
-              <label>Email Address</label>
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-
-              <label>Mobile Number</label>
-              <input
-                type="tel"
-                placeholder="Enter 10-digit mobile number"
-                value={mobileNumber}
-                onChange={(e) =>
-                  setMobileNumber(
-                    e.target.value.replace(/\D/g, '').slice(0, 10)
-                  )
-                }
-                maxLength={10}
-                required
-              />
-
-              <label>Password</label>
-              <input
-                type="password"
-                placeholder="Create password (minimum 8 characters)"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                minLength={8}
-                required
-              />
-
-              <label>Confirm Password</label>
-              <input
-                type="password"
-                placeholder="Confirm your password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
-
-              {error && (
-                <p className="admin-register-error">
-                  {error}
+                <p>
+                  An administrator account already exists
+                  for this company.
                 </p>
-              )}
 
-              <button
-                type="submit"
-                className="admin-register-btn"
-                style={{ background: selectedTheme.primary }}
-                disabled={loading}
-              >
-                {loading ? 'Registering...' : 'Create Admin Account'}
-              </button>
-            </form>
+                <p>
+                  New Admin registration is currently
+                  unavailable.
+                </p>
 
-            <div className="admin-register-links">
-              Already have an account?{' '}
-              <span
-                onClick={() =>
-                  navigate('/admin-login', { state: { tenant } })
-                }
-              >
-                Login Here
-              </span>
-            </div>
+                <button
+                  type="button"
+                  className="admin-register-btn"
+                  style={{ background: selectedTheme.primary }}
+                  onClick={() =>
+                    navigate('/admin-login', {
+                      state: { tenant }
+                    })
+                  }
+                >
+                  Go to Admin Login
+                </button>
+              </div>
+
+            ) : (
+
+              /* Admin Registration Form */
+              <form onSubmit={handleRegister}>
+                <label>Full Name</label>
+                <input
+                  type="text"
+                  placeholder="Enter your full name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                />
+
+                <label>Company Name</label>
+                <input
+                  type="text"
+                  placeholder="Enter company name"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  required
+                />
+
+                <label>Email Address</label>
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+
+                <label>Mobile Number</label>
+                <input
+                  type="tel"
+                  placeholder="Enter 10-digit mobile number"
+                  value={mobileNumber}
+                  onChange={(e) =>
+                    setMobileNumber(
+                      e.target.value.replace(/\D/g, '').slice(0, 10)
+                    )
+                  }
+                  maxLength={10}
+                  required
+                />
+
+                <label>Password</label>
+                <input
+                  type="password"
+                  placeholder="Create password (minimum 8 characters)"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  minLength={8}
+                  required
+                />
+
+                <label>Confirm Password</label>
+                <input
+                  type="password"
+                  placeholder="Confirm your password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                />
+
+                {error && (
+                  <p className="admin-register-error">
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  className="admin-register-btn"
+                  style={{ background: selectedTheme.primary }}
+                  disabled={loading || checkingStatus}
+                >
+                  {loading ? 'Registering...' : 'Create Admin Account'}
+                </button>
+              </form>
+            )}
+
+            {!adminRegistered && (
+              <div className="admin-register-links">
+                Already have an account?{' '}
+                <span
+                  onClick={() =>
+                    navigate('/admin-login', { state: { tenant } })
+                  }
+                >
+                  Login Here
+                </span>
+              </div>
+            )}
 
             <button
               type="button"

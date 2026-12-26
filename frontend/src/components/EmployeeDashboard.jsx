@@ -1,13 +1,17 @@
+
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import api from '../services/api'
 import Navbar from './Navbar'
 import '../css/EmployeeDashboard.css'
-import EmployeeSidebar from "./employee/EmployeeSidebar";
-import EmployeeTopbar from './employee/EmployeeTopbar';
-import EmployeeDashboardHome from "./employee/EmployeeDashboardHome";
-import EmployeeTasks from "./employee/EmployeeTasks";
-import EmployeeOtherPages from "./employee/EmployeeOtherPages";
+
+import EmployeeSettings from './employee/EmployeeSettings'
+import EmployeeSidebar from './employee/EmployeeSidebar'
+import EmployeeTopbar from './employee/EmployeeTopbar'
+import EmployeeDashboardHome from './employee/EmployeeDashboardHome'
+import EmployeeTasks from './employee/EmployeeTasks'
+import EmployeeLeaveRequest from './employee/EmployeeLeaveRequest'
+import EmployeeReports from './employee/EmployeeReports'
 
 // =====================================
 // COMPANY THEMES
@@ -52,18 +56,14 @@ const themeColors = {
 }
 
 // =====================================
-// EMPLOYEE SIDEBAR MENU
-// =====================================
-
-
-
-// =====================================
 // SAFE TENANT PARSER
 // =====================================
 
 const getSavedTenant = () => {
   try {
-    return JSON.parse(localStorage.getItem('tenant') || 'null')
+    return JSON.parse(
+      localStorage.getItem('tenant') || 'null'
+    )
   } catch (error) {
     console.error('Saved Tenant Parse Error:', error)
     return null
@@ -90,9 +90,24 @@ function EmployeeDashboard() {
   // DASHBOARD STATES
   // =====================================
 
+  const [companyLogo, setCompanyLogo] = useState('')
   const [companyTheme, setCompanyTheme] = useState('blue')
   const [activePage, setActivePage] = useState('Dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  // =====================================
+  // EMPLOYEE PERSONAL THEME
+  // =====================================
+
+  const [employeeTheme, setEmployeeTheme] = useState(() => {
+    const savedTheme = localStorage.getItem('employeeTheme')
+
+    return savedTheme === 'dark' ? 'dark' : 'light'
+  })
+
+  useEffect(() => {
+    localStorage.setItem('employeeTheme', employeeTheme)
+  }, [employeeTheme])
 
   // =====================================
   // TASK STATES
@@ -131,17 +146,41 @@ function EmployeeDashboard() {
     location.state?.tenant ||
     getSavedTenant()
 
+  // =====================================
+  // COMPANY THEME STYLE
+  // =====================================
+
   const selectedTheme =
     themeColors[companyTheme] || themeColors.blue
 
   const pageStyle = {
     '--company-primary': selectedTheme.primary,
     '--company-sidebar': selectedTheme.sidebar,
-    '--company-background': selectedTheme.background
+    '--company-background': selectedTheme.background,
+
+    '--employee-theme-background':
+      employeeTheme === 'dark'
+        ? '#111827'
+        : selectedTheme.background,
+
+    '--employee-theme-text':
+      employeeTheme === 'dark'
+        ? '#f8fafc'
+        : '#252747',
+
+    '--employee-theme-card':
+      employeeTheme === 'dark'
+        ? '#1f2937'
+        : '#ffffff',
+
+    '--employee-theme-border':
+      employeeTheme === 'dark'
+        ? '#374151'
+        : '#e5e7eb'
   }
 
   // =====================================
-  // FETCH COMPANY THEME
+  // FETCH COMPANY THEME AND LOGO
   // =====================================
 
   useEffect(() => {
@@ -156,16 +195,33 @@ function EmployeeDashboard() {
         )
 
         if (isMounted && response.data?.success) {
-          const theme = response.data.theme || 'blue'
+          const data = response.data
+
+          const theme = data.theme || 'blue'
 
           setCompanyTheme(
             themeColors[theme] ? theme : 'blue'
           )
+
+          const apiOrigin = (
+            import.meta.env.VITE_API_BASE_URL ||
+            'http://localhost:5000/api'
+          ).replace(/\/api\/?$/, '')
+
+          const logoPath = data.logoUrl || ''
+
+          const fullLogoUrl = logoPath
+            ? logoPath.startsWith('http')
+              ? logoPath
+              : `${apiOrigin}${logoPath.startsWith('/') ? '' : '/'}${logoPath}`
+            : ''
+
+          setCompanyLogo(fullLogoUrl)
         }
-      } catch (err) {
+      } catch (error) {
         console.error(
-          'Employee Dashboard Theme Error:',
-          err.message
+          'Employee Dashboard Theme and Logo Error:',
+          error
         )
       }
     }
@@ -315,8 +371,6 @@ function EmployeeDashboard() {
       const selectedFile =
         submissionFiles[taskId] || null
 
-      // Both text and document are compulsory
-
       if (!submissionText.trim() || !selectedFile) {
         setTasksError(
           'Please enter submission details and attach a document.'
@@ -324,18 +378,16 @@ function EmployeeDashboard() {
         return
       }
 
-      // Find selected task
-
       const selectedTask = myTasks.find(
         task => task._id === taskId
       )
 
       if (!selectedTask || !selectedTask.deadline) {
-        setTasksError('Task or deadline information not found.')
+        setTasksError(
+          'Task or deadline information not found.'
+        )
         return
       }
-
-      // Check deadline
 
       if (
         new Date(selectedTask.deadline).getTime() <= Date.now()
@@ -347,8 +399,6 @@ function EmployeeDashboard() {
         await fetchMyTasks()
         return
       }
-
-      // Validate file extension
 
       const allowedExtensions = ['pdf', 'doc', 'docx']
 
@@ -364,8 +414,6 @@ function EmployeeDashboard() {
         return
       }
 
-      // Validate file size (5 MB)
-
       if (selectedFile.size > 5 * 1024 * 1024) {
         setTasksError(
           'File size must not exceed 5 MB.'
@@ -374,8 +422,6 @@ function EmployeeDashboard() {
       }
 
       setSubmittingTask(taskId)
-
-      // Create FormData
 
       const formData = new FormData()
 
@@ -397,8 +443,6 @@ function EmployeeDashboard() {
         )
       }
 
-      // Send task submission to backend
-
       const response = await api.post(
         '/tasks/submit',
         formData,
@@ -415,25 +459,17 @@ function EmployeeDashboard() {
           'Task submitted successfully!'
         )
 
-        // Clear submission text
-
         setSubmissionTexts(prev => ({
           ...prev,
           [taskId]: ''
         }))
-
-        // Clear selected file
 
         setSubmissionFiles(prev => ({
           ...prev,
           [taskId]: null
         }))
 
-        // Reset file input
-
         setFileInputReset(prev => prev + 1)
-
-        // Refresh task list
 
         await fetchMyTasks()
       } else {
@@ -442,7 +478,6 @@ function EmployeeDashboard() {
           'Task submission failed.'
         )
       }
-
     } catch (err) {
       setTasksError(
         err.response?.data?.message ||
@@ -508,23 +543,19 @@ function EmployeeDashboard() {
   // SIDEBAR MENU HANDLER
   // =====================================
 
-  // =====================================
-// SIDEBAR MENU HANDLER
-// =====================================
+  const handleMenuClick = (itemName) => {
+    setActivePage(itemName)
+    setSidebarOpen(false)
 
-const handleMenuClick = (itemName) => {
-  setActivePage(itemName)
-  setSidebarOpen(false)
+    if (itemName === 'Profile') {
+      handleProfile()
+      return
+    }
 
-  if (itemName === 'Profile') {
-    handleProfile()
-    return
+    if (itemName === 'My Tasks') {
+      fetchMyTasks()
+    }
   }
-
-  if (itemName === 'My Tasks') {
-    fetchMyTasks()
-  }
-}
 
   // =====================================
   // LOADING SCREEN
@@ -533,7 +564,7 @@ const handleMenuClick = (itemName) => {
   if (loading) {
     return (
       <div
-        className="employee-dashboard-page"
+        className={`employee-dashboard-page ${employeeTheme === 'dark' ? 'employee-dark-theme' : 'employee-light-theme'}`}
         style={pageStyle}
       >
         <div className="employee-dashboard-loading">
@@ -554,7 +585,7 @@ const handleMenuClick = (itemName) => {
   if (error) {
     return (
       <div
-        className="employee-dashboard-page"
+        className={`employee-dashboard-page ${employeeTheme === 'dark' ? 'employee-dark-theme' : 'employee-light-theme'}`}
         style={pageStyle}
       >
         <div className="employee-dashboard-error">
@@ -587,14 +618,12 @@ const handleMenuClick = (itemName) => {
 
   return (
     <div
-      className="employee-dashboard-page"
+      className={`employee-dashboard-page ${employeeTheme === 'dark' ? 'employee-dark-theme' : 'employee-light-theme'}`}
       style={pageStyle}
     >
       <Navbar
         type="dashboard"
-        companyName={
-          tenant?.companyName || 'TenantOS'
-        }
+        companyName={tenant?.companyName || 'TenantOS'}
         userName={employeeName}
         role="Employee"
         onLogout={handleLogout}
@@ -602,123 +631,132 @@ const handleMenuClick = (itemName) => {
 
       <div className="employee-app-layout">
 
-       {/* EMPLOYEE SIDEBAR */}
+        {/* EMPLOYEE SIDEBAR */}
 
-<EmployeeSidebar
-  activePage={activePage}
-  onMenuClick={handleMenuClick}
-  sidebarOpen={sidebarOpen}
-  onClose={() => setSidebarOpen(false)}
-  onLogout={handleLogout}
-/>
+        <EmployeeSidebar
+          activePage={activePage}
+          onMenuClick={handleMenuClick}
+          sidebarOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          onLogout={handleLogout}
+          companyLogo={companyLogo}
+          companyName={tenant?.companyName}
+        />
 
         {/* MAIN CONTENT */}
 
-        {/* MAIN CONTENT */}
+        <main className="employee-main-content">
 
+          {/* TOPBAR */}
 
-<main className="employee-main-content">
+          <EmployeeTopbar
+            activePage={activePage}
+            tenant={tenant}
+            employeeName={employeeName}
+            sidebarOpen={sidebarOpen}
+            setSidebarOpen={setSidebarOpen}
+          />
 
-  {/* TOPBAR */}
-  <EmployeeTopbar
-    activePage={activePage}
-    tenant={tenant}
-    employeeName={employeeName}
-    sidebarOpen={sidebarOpen}
-    setSidebarOpen={setSidebarOpen}
-  />
+          {/* DASHBOARD CONTENT */}
 
-  {/* DASHBOARD HOME */}
-  {activePage === "Dashboard" ? (
+          {activePage === 'Dashboard' ? (
 
-    <EmployeeDashboardHome
-      employeeName={employeeName}
-      employeeId={employeeId}
-      profileComplete={profileComplete}
-      tenant={tenant}
-      employee={employee}
-      navigate={navigate}
-      handleProfile={handleProfile}
-      handleMenuClick={handleMenuClick}
-    />
+            <EmployeeDashboardHome
+              employeeName={employeeName}
+              employeeId={employeeId}
+              profileComplete={profileComplete}
+              tenant={tenant}
+              employee={employee}
+              navigate={navigate}
+              handleProfile={handleProfile}
+              handleMenuClick={handleMenuClick}
+            />
 
-  ) : activePage === "My Tasks" ? (
+          ) : activePage === 'My Tasks' ? (
 
-    /* MY TASKS PAGE */
-    <EmployeeTasks
-      fetchMyTasks={fetchMyTasks}
-      tasksLoading={tasksLoading}
-      tasksError={tasksError}
-      taskMessage={taskMessage}
-      myTasks={myTasks}
-      currentTime={currentTime}
-      submissionTexts={submissionTexts}
-      setSubmissionTexts={setSubmissionTexts}
-      submissionFiles={submissionFiles}
-      setSubmissionFiles={setSubmissionFiles}
-      fileInputReset={fileInputReset}
-      submittingTask={submittingTask}
-      handleSubmitTask={handleSubmitTask}
-    />
+            <EmployeeTasks
+              fetchMyTasks={fetchMyTasks}
+              tasksLoading={tasksLoading}
+              tasksError={tasksError}
+              taskMessage={taskMessage}
+              myTasks={myTasks}
+              currentTime={currentTime}
+              submissionTexts={submissionTexts}
+              setSubmissionTexts={setSubmissionTexts}
+              submissionFiles={submissionFiles}
+              setSubmissionFiles={setSubmissionFiles}
+              fileInputReset={fileInputReset}
+              submittingTask={submittingTask}
+              handleSubmitTask={handleSubmitTask}
+            />
 
-  ) : (
+          ) : activePage === 'Reports' ? (
 
-    /* OTHER WORKSPACE PAGES */
-    <div className="employee-page-body">
+            <EmployeeReports />
 
-      <section className="employee-section-heading employee-inner-page-heading">
-        <div>
-          <span className="employee-eyebrow">
-            EMPLOYEE WORKSPACE
-          </span>
+          ) : activePage === 'Leave Request' ? (
 
-          <h1>{activePage}</h1>
+            <EmployeeLeaveRequest
+              tenant={tenant}
+            />
 
-          <p>
-            Manage and view your{" "}
-            {activePage.toLowerCase()} information.
-          </p>
-        </div>
-      </section>
+          ) : activePage === 'Settings' ? (
 
-      <section className="employee-coming-soon-panel">
+            <EmployeeSettings
+              employee={employee}
+              tenant={tenant}
+              employeeTheme={employeeTheme}
+              setEmployeeTheme={setEmployeeTheme}
+            />
 
-        <div className="employee-coming-soon-icon">
-          {{
-            "My Projects": "▣",
-            Attendance: "◷",
-            "Leave Request": "▤",
-            "My Tasks": "✓",
-            Profile: "♙",
-            Reports: "▥",
-            Settings: "⚙",
-          }[activePage] || "▦"}
-        </div>
+          ) : (
 
-        <h2>{activePage}</h2>
+            <div className="employee-page-body">
 
-        <p>
-          This section is ready for UI integration.
-          Its data and actions can be connected to
-          your existing TenantOS APIs.
-        </p>
+              <section className="employee-section-heading employee-inner-page-heading">
+                <div>
+                  <span className="employee-eyebrow">
+                    EMPLOYEE WORKSPACE
+                  </span>
 
-        {activePage === "Profile" && (
-          <button
-            className="employee-primary-button"
-            onClick={handleProfile}
-          >
-            Open Employee Profile →
-          </button>
-        )}
+                  <h1>{activePage}</h1>
 
-      </section>
+                  <p>
+                    Manage and view your{' '}
+                    {activePage.toLowerCase()} information.
+                  </p>
+                </div>
+              </section>
 
-    </div>
+              <section className="employee-coming-soon-panel">
 
-  )}
+                <div className="employee-coming-soon-icon">
+                  {{
+                    'My Projects': '▣',
+                    Attendance: '◷',
+                    'Leave Request': '▤',
+                    'My Tasks': '✓',
+                    Profile: '♙',
+                    Reports: '▥',
+                    Settings: '⚙'
+                  }[activePage] || '▦'}
+                </div>
 
-</main>
+                <h2>{activePage}</h2>
+
+                <p>
+                  This section is ready for UI integration.
+                  Its data and actions can be connected to
+                  your existing TenantOS APIs.
+                </p>
+
+              </section>
+
+            </div>
+
+          )}
+
+        </main>
 
       </div>
     </div>

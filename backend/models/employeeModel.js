@@ -102,6 +102,28 @@ const employeeSchema = new mongoose.Schema(
             type: String,
             default: ""
         },
+        // Employee Notification Preferences
+notificationPreferences: {
+    taskUpdates: {
+        type: Boolean,
+        default: true
+    },
+
+    leaveUpdates: {
+        type: Boolean,
+        default: true
+    },
+
+    announcements: {
+        type: Boolean,
+        default: true
+    },
+
+    emailNotifications: {
+        type: Boolean,
+        default: false
+    }
+},
 
         // Admin Controlled Details
         department: {

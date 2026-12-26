@@ -49,9 +49,19 @@ const adminSchema = new mongoose.Schema(
     }
 );
 
-// Email unique within each tenant database
+// =====================================
+// UNIQUE INDEXES
+// =====================================
+
+// One email per tenant database
 adminSchema.index(
     { email: 1 },
+    { unique: true }
+);
+
+// Only one Admin per company
+adminSchema.index(
+    { tenantId: 1 },
     { unique: true }
 );
 

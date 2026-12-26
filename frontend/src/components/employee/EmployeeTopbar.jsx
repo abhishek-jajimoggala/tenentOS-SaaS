@@ -1,5 +1,6 @@
 
 import React from "react";
+import EmployeeNotifications from "./EmployeeNotifications";
 
 const EmployeeTopbar = ({
   activePage,
@@ -13,7 +14,8 @@ const EmployeeTopbar = ({
 
   return (
     <header className="employee-topbar">
-      {/* Left Section */}
+      {/* LEFT SECTION */}
+
       <div className="employee-topbar-left">
         <button
           type="button"
@@ -31,22 +33,31 @@ const EmployeeTopbar = ({
         </div>
       </div>
 
-      {/* Right Section */}
+      {/* RIGHT SECTION */}
+
       <div className="employee-topbar-right">
         <div className="employee-company-chip">
           <span className="employee-company-dot"></span>
+
           <span className="employee-company-name">
             {tenant?.companyName || "My Company"}
           </span>
         </div>
 
+        {/* NOTIFICATION BELL */}
+
+        <EmployeeNotifications tenant={tenant} />
+
         <div className="employee-topbar-divider"></div>
+
+        {/* EMPLOYEE PROFILE */}
 
         <div className="employee-profile-info">
           <div className="employee-profile-details">
             <span className="employee-profile-name">
               {displayName}
             </span>
+
             <span className="employee-profile-role">
               Employee
             </span>

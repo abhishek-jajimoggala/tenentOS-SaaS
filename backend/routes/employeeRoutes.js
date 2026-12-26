@@ -15,6 +15,10 @@ const {
     resetPassword,
     getEmployeeTasks,
 
+    // Employee Notification Preferences
+    getNotificationPreferences,
+    updateNotificationPreferences,
+
     // Admin Employee Management
     getAllCompanyEmployees,
     getCompanyEmployeeDetails,
@@ -143,6 +147,26 @@ router.get(
     tenantMiddleware,
     employeeAuthMiddleware,
     getEmployeeTasks
+);
+
+// =====================================
+// Employee Notification Preferences
+// =====================================
+
+// Get Notification Preferences
+router.get(
+    "/notification-preferences",
+    tenantMiddleware,
+    employeeAuthMiddleware,
+    getNotificationPreferences
+);
+
+// Update Notification Preferences
+router.put(
+    "/notification-preferences",
+    tenantMiddleware,
+    employeeAuthMiddleware,
+    updateNotificationPreferences
 );
 
 // =====================================
