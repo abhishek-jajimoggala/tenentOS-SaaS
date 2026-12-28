@@ -1,16 +1,3 @@
-
-const mongoose = require("mongoose");
-
-const employeeCounterSchema = new mongoose.Schema({
-    _id: {
-        type: String,
-        required: true
-    },
-
-    seq: {
-        type: Number,
-        default: 0
-    }
-});
-
-module.exports = employeeCounterSchema;
+import mongoose from "mongoose";
+// gives each company its own EMP001, EMP002 ...
+export const employeeCounterSchema = new mongoose.Schema({ _id: String, value: Number });

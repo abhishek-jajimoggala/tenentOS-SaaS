@@ -1,0 +1,12 @@
+.page { flex: 1; min-height: 0; overflow: auto; background: var(--card, #fff); border-radius: 12px; padding: 20px; }
+.page h2 { margin: 0 0 14px; text-transform: none; }
+.page form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.page input, .page select { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+.page button { padding: 8px 14px; margin-right: 6px; }
+.page table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.page th, .page td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+.page .profile-form { flex-direction: column; max-width: 340px; }
+.profile-form label { display: flex; flex-direction: column; gap: 6px; }
+.profile-form img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; }
+.shell .profile--button, .shell .profile--button:hover { background: none; color: var(--text); padding: 4px; text-align: left; }
+img.avatar { object-fit: cover; }

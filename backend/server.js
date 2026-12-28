@@ -1,32 +1,23 @@
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import { connectDB } from "./config/db.js";
+import tenantRoutes from "./routes/tenantRoutes.js";
+import employeeRoutes from "./routes/employeeRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import taskRoutes from "./routes/taskRoutes.js";
+import superAdminRoutes from "./routes/superAdminRoutes.js";
 
-require("dotenv").config();
+const app = express();
+app.use(cors({ origin: "http://localhost:5173" }));
+app.use(express.json({ limit: "2mb" }));
 
-const connectDB = require("./config/db");
-const app = require("./app");
+app.use("/api/companies", tenantRoutes);
+app.use("/api", employeeRoutes);
+app.use("/api/users", adminRoutes);
+app.use("/api/records", taskRoutes);
+app.use("/api/super", superAdminRoutes);
+app.use((err, req, res, next) => res.status(500).json({ message: err.message }));
 
-const PORT = process.env.PORT || 5000;
-
-// Start server
-const startServer = async () => {
-    try {
-        // Connect to MongoDB first
-        await connectDB();
-
-        // Start Express server
-        const server = app.listen(PORT, () => {
-            console.log(`TenantOS Backend running on port ${PORT}`);
-        });
-
-        // Handle server errors
-        server.on("error", (error) => {
-            console.error("Server Error:", error.message);
-            process.exit(1);
-        });
-
-    } catch (error) {
-        console.error("Server startup failed:", error.message);
-        process.exit(1);
-    }
-};
-
-startServer();
+await connectDB();
+app.listen(process.env.PORT, () => console.log(`API running on http://localhost:${process.env.PORT}`));

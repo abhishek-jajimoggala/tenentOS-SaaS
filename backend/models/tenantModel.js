@@ -1,44 +1,6 @@
-
-const mongoose = require("mongoose");
-
-const tenantSchema = new mongoose.Schema(
-    {
-        companyName: {
-            type: String,
-            required: true,
-            trim: true
-        },
-
-        tenantId: {
-            type: String,
-            required: true,
-            unique: true,
-            trim: true
-        },
-
-        subdomain: {
-            type: String,
-            required: true,
-            unique: true,
-            lowercase: true,
-            trim: true
-        },
-
-        status: {
-            type: String,
-            enum: ["active", "inactive"],
-            default: "active"
-        },
-
-        theme: {
-            type: String,
-            enum: ["blue", "red", "purple", "green", "orange", "teal", "dark"],
-            default: "blue"
-        }
-    },
-    {
-        timestamps: true
-    }
-);
-
-module.exports = mongoose.model("Tenant", tenantSchema);
+import mongoose from "mongoose";
+export default mongoose.model("Company", new mongoose.Schema({
+  name: String, subdomain: { type: String, unique: true }, tagline: String, description: String,
+  logo: String, theme: Object, plan: { type: String, enum: ["Basic", "Pro", "Enterprise"], default: "Basic" },
+  status: { type: String, enum: ["Active", "Suspended"], default: "Active" }, lastPaid: Date,
+}, { timestamps: true }));

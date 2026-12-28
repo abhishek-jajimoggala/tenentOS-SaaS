@@ -37,7 +37,7 @@ function Home() {
     return;
   }
   if (!getCompany(value)) {
-    setError("Company not found. Try: abc, xyz or demo.");
+    setError("Company not found. Try: nexora, cloudsphere or medicore.");
     return;
   }
 

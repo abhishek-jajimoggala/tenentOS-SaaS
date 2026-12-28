@@ -1,37 +1,7 @@
-const express = require("express");
+import { Router } from "express";
+import { listCompanies } from "../controllers/TenantController.js";
+import { wrap } from "./wrap.js";
 
-const {
-    createTenant,
-    validateTenant,
-    getCompanyTheme,
-    updateCompanyTheme
-} = require("../controllers/tenantController");
-
-const adminAuthMiddleware = require("../middleware/adminAuthMiddleware");
-const tenantMiddleware = require("../middleware/tenantMiddleware");
-const superAdminAuthMiddleware = require("../middleware/superAdminAuthMiddleware");
-
-const router = express.Router();
-
-// Create new tenant (Super Admin only)
-router.post(
-    "/create",
-    superAdminAuthMiddleware,
-    createTenant
-);
-
-// Validate existing tenant
-router.post("/validate", validateTenant);
-
-// Get company theme
-router.get("/theme/:subdomain", getCompanyTheme);
-
-// Update company theme (Authenticated Admin only)
-router.put(
-    "/theme",
-    tenantMiddleware,
-    adminAuthMiddleware,
-    updateCompanyTheme
-);
-
-module.exports = router;
+const router = Router();
+router.get("/", wrap(listCompanies));
+export default router;

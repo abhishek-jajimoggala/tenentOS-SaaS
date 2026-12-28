@@ -1,38 +1,12 @@
+import { Router } from "express";
+import * as c from "../controllers/taskController.js";
+import { employeeAuth } from "../middleware/employeeAuthMiddleware.js";
+import { wrap } from "./wrap.js";
 
-const express = require("express");
-
-const router = express.Router();
-
-const adminAuthMiddleware = require("../middleware/adminAuthMiddleware");
-const employeeAuthMiddleware = require("../middleware/employeeAuthMiddleware");
-const upload = require("../middleware/uploadMiddleware");
-
-const {
-    assignTask,
-    submitTask,
-    getSubmittedTasks,
-    reviewTask,
-    downloadTaskFile
-} = require("../controllers/taskController");
-
-// Admin assigns task
-router.post("/assign", adminAuthMiddleware, assignTask);
-
-// Employee submits task with document
-router.post(
-    "/submit",
-    employeeAuthMiddleware,
-    upload.single("submissionFile"),
-    submitTask
-);
-
-// Admin views submitted tasks
-router.get("/submitted", adminAuthMiddleware, getSubmittedTasks);
-
-// Admin approves or rejects submitted task
-router.patch("/:taskId/review", adminAuthMiddleware, reviewTask);
-
-// Admin downloads employee submission file
-router.get("/:taskId/download", adminAuthMiddleware, downloadTaskFile);
-
-module.exports = router;
+const router = Router();
+router.use(wrap(employeeAuth));
+router.get("/:type", wrap(c.list));
+router.post("/:type", wrap(c.add));
+router.patch("/:type/:id", wrap(c.update));
+router.delete("/:type/:id", wrap(c.remove));
+export default router;

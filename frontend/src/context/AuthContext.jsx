@@ -1,43 +1,28 @@
 import { createContext, useContext, useState } from "react";
 import API from "../api/axios";
 
+const KEY = "tenantos_session";
 const AuthContext = createContext();
 export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem("tenantos_session");
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [user, setUser] = useState(() =>
+    JSON.parse(localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || "null"));
 
-  const login = async (employeeId, email, password, subdomain) => {
-    const isAdmin = !employeeId.trim();
-    const { data } = await API.post(
-      isAdmin ? "/admin/login" : "/employees/login",
-      isAdmin ? { email, password } : { employeeId, email, password }
-    );
+  const clear = () => { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); };
 
-    const loggedInUser = isAdmin
-      ? { ...data.admin, role: "admin", subdomain }
-      : { ...data.employee, subdomain };
-
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("tenantos_session", JSON.stringify(loggedInUser));
-    setUser(loggedInUser);
-    return loggedInUser;
+  const login = async (email, password, subdomain, remember) => {
+    const { data } = await API.post(`/auth/${subdomain}/login`, { email, password });
+    clear();
+    (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(data));
+    setUser(data);
+  };
+  const logout = () => { clear(); setUser(null); };
+  const updateUser = (changes) => {
+    const next = { ...user, ...changes };
+    (localStorage.getItem(KEY) ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(next));
+    setUser(next);
   };
 
-  
-
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("tenantos_session");
-    setUser(null);
-  };
-
-  return (
-    <AuthContext.Provider value={{ user, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ user, login, logout, updateUser }}>{children}</AuthContext.Provider>;
 }
