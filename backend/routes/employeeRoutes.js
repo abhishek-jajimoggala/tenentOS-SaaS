@@ -32,6 +32,7 @@ const employeeProfileMiddleware = require("../middleware/employeeProfileMiddlewa
 const adminAuthMiddleware = require("../middleware/adminAuthMiddleware");
 const tenantMiddleware = require("../middleware/tenantMiddleware");
 const uploadProfileImage = require("../middleware/profileImageUpload");
+const authorizePermission = require("../middleware/authorizePermission");
 
 const router = express.Router();
 
@@ -146,6 +147,7 @@ router.get(
     "/my-tasks",
     tenantMiddleware,
     employeeAuthMiddleware,
+    authorizePermission("view_tasks"),
     getEmployeeTasks
 );
 
@@ -154,6 +156,7 @@ router.get(
 // =====================================
 
 // Get Notification Preferences
+
 router.get(
     "/notification-preferences",
     tenantMiddleware,
@@ -162,6 +165,7 @@ router.get(
 );
 
 // Update Notification Preferences
+
 router.put(
     "/notification-preferences",
     tenantMiddleware,
@@ -193,42 +197,52 @@ router.get(
 // =====================================
 
 // Get All Company Employees
+
 router.get(
     "/admin/employees",
     tenantMiddleware,
     adminAuthMiddleware,
+    authorizePermission("view_employees"),
     getAllCompanyEmployees
 );
 
 // Get Single Employee Details
+
 router.get(
     "/admin/employees/:id",
     tenantMiddleware,
     adminAuthMiddleware,
+    authorizePermission("view_employees"),
     getCompanyEmployeeDetails
 );
 
 // Admin Add Employee
+
 router.post(
     "/admin/employees",
     tenantMiddleware,
     adminAuthMiddleware,
+    authorizePermission("add_employees"),
     adminCreateEmployee
 );
 
 // Admin Edit Employee
+
 router.put(
     "/admin/employees/:id",
     tenantMiddleware,
     adminAuthMiddleware,
+    authorizePermission("edit_employees"),
     updateCompanyEmployee
 );
 
 // Admin Activate / Deactivate Employee
+
 router.patch(
     "/admin/employees/:id/status",
     tenantMiddleware,
     adminAuthMiddleware,
+    authorizePermission("edit_employees"),
     updateCompanyEmployeeStatus
 );
 

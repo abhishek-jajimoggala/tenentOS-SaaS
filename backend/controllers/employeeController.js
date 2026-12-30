@@ -248,7 +248,6 @@ const generateOTP = async (req, res) => {
             verificationStatus: "pending"
         });
 
-        // Development/testing only
         if (process.env.NODE_ENV !== "production") {
             console.log("Employee Registration OTP:", otp);
         }
@@ -315,22 +314,12 @@ const verifyOTP = async (req, res) => {
 
         if (otpRecord.expiresAt <= new Date()) {
             await OTP.deleteOne({ _id: otpRecord._id });
-
-            return sendError(
-                res,
-                400,
-                "OTP has expired. Generate a new OTP"
-            );
+            return sendError(res, 400, "OTP has expired. Generate a new OTP");
         }
 
         if (otpRecord.attempts >= 5) {
             await OTP.deleteOne({ _id: otpRecord._id });
-
-            return sendError(
-                res,
-                429,
-                "Maximum OTP attempts reached. Generate a new OTP"
-            );
+            return sendError(res, 429, "Maximum OTP attempts reached. Generate a new OTP");
         }
 
         if (!compareOTPHash(String(otp), otpRecord.otpHash)) {
@@ -353,12 +342,7 @@ const verifyOTP = async (req, res) => {
 
             if (updatedOTP.attempts >= 5) {
                 await OTP.deleteOne({ _id: updatedOTP._id });
-
-                return sendError(
-                    res,
-                    429,
-                    "Maximum OTP attempts reached"
-                );
+                return sendError(res, 429, "Maximum OTP attempts reached");
             }
 
             return sendError(res, 400, "Invalid OTP");
@@ -372,14 +356,9 @@ const verifyOTP = async (req, res) => {
         });
 
         if (!employee) {
-            return sendError(
-                res,
-                404,
-                "Pending employee registration not found"
-            );
+            return sendError(res, 404, "Pending employee registration not found");
         }
 
-        // Claim OTP to prevent concurrent verification
         const claimedOTP = await OTP.findOneAndUpdate(
             {
                 _id: otpRecord._id,
@@ -452,10 +431,7 @@ const verifyOTP = async (req, res) => {
             });
 
         } catch (processingError) {
-            console.error(
-                "Registration OTP Processing Error:",
-                processingError.message
-            );
+            console.error("Registration OTP Processing Error:", processingError.message);
 
             await OTP.findOneAndUpdate(
                 {
@@ -495,11 +471,7 @@ const employeeLogin = async (req, res) => {
         const email = req.body?.email || req.body?.username;
 
         if (!employeeId || !email || !password) {
-            return sendError(
-                res,
-                400,
-                "Employee ID, email and password are required"
-            );
+            return sendError(res, 400, "Employee ID, email and password are required");
         }
 
         if (
@@ -524,17 +496,10 @@ const employeeLogin = async (req, res) => {
         }).select("+password");
 
         if (!employee) {
-            return sendError(
-                res,
-                401,
-                "Invalid login credentials or inactive account"
-            );
+            return sendError(res, 401, "Invalid login credentials or inactive account");
         }
 
-        const isPasswordMatch = await bcrypt.compare(
-            password,
-            employee.password
-        );
+        const isPasswordMatch = await bcrypt.compare(password, employee.password);
 
         if (!isPasswordMatch) {
             return sendError(res, 401, "Invalid login credentials");
@@ -556,9 +521,7 @@ const employeeLogin = async (req, res) => {
                 isProfileComplete: employee.isProfileComplete,
                 status: employee.status
             },
-            nextStep: employee.isProfileComplete
-                ? "dashboard"
-                : "complete-profile"
+            nextStep: employee.isProfileComplete ? "dashboard" : "complete-profile"
         });
 
     } catch (error) {
@@ -598,24 +561,13 @@ const completeEmployeeProfile = async (req, res) => {
             linkedinUrl
         ];
 
-        if (
-            fields.some(field =>
-                typeof field !== "string" || !field.trim()
-            )
-        ) {
-            return sendError(
-                res,
-                400,
-                "All six profile fields are required"
-            );
+        if (fields.some(field => typeof field !== "string" || !field.trim())) {
+            return sendError(res, 400, "All six profile fields are required");
         }
 
         if (
             fullName !== undefined &&
-            (
-                typeof fullName !== "string" ||
-                !fullName.trim()
-            )
+            (typeof fullName !== "string" || !fullName.trim())
         ) {
             return sendError(res, 400, "Invalid full name");
         }
@@ -627,11 +579,7 @@ const completeEmployeeProfile = async (req, res) => {
         const normalizedLinkedin = linkedinUrl.trim();
 
         if (!/^[0-9+\-\s()]{7,20}$/.test(normalizedPhone)) {
-            return sendError(
-                res,
-                400,
-                "Please enter a valid phone number"
-            );
+            return sendError(res, 400, "Please enter a valid phone number");
         }
 
         if (!["Male", "Female", "Other"].includes(normalizedGender)) {
@@ -639,11 +587,7 @@ const completeEmployeeProfile = async (req, res) => {
         }
 
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) {
-            return sendError(
-                res,
-                400,
-                "Date of birth must be in YYYY-MM-DD format"
-            );
+            return sendError(res, 400, "Date of birth must be in YYYY-MM-DD format");
         }
 
         const dob = new Date(`${dateOfBirth}T00:00:00.000Z`);
@@ -653,11 +597,7 @@ const completeEmployeeProfile = async (req, res) => {
             dob.toISOString().slice(0, 10) !== dateOfBirth ||
             dob >= new Date(new Date().toISOString().slice(0, 10))
         ) {
-            return sendError(
-                res,
-                400,
-                "Please enter a valid past date of birth"
-            );
+            return sendError(res, 400, "Please enter a valid past date of birth");
         }
 
         let github;
@@ -676,11 +616,7 @@ const completeEmployeeProfile = async (req, res) => {
             github.username ||
             github.password
         ) {
-            return sendError(
-                res,
-                400,
-                "Please enter a valid GitHub profile URL"
-            );
+            return sendError(res, 400, "Please enter a valid GitHub profile URL");
         }
 
         try {
@@ -696,11 +632,7 @@ const completeEmployeeProfile = async (req, res) => {
             linkedin.username ||
             linkedin.password
         ) {
-            return sendError(
-                res,
-                400,
-                "Please enter a valid LinkedIn profile URL"
-            );
+            return sendError(res, 400, "Please enter a valid LinkedIn profile URL");
         }
 
         if (!req.employee?.employeeMongoId) {
@@ -765,7 +697,6 @@ const forgotPassword = async (req, res) => {
         }
 
         const { Employee, OTP } = getModels(req);
-
         const normalizedEmail = normalizeEmail(req.body?.email);
 
         if (!normalizedEmail || !isValidEmail(normalizedEmail)) {
@@ -822,12 +753,7 @@ const forgotPassword = async (req, res) => {
 
     } catch (error) {
         console.error("Forgot Password Error:", error.message);
-
-        return sendError(
-            res,
-            500,
-            "Failed to generate password reset OTP"
-        );
+        return sendError(res, 500, "Failed to generate password reset OTP");
     }
 };
 
@@ -842,7 +768,6 @@ const verifyForgotPasswordOTP = async (req, res) => {
         }
 
         const { OTP } = getModels(req);
-
         const { email, otp } = req.body || {};
         const normalizedEmail = normalizeEmail(email);
 
@@ -869,11 +794,7 @@ const verifyForgotPasswordOTP = async (req, res) => {
             .select("+otpHash");
 
         if (!otpRecord) {
-            return sendError(
-                res,
-                404,
-                "OTP not found. Generate a new OTP"
-            );
+            return sendError(res, 404, "OTP not found. Generate a new OTP");
         }
 
         if (otpRecord.expiresAt <= new Date()) {
@@ -930,11 +851,7 @@ const verifyForgotPasswordOTP = async (req, res) => {
         );
 
         if (!verifiedOTP) {
-            return sendError(
-                res,
-                409,
-                "OTP is no longer valid. Generate a new OTP"
-            );
+            return sendError(res, 409, "OTP is no longer valid. Generate a new OTP");
         }
 
         return res.status(200).json({
@@ -971,11 +888,7 @@ const resetPassword = async (req, res) => {
         const normalizedEmail = normalizeEmail(email);
 
         if (!normalizedEmail || !newPassword || !confirmPassword) {
-            return sendError(
-                res,
-                400,
-                "Email, new password and confirm password are required"
-            );
+            return sendError(res, 400, "Email, new password and confirm password are required");
         }
 
         if (!isValidEmail(normalizedEmail)) {
@@ -994,11 +907,7 @@ const resetPassword = async (req, res) => {
         }
 
         if (newPassword.length < 8) {
-            return sendError(
-                res,
-                400,
-                "Password must be at least 8 characters"
-            );
+            return sendError(res, 400, "Password must be at least 8 characters");
         }
 
         claimedOTP = await OTP.findOneAndUpdate(
@@ -1022,11 +931,7 @@ const resetPassword = async (req, res) => {
         );
 
         if (!claimedOTP) {
-            return sendError(
-                res,
-                400,
-                "Please verify your OTP before resetting password"
-            );
+            return sendError(res, 400, "Please verify your OTP before resetting password");
         }
 
         const employee = await Employee.findOne({
@@ -1039,7 +944,6 @@ const resetPassword = async (req, res) => {
         if (!employee) {
             await OTP.deleteOne({ _id: claimedOTP._id });
             claimedOTP = null;
-
             return sendError(res, 404, "Employee account not found");
         }
 
@@ -1076,10 +980,7 @@ const resetPassword = async (req, res) => {
                     }
                 );
             } catch (restoreError) {
-                console.error(
-                    "OTP Recovery Error:",
-                    restoreError.message
-                );
+                console.error("OTP Recovery Error:", restoreError.message);
             }
         }
 
@@ -1198,10 +1099,7 @@ const updateEmployeeProfile = async (req, res) => {
         } = req.body || {};
 
         if (fullName !== undefined) {
-            if (
-                typeof fullName !== "string" ||
-                !fullName.trim()
-            ) {
+            if (typeof fullName !== "string" || !fullName.trim()) {
                 return sendError(res, 400, "Please enter your full name");
             }
 
@@ -1237,11 +1135,7 @@ const updateEmployeeProfile = async (req, res) => {
                     dob.toISOString().slice(0, 10) !== dateOfBirth ||
                     dob >= new Date(new Date().toISOString().slice(0, 10))
                 ) {
-                    return sendError(
-                        res,
-                        400,
-                        "Please enter a valid past date of birth"
-                    );
+                    return sendError(res, 400, "Please enter a valid past date of birth");
                 }
 
                 employee.dateOfBirth = dob;
@@ -1288,11 +1182,7 @@ const updateEmployeeProfile = async (req, res) => {
         if (githubUrl !== undefined) {
             if (
                 typeof githubUrl !== "string" ||
-                !validateProfileUrl(
-                    githubUrl.trim(),
-                    "github.com",
-                    /^\/[^/]+\/?$/
-                )
+                !validateProfileUrl(githubUrl.trim(), "github.com", /^\/[^/]+\/?$/)
             ) {
                 return sendError(res, 400, "Invalid GitHub profile URL");
             }
@@ -1303,11 +1193,7 @@ const updateEmployeeProfile = async (req, res) => {
         if (linkedinUrl !== undefined) {
             if (
                 typeof linkedinUrl !== "string" ||
-                !validateProfileUrl(
-                    linkedinUrl.trim(),
-                    "linkedin.com",
-                    /^\/in\/[^/]+\/?$/
-                )
+                !validateProfileUrl(linkedinUrl.trim(), "linkedin.com", /^\/in\/[^/]+\/?$/)
             ) {
                 return sendError(res, 400, "Invalid LinkedIn profile URL");
             }
@@ -1377,7 +1263,6 @@ const uploadEmployeeProfileImage = async (req, res) => {
         const imagePath = `/uploads/profile-images/${req.file.filename}`;
 
         employee.profileImage = imagePath;
-
         await employee.save();
 
         return res.status(200).json({
@@ -1388,11 +1273,9 @@ const uploadEmployeeProfileImage = async (req, res) => {
 
     } catch (error) {
         console.error("Profile Image Upload Error:", error.message);
-
         return sendError(res, 500, "Failed to upload profile image");
     }
 };
-
 
 // =====================================
 // 13. Admin - Get All Company Employees
@@ -1405,15 +1288,15 @@ const getAllCompanyEmployees = async (req, res) => {
         }
 
         const { Employee } = getModels(req);
-
         const { search, role, status } = req.query || {};
 
         const filter = {
             tenantId: req.tenantId
         };
 
-        if (role && ["Worker", "Admin"].includes(role)) {
-            filter.role = role;
+        // Supports default and custom tenant roles
+        if (role && typeof role === "string" && role.trim()) {
+            filter.role = role.trim();
         }
 
         if (status && ["active", "inactive", "pending"].includes(status)) {
@@ -1427,24 +1310,9 @@ const getAllCompanyEmployees = async (req, res) => {
                 const safeSearch = escapeRegex(searchValue);
 
                 filter.$or = [
-                    {
-                        employeeId: {
-                            $regex: safeSearch,
-                            $options: "i"
-                        }
-                    },
-                    {
-                        fullName: {
-                            $regex: safeSearch,
-                            $options: "i"
-                        }
-                    },
-                    {
-                        email: {
-                            $regex: safeSearch,
-                            $options: "i"
-                        }
-                    }
+                    { employeeId: { $regex: safeSearch, $options: "i" } },
+                    { fullName: { $regex: safeSearch, $options: "i" } },
+                    { email: { $regex: safeSearch, $options: "i" } }
                 ];
             }
         }
@@ -1488,12 +1356,7 @@ const getAllCompanyEmployees = async (req, res) => {
 
     } catch (error) {
         console.error("Get All Company Employees Error:", error.message);
-
-        return sendError(
-            res,
-            500,
-            "Failed to fetch company employees"
-        );
+        return sendError(res, 500, "Failed to fetch company employees");
     }
 };
 
@@ -1534,12 +1397,7 @@ const getCompanyEmployeeDetails = async (req, res) => {
 
     } catch (error) {
         console.error("Get Employee Details Error:", error.message);
-
-        return sendError(
-            res,
-            500,
-            "Failed to fetch employee details"
-        );
+        return sendError(res, 500, "Failed to fetch employee details");
     }
 };
 
@@ -1553,7 +1411,7 @@ const adminCreateEmployee = async (req, res) => {
             return sendError(res, 400, "Invalid company");
         }
 
-        const { Employee, EmployeeCounter } = getModels(req);
+        const { Employee, EmployeeCounter, Role } = getModels(req);
 
         const {
             fullName,
@@ -1567,11 +1425,7 @@ const adminCreateEmployee = async (req, res) => {
         } = req.body || {};
 
         if (!fullName || !email || !password) {
-            return sendError(
-                res,
-                400,
-                "Full name, email and password are required"
-            );
+            return sendError(res, 400, "Full name, email and password are required");
         }
 
         if (
@@ -1594,17 +1448,33 @@ const adminCreateEmployee = async (req, res) => {
         }
 
         if (password.length < 8) {
+            return sendError(res, 400, "Password must be at least 8 characters");
+        }
+
+        const normalizedRole =
+            typeof role === "string" && role.trim()
+                ? role.trim()
+                : "Worker";
+
+        const selectedRole = await Role.findOne({
+            tenantId: req.tenantId,
+            roleName: normalizedRole
+        });
+
+        if (!selectedRole) {
             return sendError(
                 res,
                 400,
-                "Password must be at least 8 characters"
+                "Selected role does not exist in this company"
             );
         }
 
-        const normalizedRole = role || "Worker";
-
-        if (!["Worker", "Admin"].includes(normalizedRole)) {
-            return sendError(res, 400, "Invalid employee role");
+        if (selectedRole.roleName === "Admin") {
+            return sendError(
+                res,
+                400,
+                "Admin role cannot be assigned to an employee"
+            );
         }
 
         const existingEmployee = await Employee.findOne({
@@ -1613,11 +1483,7 @@ const adminCreateEmployee = async (req, res) => {
         });
 
         if (existingEmployee) {
-            return sendError(
-                res,
-                409,
-                "Email already exists in this company"
-            );
+            return sendError(res, 409, "Email already exists in this company");
         }
 
         let normalizedJoiningDate = null;
@@ -1627,16 +1493,10 @@ const adminCreateEmployee = async (req, res) => {
                 typeof joiningDate !== "string" ||
                 !/^\d{4}-\d{2}-\d{2}$/.test(joiningDate)
             ) {
-                return sendError(
-                    res,
-                    400,
-                    "Joining date must be in YYYY-MM-DD format"
-                );
+                return sendError(res, 400, "Joining date must be in YYYY-MM-DD format");
             }
 
-            normalizedJoiningDate = new Date(
-                `${joiningDate}T00:00:00.000Z`
-            );
+            normalizedJoiningDate = new Date(`${joiningDate}T00:00:00.000Z`);
 
             if (
                 Number.isNaN(normalizedJoiningDate.getTime()) ||
@@ -1646,24 +1506,15 @@ const adminCreateEmployee = async (req, res) => {
             }
         }
 
-        if (
-            phoneNumber !== undefined &&
-            typeof phoneNumber !== "string"
-        ) {
+        if (phoneNumber !== undefined && typeof phoneNumber !== "string") {
             return sendError(res, 400, "Invalid phone number");
         }
 
-        if (
-            department !== undefined &&
-            typeof department !== "string"
-        ) {
+        if (department !== undefined && typeof department !== "string") {
             return sendError(res, 400, "Invalid department");
         }
 
-        if (
-            designation !== undefined &&
-            typeof designation !== "string"
-        ) {
+        if (designation !== undefined && typeof designation !== "string") {
             return sendError(res, 400, "Invalid designation");
         }
 
@@ -1679,8 +1530,7 @@ const adminCreateEmployee = async (req, res) => {
             }
         );
 
-        const employeeId =
-            `EMP-${String(counter.seq).padStart(4, "0")}`;
+        const employeeId = `EMP-${String(counter.seq).padStart(4, "0")}`;
 
         const employee = await Employee.create({
             fullName: normalizedFullName,
@@ -1689,7 +1539,7 @@ const adminCreateEmployee = async (req, res) => {
             password: hashedPassword,
             employeeId,
             tenantId: req.tenantId,
-            role: normalizedRole,
+            role: selectedRole.roleName,
             status: "active",
             phoneNumber: phoneNumber ? phoneNumber.trim() : "",
             department: department ? department.trim() : "",
@@ -1719,11 +1569,7 @@ const adminCreateEmployee = async (req, res) => {
         console.error("Admin Create Employee Error:", error.message);
 
         if (error.code === 11000) {
-            return sendError(
-                res,
-                409,
-                "Employee email or ID already exists"
-            );
+            return sendError(res, 409, "Employee email or ID already exists");
         }
 
         return sendError(res, 500, "Failed to create employee");
@@ -1744,7 +1590,7 @@ const updateCompanyEmployee = async (req, res) => {
             return sendError(res, 400, "Invalid employee ID");
         }
 
-        const { Employee } = getModels(req);
+        const { Employee, Role } = getModels(req);
 
         const employee = await Employee.findOne({
             _id: req.params.id,
@@ -1765,22 +1611,41 @@ const updateCompanyEmployee = async (req, res) => {
         } = req.body || {};
 
         if (fullName !== undefined) {
-            if (
-                typeof fullName !== "string" ||
-                !fullName.trim()
-            ) {
+            if (typeof fullName !== "string" || !fullName.trim()) {
                 return sendError(res, 400, "Invalid full name");
             }
 
             employee.fullName = fullName.trim();
         }
 
+        // Validate and assign tenant role
         if (role !== undefined) {
-            if (!["Worker", "Admin"].includes(role)) {
+            if (typeof role !== "string" || !role.trim()) {
                 return sendError(res, 400, "Invalid role");
             }
 
-            employee.role = role;
+            const selectedRole = await Role.findOne({
+                tenantId: req.tenantId,
+                roleName: role.trim()
+            });
+
+            if (!selectedRole) {
+                return sendError(
+                    res,
+                    400,
+                    "Selected role does not exist in this company"
+                );
+            }
+
+            if (selectedRole.roleName === "Admin") {
+                return sendError(
+                    res,
+                    400,
+                    "Admin role cannot be assigned to an employee"
+                );
+            }
+
+            employee.role = selectedRole.roleName;
         }
 
         if (department !== undefined) {
@@ -1802,8 +1667,7 @@ const updateCompanyEmployee = async (req, res) => {
         if (phoneNumber !== undefined) {
             if (
                 typeof phoneNumber !== "string" ||
-                (phoneNumber.trim() &&
-                    !/^[0-9+\-\s()]{7,20}$/.test(phoneNumber.trim()))
+                (phoneNumber.trim() && !/^[0-9+\-\s()]{7,20}$/.test(phoneNumber.trim()))
             ) {
                 return sendError(res, 400, "Invalid phone number");
             }
@@ -1822,9 +1686,7 @@ const updateCompanyEmployee = async (req, res) => {
                     return sendError(res, 400, "Invalid joining date");
                 }
 
-                const date = new Date(
-                    `${joiningDate}T00:00:00.000Z`
-                );
+                const date = new Date(`${joiningDate}T00:00:00.000Z`);
 
                 if (
                     Number.isNaN(date.getTime()) ||
@@ -1858,7 +1720,6 @@ const updateCompanyEmployee = async (req, res) => {
 
     } catch (error) {
         console.error("Update Company Employee Error:", error.message);
-
         return sendError(res, 500, "Failed to update employee details");
     }
 };
@@ -1878,15 +1739,10 @@ const updateCompanyEmployeeStatus = async (req, res) => {
         }
 
         const { Employee } = getModels(req);
-
         const { status } = req.body || {};
 
         if (!["active", "inactive"].includes(status)) {
-            return sendError(
-                res,
-                400,
-                "Status must be active or inactive"
-            );
+            return sendError(res, 400, "Status must be active or inactive");
         }
 
         const employee = await Employee.findOne({
@@ -1907,7 +1763,6 @@ const updateCompanyEmployeeStatus = async (req, res) => {
         }
 
         employee.status = status;
-
         await employee.save();
 
         return res.status(200).json({
@@ -1927,7 +1782,6 @@ const updateCompanyEmployeeStatus = async (req, res) => {
 
     } catch (error) {
         console.error("Update Employee Status Error:", error.message);
-
         return sendError(res, 500, "Failed to update employee status");
     }
 };
@@ -1979,7 +1833,6 @@ const getNotificationPreferences = async (req, res) => {
         return sendError(res, 500, "Failed to fetch notification preferences");
     }
 };
-
 
 // =====================================
 // 19. Update Employee Notification Preferences
@@ -2035,11 +1888,7 @@ const updateNotificationPreferences = async (req, res) => {
 
         for (const key of updateKeys) {
             if (typeof updates[key] !== "boolean") {
-                return sendError(
-                    res,
-                    400,
-                    `${key} must be true or false`
-                );
+                return sendError(res, 400, `${key} must be true or false`);
             }
         }
 

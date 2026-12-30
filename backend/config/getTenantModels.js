@@ -6,6 +6,8 @@ const leaveSchema = require("../models/leaveModel");
 const notificationSchema = require("../models/notificationModel");
 const taskSchema = require("../models/taskModel");
 const adminSchema = require("../models/adminModel");
+const departmentSchema = require("../models/departmentModel");
+const roleSchema = require("../models/roleModel");
 
 // =====================================
 // GET TENANT-SPECIFIC MODELS
@@ -14,7 +16,7 @@ const adminSchema = require("../models/adminModel");
 const getTenantModels = (tenantConnection) => {
     if (
         !tenantConnection ||
-        typeof tenantConnection.model !== "function"
+        !tenantConnection.models
     ) {
         throw new Error(
             "Valid tenant database connection is required"
@@ -52,6 +54,14 @@ const getTenantModels = (tenantConnection) => {
         tenantConnection.models.Admin ||
         tenantConnection.model("Admin", adminSchema);
 
+    const Department =
+        tenantConnection.models.Department ||
+        tenantConnection.model("Department", departmentSchema);
+
+    const Role =
+        tenantConnection.models.Role ||
+        tenantConnection.model("Role", roleSchema);
+
     return {
         Employee,
         OTP,
@@ -59,7 +69,9 @@ const getTenantModels = (tenantConnection) => {
         Leave,
         Notification,
         Task,
-        Admin
+        Admin,
+        Department,
+        Role
     };
 };
 

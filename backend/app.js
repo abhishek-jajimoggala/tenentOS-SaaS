@@ -3,6 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 
+const departmentRoutes = require("./routes/departmentRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const tenantMiddleware = require("./middleware/tenantMiddleware");
 const tenantRoutes = require("./routes/tenantRoutes");
@@ -47,6 +48,16 @@ app.use(express.urlencoded({ extended: true }));
 app.use(
     "/uploads",
     express.static(path.join(__dirname, "uploads"))
+);
+
+// =====================================
+// DEPARTMENT ROUTES
+// =====================================
+
+app.use(
+    "/api/departments",
+    tenantMiddleware,
+    departmentRoutes
 );
 
 // =====================================

@@ -31,11 +31,23 @@ const {
 } = require("../controllers/employeeController");
 
 // =====================================
+// Role Controller Functions
+// =====================================
+
+const {
+    getAllRoles,
+    createRole,
+    updateRole,
+    deleteRole
+} = require("../controllers/roleController");
+
+// =====================================
 // Middleware
 // =====================================
 
 const adminAuthMiddleware = require("../middleware/adminAuthMiddleware");
 const uploadLogo = require("../middleware/logoUploadMiddleware");
+const authorizePermission = require("../middleware/authorizePermission");
 
 // =====================================
 // Admin Registration & Authentication
@@ -129,13 +141,44 @@ router.get(
 router.get(
     "/employees",
     adminAuthMiddleware,
+    authorizePermission("view_employees"),
     getAllCompanyEmployees
 );
 
 router.get(
     "/employees/:id",
     adminAuthMiddleware,
+    authorizePermission("view_employees"),
     getCompanyEmployeeDetails
+);
+
+// =====================================
+// Role Management
+// =====================================
+
+router.get(
+    "/roles",
+    adminAuthMiddleware,
+    authorizePermission("view_employees"),
+    getAllRoles
+);
+
+router.post(
+    "/roles",
+    adminAuthMiddleware,
+    createRole
+);
+
+router.put(
+    "/roles/:id",
+    adminAuthMiddleware,
+    updateRole
+);
+
+router.delete(
+    "/roles/:id",
+    adminAuthMiddleware,
+    deleteRole
 );
 
 // =====================================

@@ -1,7 +1,7 @@
 
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
-
+const authorizePermission = require("../middleware/authorizePermission");
 const employeeAuthMiddleware = async (req, res, next) => {
     try {
         // Check JWT configuration
