@@ -29,7 +29,7 @@ button, input {
       rgba(0, 10, 5, 0.30),
       rgba(0, 10, 5, 0.45)
     ),
-    url("/tenant1.png");
+    url("/tenant2.png");
 
   background-size: cover;
   background-position: center;

@@ -1,0 +1,45 @@
+html { scroll-behavior: smooth; }
+
+.hs { background: #03140d; color: #eef7f2; }
+.hs-block { max-width: 1120px; margin: 0 auto; padding: 88px 24px; border-bottom: 1px solid rgba(67, 220, 140, 0.15); }
+.hs h2 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -1px; line-height: 1.2; margin-bottom: 16px; }
+.hs h3 { font-size: 18px; margin-bottom: 8px; }
+.hs p, .hs dd { color: #afc4b7; line-height: 1.7; }
+
+.hs-split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.hs-addresses { list-style: none; }
+.hs-addresses li { padding: 16px 22px; margin-bottom: 12px; border: 1px solid rgba(36, 223, 145, 0.3); border-radius: 30px; color: #2ce69b; }
+.hs-addresses strong { color: white; }
+
+.hs-modules { display: grid; grid-template-columns: 240px 1fr; gap: 32px; margin-top: 32px; }
+.hs-tabs { display: flex; flex-direction: column; gap: 6px; }
+.hs-tabs button { text-align: left; padding: 14px 18px; border: 0; border-left: 3px solid transparent; background: none; color: #afc4b7; font-size: 15px; cursor: pointer; }
+.hs-tabs button[aria-pressed="true"] { border-color: #20e59a; color: white; background: rgba(32, 229, 154, 0.08); }
+.hs-panel { padding: 28px; border-radius: 16px; background: #082117; }
+.hs-panel ul { margin: 18px 0 0 18px; line-height: 2; }
+
+.hs-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 32px 0 0 20px; }
+.hs-steps li { padding-right: 12px; }
+.hs-steps li::marker { color: #20e59a; font-weight: 800; }
+
+.hs-roles > div { display: grid; grid-template-columns: 240px 1fr; padding: 20px 0; border-top: 1px solid rgba(67, 220, 140, 0.15); }
+.hs-roles dt { font-weight: 700; }
+
+.hs-faq details { border-top: 1px solid rgba(67, 220, 140, 0.15); padding: 18px 0; }
+.hs-faq summary { cursor: pointer; font-weight: 600; }
+.hs-faq details p { margin-top: 10px; }
+
+.hs-cta { text-align: center; border: 0; }
+.hs-cta button { padding: 14px 34px; border: 0; border-radius: 30px; background: #20e59a; color: #032215; font-weight: 800; cursor: pointer; }
+
+.hs button:focus-visible, .hs summary:focus-visible { outline: 2px solid #20e59a; outline-offset: 3px; }
+
+@media (max-width: 768px) {
+  .hs-block { padding: 56px 20px; }
+  .hs-split, .hs-modules, .hs-steps, .hs-roles > div { grid-template-columns: 1fr; gap: 20px; }
+  .hs-roles > div { gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
