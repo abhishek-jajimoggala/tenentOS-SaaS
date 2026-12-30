@@ -1,6 +1,8 @@
 
 const Tenant = require("../models/tenantModel");
 const TenantCounter = require("../models/tenantCounterModel");
+const getTenantConnection = require("../config/tenantDB");
+const seedDefaultRoles = require("../utils/seedDefaultRoles");
 
 // =====================================
 // 1. Create New Tenant
@@ -8,13 +10,14 @@ const TenantCounter = require("../models/tenantCounterModel");
 
 const createTenant = async (req, res) => {
     try {
-        let { companyName, subdomain } = req.body;
+        const { companyName, subdomain } = req.body || {};
 
+        // Validate required fields
         if (
+            !companyName ||
             typeof companyName !== "string" ||
-            typeof subdomain !== "string" ||
-            !companyName.trim() ||
-            !subdomain.trim()
+            !subdomain ||
+            typeof subdomain !== "string"
         ) {
             return res.status(400).json({
                 success: false,
@@ -22,20 +25,31 @@ const createTenant = async (req, res) => {
             });
         }
 
-        companyName = companyName.trim();
-        subdomain = subdomain.trim().toLowerCase();
+        const normalizedCompanyName = companyName.trim();
+        const normalizedSubdomain = subdomain.trim().toLowerCase();
 
-        if (
-            subdomain.length > 63 ||
-            !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(subdomain)
-        ) {
+        if (!normalizedCompanyName || !normalizedSubdomain) {
+            return res.status(400).json({
+                success: false,
+                message: "Company name and subdomain are required"
+            });
+        }
+
+        // Validate subdomain format and length
+        const subdomainRegex =
+            /^(?=.{1,63}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+        if (!subdomainRegex.test(normalizedSubdomain)) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid subdomain format"
             });
         }
 
-        const existingTenant = await Tenant.findOne({ subdomain });
+        // Check existing subdomain
+        const existingTenant = await Tenant.findOne({
+            subdomain: normalizedSubdomain
+        });
 
         if (existingTenant) {
             return res.status(409).json({
@@ -44,10 +58,12 @@ const createTenant = async (req, res) => {
             });
         }
 
-        // Atomically generate the next Tenant ID
-        const counter = await TenantCounter.findOneAndUpdate(
-            { _id: "tenantId" },
-            { $inc: { seq: 1 } },
+        // Generate unique Tenant ID
+        const counter = await TenantCounter.findByIdAndUpdate(
+            "tenantId",
+            {
+                $inc: { seq: 1 }
+            },
             {
                 new: true,
                 upsert: true,
@@ -55,14 +71,28 @@ const createTenant = async (req, res) => {
             }
         );
 
-        const tenantId =
-            "TENT-" + String(counter.seq).padStart(4, "0");
+        const tenantId = `TENT-${String(counter.seq).padStart(4, "0")}`;
 
+        // Create tenant
         const tenant = await Tenant.create({
-            companyName,
+            companyName: normalizedCompanyName,
             tenantId,
-            subdomain
+            subdomain: normalizedSubdomain,
+            dbName: `tenant_${normalizedSubdomain}`,
+            theme: "blue",
+            branding: {
+                primaryColor: "#2563eb",
+                logoUrl: ""
+            }
         });
+
+        // Create default roles in tenant database
+        const tenantConnection = getTenantConnection(tenant.tenantId);
+
+        await seedDefaultRoles(
+            tenantConnection,
+            tenant.tenantId
+        );
 
         return res.status(201).json({
             success: true,
@@ -71,7 +101,7 @@ const createTenant = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Create Tenant Error:", error.message);
+        console.error("Create Tenant Error:", error);
 
         if (error.code === 11000) {
             return res.status(409).json({
@@ -82,80 +112,30 @@ const createTenant = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: "Server error"
+            message: "Unable to create tenant"
         });
     }
 };
 
 // =====================================
-// 2. Validate Existing Tenant
+// 2. Validate Tenant
 // =====================================
 
 const validateTenant = async (req, res) => {
     try {
-        const { subdomain } = req.body;
+        const subdomain = (
+            req.body?.subdomain ||
+            req.params?.subdomain ||
+            req.headers["x-tenant-subdomain"] ||
+            ""
+        ).trim().toLowerCase();
 
-        if (
-            typeof subdomain !== "string" ||
-            !subdomain.trim()
-        ) {
+        if (!subdomain) {
             return res.status(400).json({
                 success: false,
-                message: "Company subdomain is required"
+                message: "Subdomain is required"
             });
         }
-
-        const normalizedSubdomain =
-            subdomain.trim().toLowerCase();
-
-        const tenant = await Tenant.findOne({
-            subdomain: normalizedSubdomain
-        });
-
-        if (!tenant) {
-            return res.status(404).json({
-                success: false,
-                message: "Company not found"
-            });
-        }
-
-        if (tenant.status !== "active") {
-            return res.status(403).json({
-                success: false,
-                message: "Company account is inactive"
-            });
-        }
-
-        return res.status(200).json({
-            success: true,
-            message: "Company validated successfully",
-            tenant: {
-                companyName: tenant.companyName,
-                tenantId: tenant.tenantId,
-                subdomain: tenant.subdomain,
-                theme: tenant.theme || "blue"
-            }
-        });
-
-    } catch (error) {
-        console.error("Tenant Validation Error:", error.message);
-
-        return res.status(500).json({
-            success: false,
-            message: "Server error"
-        });
-    }
-};
-
-// =====================================
-// 3. Get Company Theme
-// =====================================
-
-const getCompanyTheme = async (req, res) => {
-    try {
-        const subdomain = req.params.subdomain
-            .trim()
-            .toLowerCase();
 
         const tenant = await Tenant.findOne({ subdomain });
 
@@ -175,14 +155,82 @@ const getCompanyTheme = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            theme: tenant.theme || "blue",
-            companyName: tenant.companyName,
-            tenantId: tenant.tenantId,
-            subdomain: tenant.subdomain
+            message: "Tenant validated successfully",
+            tenant: {
+                companyName: tenant.companyName,
+                tenantId: tenant.tenantId,
+                subdomain: tenant.subdomain,
+                theme: tenant.theme || "blue",
+                branding: {
+                    primaryColor:
+                        tenant.branding?.primaryColor || "#2563eb",
+                    logoUrl:
+                        tenant.branding?.logoUrl || ""
+                }
+            }
         });
 
     } catch (error) {
-        console.error("Get Company Theme Error:", error.message);
+        console.error("Validate Tenant Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to validate tenant"
+        });
+    }
+};
+
+// =====================================
+// 3. Get Company Theme & Branding
+// =====================================
+
+const getCompanyTheme = async (req, res) => {
+    try {
+        const subdomain = req.params.subdomain
+            ?.trim()
+            .toLowerCase();
+
+        if (!subdomain) {
+            return res.status(400).json({
+                success: false,
+                message: "Company subdomain is required"
+            });
+        }
+
+        const tenant = await Tenant.findOne({ subdomain });
+
+        if (!tenant) {
+            return res.status(404).json({
+                success: false,
+                message: "Company not found"
+            });
+        }
+
+        if (tenant.status !== "active") {
+            return res.status(403).json({
+                success: false,
+                message: "Company account is inactive"
+            });
+        }
+
+        const logoUrl = tenant.branding?.logoUrl || "";
+
+        return res.status(200).json({
+            success: true,
+            theme: tenant.theme || "blue",
+            companyName: tenant.companyName,
+            tenantId: tenant.tenantId,
+            subdomain: tenant.subdomain,
+            logoUrl,
+            branding: {
+                primaryColor:
+                    tenant.branding?.primaryColor || "#2563eb",
+                logoUrl
+            }
+        });
+
+    } catch (error) {
+        console.error("Get Company Theme Error:", error);
 
         return res.status(500).json({
             success: false,
@@ -192,12 +240,12 @@ const getCompanyTheme = async (req, res) => {
 };
 
 // =====================================
-// 4. Update Company Theme (Admin Only)
+// 4. Update Company Theme
 // =====================================
 
 const updateCompanyTheme = async (req, res) => {
     try {
-        const { theme } = req.body;
+        const { theme } = req.body || {};
 
         const allowedThemes = [
             "blue",
@@ -209,7 +257,7 @@ const updateCompanyTheme = async (req, res) => {
             "dark"
         ];
 
-        if (!allowedThemes.includes(theme)) {
+        if (!theme || !allowedThemes.includes(theme)) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid theme selected"
@@ -235,11 +283,20 @@ const updateCompanyTheme = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Company theme updated successfully",
-            theme: tenant.theme
+            theme: tenant.theme,
+            companyName: tenant.companyName,
+            tenantId: tenant.tenantId,
+            subdomain: tenant.subdomain,
+            branding: {
+                primaryColor:
+                    tenant.branding?.primaryColor || "#2563eb",
+                logoUrl:
+                    tenant.branding?.logoUrl || ""
+            }
         });
 
     } catch (error) {
-        console.error("Update Company Theme Error:", error.message);
+        console.error("Update Company Theme Error:", error);
 
         return res.status(500).json({
             success: false,
@@ -249,12 +306,72 @@ const updateCompanyTheme = async (req, res) => {
 };
 
 // =====================================
-// Export Functions
+// 5. Upload Company Logo
+// =====================================
+
+const uploadCompanyLogo = async (req, res) => {
+    try {
+        if (!req.tenantId) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid company"
+            });
+        }
+
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a company logo"
+            });
+        }
+
+        const logoUrl = `/uploads/${req.file.filename}`;
+
+        const tenant = await Tenant.findOneAndUpdate(
+            { tenantId: req.tenantId },
+            {
+                $set: {
+                    "branding.logoUrl": logoUrl
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!tenant) {
+            return res.status(404).json({
+                success: false,
+                message: "Company not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Company logo uploaded successfully",
+            logoUrl: tenant.branding?.logoUrl || "",
+            companyName: tenant.companyName
+        });
+
+    } catch (error) {
+        console.error("Upload Company Logo Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to upload company logo"
+        });
+    }
+};
+
+// =====================================
+// EXPORT CONTROLLERS
 // =====================================
 
 module.exports = {
     createTenant,
     validateTenant,
     getCompanyTheme,
-    updateCompanyTheme
+    updateCompanyTheme,
+    uploadCompanyLogo
 };

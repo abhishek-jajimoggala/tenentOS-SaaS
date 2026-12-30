@@ -2,6 +2,7 @@
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
+const mongoose = require("mongoose");
 
 // =====================================
 // Common Helper Functions
@@ -13,7 +14,23 @@ const normalizeEmail = (email) => {
 };
 
 const hashOTP = (otp) => {
-    return crypto.createHash("sha256").update(otp).digest("hex");
+    return crypto.createHash("sha256").update(String(otp)).digest("hex");
+};
+
+const compareOTPHash = (otp, storedHash) => {
+    const newHash = hashOTP(otp);
+
+    if (
+        typeof storedHash !== "string" ||
+        newHash.length !== storedHash.length
+    ) {
+        return false;
+    }
+
+    return crypto.timingSafeEqual(
+        Buffer.from(newHash, "hex"),
+        Buffer.from(storedHash, "hex")
+    );
 };
 
 const isValidEmail = (email) => {
@@ -50,7 +67,7 @@ const generateEmployeeToken = (employee) => {
 
     return jwt.sign(
         {
-            employeeMongoId: employee._id,
+            employeeMongoId: employee._id.toString(),
             employeeId: employee.employeeId,
             tenantId: employee.tenantId,
             role: employee.role,
@@ -59,6 +76,14 @@ const generateEmployeeToken = (employee) => {
         process.env.JWT_SECRET,
         { expiresIn: "1d" }
     );
+};
+
+const escapeRegex = (value) => {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
+const isValidObjectId = (id) => {
+    return mongoose.Types.ObjectId.isValid(id);
 };
 
 // =====================================
@@ -78,7 +103,7 @@ const registerEmployee = async (req, res) => {
             mobile,
             password,
             confirmPassword
-        } = req.body;
+        } = req.body || {};
 
         if (!email || !mobile || !password || !confirmPassword) {
             return sendError(res, 400, "All fields are required");
@@ -183,7 +208,7 @@ const generateOTP = async (req, res) => {
 
         const { Employee, OTP } = getModels(req);
 
-        const normalizedEmail = normalizeEmail(req.body.email);
+        const normalizedEmail = normalizeEmail(req.body?.email);
 
         if (!normalizedEmail || !isValidEmail(normalizedEmail)) {
             return sendError(res, 400, "Valid email is required");
@@ -255,11 +280,15 @@ const verifyOTP = async (req, res) => {
             EmployeeCounter
         } = getModels(req);
 
-        const { email, otp } = req.body;
+        const { email, otp } = req.body || {};
         const normalizedEmail = normalizeEmail(email);
 
         if (!normalizedEmail || !otp) {
             return sendError(res, 400, "Email and OTP are required");
+        }
+
+        if (!isValidEmail(normalizedEmail)) {
+            return sendError(res, 400, "Invalid email address");
         }
 
         if (!/^\d{6}$/.test(String(otp))) {
@@ -286,6 +315,7 @@ const verifyOTP = async (req, res) => {
 
         if (otpRecord.expiresAt <= new Date()) {
             await OTP.deleteOne({ _id: otpRecord._id });
+
             return sendError(
                 res,
                 400,
@@ -295,6 +325,7 @@ const verifyOTP = async (req, res) => {
 
         if (otpRecord.attempts >= 5) {
             await OTP.deleteOne({ _id: otpRecord._id });
+
             return sendError(
                 res,
                 429,
@@ -302,7 +333,7 @@ const verifyOTP = async (req, res) => {
             );
         }
 
-        if (hashOTP(String(otp)) !== otpRecord.otpHash) {
+        if (!compareOTPHash(String(otp), otpRecord.otpHash)) {
             const updatedOTP = await OTP.findOneAndUpdate(
                 {
                     _id: otpRecord._id,
@@ -374,7 +405,6 @@ const verifyOTP = async (req, res) => {
         }
 
         try {
-            // Generate tenant-wise employee ID
             const counter = await EmployeeCounter.findOneAndUpdate(
                 { _id: req.tenantId },
                 { $inc: { seq: 1 } },
@@ -427,7 +457,6 @@ const verifyOTP = async (req, res) => {
                 processingError.message
             );
 
-            // Release OTP claim if processing fails
             await OTP.findOneAndUpdate(
                 {
                     _id: claimedOTP._id,
@@ -462,8 +491,8 @@ const employeeLogin = async (req, res) => {
 
         const { Employee } = getModels(req);
 
-        const { employeeId, password } = req.body;
-        const email = req.body.email || req.body.username;
+        const { employeeId, password } = req.body || {};
+        const email = req.body?.email || req.body?.username;
 
         if (!employeeId || !email || !password) {
             return sendError(
@@ -482,6 +511,10 @@ const employeeLogin = async (req, res) => {
         }
 
         const normalizedEmail = normalizeEmail(email);
+
+        if (!isValidEmail(normalizedEmail)) {
+            return sendError(res, 400, "Invalid login details");
+        }
 
         const employee = await Employee.findOne({
             employeeId: employeeId.trim().toUpperCase(),
@@ -554,7 +587,7 @@ const completeEmployeeProfile = async (req, res) => {
             address,
             githubUrl,
             linkedinUrl
-        } = req.body;
+        } = req.body || {};
 
         const fields = [
             phoneNumber,
@@ -577,13 +610,14 @@ const completeEmployeeProfile = async (req, res) => {
             );
         }
 
-        if (fullName !== undefined) {
-            if (
+        if (
+            fullName !== undefined &&
+            (
                 typeof fullName !== "string" ||
                 !fullName.trim()
-            ) {
-                return sendError(res, 400, "Invalid full name");
-            }
+            )
+        ) {
+            return sendError(res, 400, "Invalid full name");
         }
 
         const normalizedPhone = phoneNumber.trim();
@@ -669,7 +703,7 @@ const completeEmployeeProfile = async (req, res) => {
             );
         }
 
-        if (!req.employee || !req.employee.employeeMongoId) {
+        if (!req.employee?.employeeMongoId) {
             return sendError(res, 401, "Employee authentication required");
         }
 
@@ -732,7 +766,7 @@ const forgotPassword = async (req, res) => {
 
         const { Employee, OTP } = getModels(req);
 
-        const normalizedEmail = normalizeEmail(req.body.email);
+        const normalizedEmail = normalizeEmail(req.body?.email);
 
         if (!normalizedEmail || !isValidEmail(normalizedEmail)) {
             return sendError(res, 400, "Valid email is required");
@@ -744,7 +778,6 @@ const forgotPassword = async (req, res) => {
             status: "active"
         });
 
-        // Use same response whether employee exists or not
         if (!employee) {
             return res.status(200).json({
                 success: true,
@@ -772,9 +805,14 @@ const forgotPassword = async (req, res) => {
             verificationStatus: "pending"
         });
 
-        // Development/testing only
         if (process.env.NODE_ENV !== "production") {
-            console.log("Forgot Password OTP:", otp);
+            console.log("------------------------------------");
+            console.log("Employee Forgot Password OTP");
+            console.log("Email:", employee.email);
+            console.log("Tenant ID:", req.tenantId);
+            console.log("OTP:", otp);
+            console.log("Expires in: 5 minutes");
+            console.log("------------------------------------");
         }
 
         return res.status(200).json({
@@ -784,7 +822,12 @@ const forgotPassword = async (req, res) => {
 
     } catch (error) {
         console.error("Forgot Password Error:", error.message);
-        return sendError(res, 500, "Failed to generate password reset OTP");
+
+        return sendError(
+            res,
+            500,
+            "Failed to generate password reset OTP"
+        );
     }
 };
 
@@ -800,11 +843,15 @@ const verifyForgotPasswordOTP = async (req, res) => {
 
         const { OTP } = getModels(req);
 
-        const { email, otp } = req.body;
+        const { email, otp } = req.body || {};
         const normalizedEmail = normalizeEmail(email);
 
         if (!normalizedEmail || !otp) {
             return sendError(res, 400, "Email and OTP are required");
+        }
+
+        if (!isValidEmail(normalizedEmail)) {
+            return sendError(res, 400, "Invalid email address");
         }
 
         if (!/^\d{6}$/.test(String(otp))) {
@@ -839,7 +886,7 @@ const verifyForgotPasswordOTP = async (req, res) => {
             return sendError(res, 429, "Maximum OTP attempts reached");
         }
 
-        if (hashOTP(String(otp)) !== otpRecord.otpHash) {
+        if (!compareOTPHash(String(otp), otpRecord.otpHash)) {
             const updatedOTP = await OTP.findOneAndUpdate(
                 {
                     _id: otpRecord._id,
@@ -919,7 +966,7 @@ const resetPassword = async (req, res) => {
             email,
             newPassword,
             confirmPassword
-        } = req.body;
+        } = req.body || {};
 
         const normalizedEmail = normalizeEmail(email);
 
@@ -929,6 +976,10 @@ const resetPassword = async (req, res) => {
                 400,
                 "Email, new password and confirm password are required"
             );
+        }
+
+        if (!isValidEmail(normalizedEmail)) {
+            return sendError(res, 400, "Invalid email address");
         }
 
         if (
@@ -950,7 +1001,6 @@ const resetPassword = async (req, res) => {
             );
         }
 
-        // Claim the verified OTP once
         claimedOTP = await OTP.findOneAndUpdate(
             {
                 email: normalizedEmail,
@@ -998,7 +1048,6 @@ const resetPassword = async (req, res) => {
         employee.password = hashedPassword;
         await employee.save();
 
-        // Delete used OTP so it cannot be reused
         await OTP.deleteOne({ _id: claimedOTP._id });
         claimedOTP = null;
 
@@ -1010,7 +1059,6 @@ const resetPassword = async (req, res) => {
     } catch (error) {
         console.error("Reset Password Error:", error.message);
 
-        // Restore OTP state if reset failed before successful completion
         if (claimedOTP) {
             try {
                 const { OTP } = getModels(req);
@@ -1049,7 +1097,7 @@ const getEmployeeTasks = async (req, res) => {
             return sendError(res, 400, "Invalid company");
         }
 
-        if (!req.employee || !req.employee.employeeId) {
+        if (!req.employee?.employeeId) {
             return sendError(res, 401, "Employee authentication required");
         }
 
@@ -1083,7 +1131,7 @@ const getEmployeeProfile = async (req, res) => {
             return sendError(res, 400, "Invalid company");
         }
 
-        if (!req.employee || !req.employee.employeeMongoId) {
+        if (!req.employee?.employeeMongoId) {
             return sendError(res, 401, "Employee authentication required");
         }
 
@@ -1123,7 +1171,7 @@ const updateEmployeeProfile = async (req, res) => {
             return sendError(res, 400, "Invalid company");
         }
 
-        if (!req.employee || !req.employee.employeeMongoId) {
+        if (!req.employee?.employeeMongoId) {
             return sendError(res, 401, "Employee authentication required");
         }
 
@@ -1147,7 +1195,7 @@ const updateEmployeeProfile = async (req, res) => {
             address,
             githubUrl,
             linkedinUrl
-        } = req.body;
+        } = req.body || {};
 
         if (fullName !== undefined) {
             if (
@@ -1297,6 +1345,760 @@ const updateEmployeeProfile = async (req, res) => {
 };
 
 // =====================================
+// 12. Upload Employee Profile Image
+// =====================================
+
+const uploadEmployeeProfileImage = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        if (!req.employee?.employeeMongoId) {
+            return sendError(res, 401, "Employee authentication required");
+        }
+
+        if (!req.file) {
+            return sendError(res, 400, "Please select a profile image");
+        }
+
+        const { Employee } = getModels(req);
+
+        const employee = await Employee.findOne({
+            _id: req.employee.employeeMongoId,
+            tenantId: req.tenantId,
+            status: "active"
+        });
+
+        if (!employee) {
+            return sendError(res, 404, "Employee account not found");
+        }
+
+        const imagePath = `/uploads/profile-images/${req.file.filename}`;
+
+        employee.profileImage = imagePath;
+
+        await employee.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile image uploaded successfully",
+            profileImage: employee.profileImage
+        });
+
+    } catch (error) {
+        console.error("Profile Image Upload Error:", error.message);
+
+        return sendError(res, 500, "Failed to upload profile image");
+    }
+};
+
+
+// =====================================
+// 13. Admin - Get All Company Employees
+// =====================================
+
+const getAllCompanyEmployees = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        const { Employee } = getModels(req);
+
+        const { search, role, status } = req.query || {};
+
+        const filter = {
+            tenantId: req.tenantId
+        };
+
+        if (role && ["Worker", "Admin"].includes(role)) {
+            filter.role = role;
+        }
+
+        if (status && ["active", "inactive", "pending"].includes(status)) {
+            filter.status = status;
+        }
+
+        if (search && typeof search === "string") {
+            const searchValue = search.trim();
+
+            if (searchValue) {
+                const safeSearch = escapeRegex(searchValue);
+
+                filter.$or = [
+                    {
+                        employeeId: {
+                            $regex: safeSearch,
+                            $options: "i"
+                        }
+                    },
+                    {
+                        fullName: {
+                            $regex: safeSearch,
+                            $options: "i"
+                        }
+                    },
+                    {
+                        email: {
+                            $regex: safeSearch,
+                            $options: "i"
+                        }
+                    }
+                ];
+            }
+        }
+
+        const employees = await Employee.find(filter)
+            .select(
+                "employeeId fullName username email phoneNumber dateOfBirth gender address githubUrl linkedinUrl profileImage role status isProfileComplete department designation joiningDate createdAt updatedAt"
+            )
+            .sort({ createdAt: -1 })
+            .lean();
+
+        const totalEmployees = await Employee.countDocuments({
+            tenantId: req.tenantId
+        });
+
+        const activeEmployees = await Employee.countDocuments({
+            tenantId: req.tenantId,
+            status: "active"
+        });
+
+        const inactiveEmployees = await Employee.countDocuments({
+            tenantId: req.tenantId,
+            status: "inactive"
+        });
+
+        const pendingEmployees = await Employee.countDocuments({
+            tenantId: req.tenantId,
+            status: "pending"
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Company employees fetched successfully",
+            totalEmployees,
+            activeEmployees,
+            inactiveEmployees,
+            pendingEmployees,
+            filteredEmployees: employees.length,
+            employees
+        });
+
+    } catch (error) {
+        console.error("Get All Company Employees Error:", error.message);
+
+        return sendError(
+            res,
+            500,
+            "Failed to fetch company employees"
+        );
+    }
+};
+
+// =====================================
+// 14. Admin - Get Single Employee Details
+// =====================================
+
+const getCompanyEmployeeDetails = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        if (!isValidObjectId(req.params.id)) {
+            return sendError(res, 400, "Invalid employee ID");
+        }
+
+        const { Employee } = getModels(req);
+
+        const employee = await Employee.findOne({
+            _id: req.params.id,
+            tenantId: req.tenantId
+        })
+            .select(
+                "employeeId fullName username email phoneNumber dateOfBirth gender address githubUrl linkedinUrl profileImage role status isProfileComplete department designation joiningDate createdAt updatedAt"
+            )
+            .lean();
+
+        if (!employee) {
+            return sendError(res, 404, "Employee not found");
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Employee details fetched successfully",
+            employee
+        });
+
+    } catch (error) {
+        console.error("Get Employee Details Error:", error.message);
+
+        return sendError(
+            res,
+            500,
+            "Failed to fetch employee details"
+        );
+    }
+};
+
+// =====================================
+// 15. Admin - Add Employee
+// =====================================
+
+const adminCreateEmployee = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        const { Employee, EmployeeCounter } = getModels(req);
+
+        const {
+            fullName,
+            email,
+            password,
+            role,
+            department,
+            designation,
+            joiningDate,
+            phoneNumber
+        } = req.body || {};
+
+        if (!fullName || !email || !password) {
+            return sendError(
+                res,
+                400,
+                "Full name, email and password are required"
+            );
+        }
+
+        if (
+            typeof fullName !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string"
+        ) {
+            return sendError(res, 400, "Invalid input values");
+        }
+
+        const normalizedFullName = fullName.trim();
+        const normalizedEmail = normalizeEmail(email);
+
+        if (!normalizedFullName) {
+            return sendError(res, 400, "Full name cannot be empty");
+        }
+
+        if (!isValidEmail(normalizedEmail)) {
+            return sendError(res, 400, "Invalid email address");
+        }
+
+        if (password.length < 8) {
+            return sendError(
+                res,
+                400,
+                "Password must be at least 8 characters"
+            );
+        }
+
+        const normalizedRole = role || "Worker";
+
+if (!["Worker", "Manager"].includes(normalizedRole)) {
+    return sendError(res, 400, "Invalid employee role");
+}
+        const existingEmployee = await Employee.findOne({
+            tenantId: req.tenantId,
+            email: normalizedEmail
+        });
+
+        if (existingEmployee) {
+            return sendError(
+                res,
+                409,
+                "Email already exists in this company"
+            );
+        }
+
+        let normalizedJoiningDate = null;
+
+        if (joiningDate) {
+            if (
+                typeof joiningDate !== "string" ||
+                !/^\d{4}-\d{2}-\d{2}$/.test(joiningDate)
+            ) {
+                return sendError(
+                    res,
+                    400,
+                    "Joining date must be in YYYY-MM-DD format"
+                );
+            }
+
+            normalizedJoiningDate = new Date(
+                `${joiningDate}T00:00:00.000Z`
+            );
+
+            if (
+                Number.isNaN(normalizedJoiningDate.getTime()) ||
+                normalizedJoiningDate.toISOString().slice(0, 10) !== joiningDate
+            ) {
+                return sendError(res, 400, "Invalid joining date");
+            }
+        }
+
+        if (
+            phoneNumber !== undefined &&
+            typeof phoneNumber !== "string"
+        ) {
+            return sendError(res, 400, "Invalid phone number");
+        }
+
+        if (
+            department !== undefined &&
+            typeof department !== "string"
+        ) {
+            return sendError(res, 400, "Invalid department");
+        }
+
+        if (
+            designation !== undefined &&
+            typeof designation !== "string"
+        ) {
+            return sendError(res, 400, "Invalid designation");
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const counter = await EmployeeCounter.findOneAndUpdate(
+            { _id: req.tenantId },
+            { $inc: { seq: 1 } },
+            {
+                new: true,
+                upsert: true,
+                setDefaultsOnInsert: true
+            }
+        );
+
+        const employeeId =
+            `EMP-${String(counter.seq).padStart(4, "0")}`;
+
+        const employee = await Employee.create({
+            fullName: normalizedFullName,
+            username: normalizedEmail,
+            email: normalizedEmail,
+            password: hashedPassword,
+            employeeId,
+            tenantId: req.tenantId,
+            role: normalizedRole,
+            status: "active",
+            phoneNumber: phoneNumber ? phoneNumber.trim() : "",
+            department: department ? department.trim() : "",
+            designation: designation ? designation.trim() : "",
+            joiningDate: normalizedJoiningDate,
+            isProfileComplete: false
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Employee created successfully",
+            employee: {
+                _id: employee._id,
+                employeeId: employee.employeeId,
+                fullName: employee.fullName,
+                email: employee.email,
+                role: employee.role,
+                status: employee.status,
+                department: employee.department,
+                designation: employee.designation,
+                joiningDate: employee.joiningDate,
+                phoneNumber: employee.phoneNumber
+            }
+        });
+
+    } catch (error) {
+        console.error("Admin Create Employee Error:", error.message);
+
+        if (error.code === 11000) {
+            return sendError(
+                res,
+                409,
+                "Employee email or ID already exists"
+            );
+        }
+
+        return sendError(res, 500, "Failed to create employee");
+    }
+};
+
+// =====================================
+// 16. Admin - Update Employee Details
+// =====================================
+
+
+const updateCompanyEmployee = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        if (!isValidObjectId(req.params.id)) {
+            return sendError(res, 400, "Invalid employee ID");
+        }
+
+        const { Employee, Role } = getModels(req);
+
+        const employee = await Employee.findOne({
+            _id: req.params.id,
+            tenantId: req.tenantId
+        });
+
+        if (!employee) {
+            return sendError(res, 404, "Employee not found");
+        }
+
+        const {
+            fullName,
+            role,
+            department,
+            designation,
+            joiningDate,
+            phoneNumber
+        } = req.body || {};
+
+        if (fullName !== undefined) {
+            if (
+                typeof fullName !== "string" ||
+                !fullName.trim()
+            ) {
+                return sendError(res, 400, "Invalid full name");
+            }
+
+            employee.fullName = fullName.trim();
+        }
+
+        // Validate and assign tenant role
+        if (role !== undefined) {
+            if (
+                typeof role !== "string" ||
+                !role.trim()
+            ) {
+                return sendError(res, 400, "Invalid role");
+            }
+
+            const selectedRole = await Role.findOne({
+                tenantId: req.tenantId,
+                roleName: role.trim()
+            });
+
+            if (!selectedRole) {
+                return sendError(
+                    res,
+                    400,
+                    "Selected role does not exist in this company"
+                );
+            }
+
+            // Admin is reserved for the company Admin account
+            if (selectedRole.roleName === "Admin") {
+                return sendError(
+                    res,
+                    400,
+                    "Admin role cannot be assigned to an employee"
+                );
+            }
+
+            employee.role = selectedRole.roleName;
+        }
+
+        if (department !== undefined) {
+            if (typeof department !== "string") {
+                return sendError(res, 400, "Invalid department");
+            }
+
+            employee.department = department.trim();
+        }
+
+        if (designation !== undefined) {
+            if (typeof designation !== "string") {
+                return sendError(res, 400, "Invalid designation");
+            }
+
+            employee.designation = designation.trim();
+        }
+
+        if (phoneNumber !== undefined) {
+            if (
+                typeof phoneNumber !== "string" ||
+                (phoneNumber.trim() &&
+                    !/^[0-9+\-\s()]{7,20}$/.test(phoneNumber.trim()))
+            ) {
+                return sendError(res, 400, "Invalid phone number");
+            }
+
+            employee.phoneNumber = phoneNumber.trim();
+        }
+
+        if (joiningDate !== undefined) {
+            if (joiningDate === "") {
+                employee.joiningDate = null;
+            } else {
+                if (
+                    typeof joiningDate !== "string" ||
+                    !/^\d{4}-\d{2}-\d{2}$/.test(joiningDate)
+                ) {
+                    return sendError(res, 400, "Invalid joining date");
+                }
+
+                const date = new Date(
+                    `${joiningDate}T00:00:00.000Z`
+                );
+
+                if (
+                    Number.isNaN(date.getTime()) ||
+                    date.toISOString().slice(0, 10) !== joiningDate
+                ) {
+                    return sendError(res, 400, "Invalid joining date");
+                }
+
+                employee.joiningDate = date;
+            }
+        }
+
+        await employee.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Employee details updated successfully",
+            employee: {
+                _id: employee._id,
+                employeeId: employee.employeeId,
+                fullName: employee.fullName,
+                email: employee.email,
+                role: employee.role,
+                status: employee.status,
+                department: employee.department,
+                designation: employee.designation,
+                joiningDate: employee.joiningDate,
+                phoneNumber: employee.phoneNumber
+            }
+        });
+
+    } catch (error) {
+        console.error("Update Company Employee Error:", error.message);
+
+        return sendError(res, 500, "Failed to update employee details");
+    }
+};
+
+// =====================================
+// 17. Admin - Update Employee Status
+// =====================================
+
+const updateCompanyEmployeeStatus = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        if (!isValidObjectId(req.params.id)) {
+            return sendError(res, 400, "Invalid employee ID");
+        }
+
+        const { Employee } = getModels(req);
+
+        const { status } = req.body || {};
+
+        if (!["active", "inactive"].includes(status)) {
+            return sendError(
+                res,
+                400,
+                "Status must be active or inactive"
+            );
+        }
+
+        const employee = await Employee.findOne({
+            _id: req.params.id,
+            tenantId: req.tenantId
+        });
+
+        if (!employee) {
+            return sendError(res, 404, "Employee not found");
+        }
+
+        if (employee.status === "pending" && status === "active") {
+            return sendError(
+                res,
+                400,
+                "Pending employee must complete OTP verification before activation"
+            );
+        }
+
+        employee.status = status;
+
+        await employee.save();
+
+        return res.status(200).json({
+            success: true,
+            message: `Employee ${status} successfully`,
+            employee: {
+                employeeId: employee.employeeId,
+                fullName: employee.fullName,
+                email: employee.email,
+                role: employee.role,
+                status: employee.status,
+                department: employee.department,
+                designation: employee.designation,
+                joiningDate: employee.joiningDate
+            }
+        });
+
+    } catch (error) {
+        console.error("Update Employee Status Error:", error.message);
+
+        return sendError(res, 500, "Failed to update employee status");
+    }
+};
+
+// =====================================
+// 18. Get Employee Notification Preferences
+// =====================================
+
+const getNotificationPreferences = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        if (!req.employee?.employeeMongoId) {
+            return sendError(res, 401, "Employee authentication required");
+        }
+
+        const { Employee } = getModels(req);
+
+        const employee = await Employee.findOne({
+            _id: req.employee.employeeMongoId,
+            tenantId: req.tenantId,
+            status: "active"
+        }).select("notificationPreferences");
+
+        if (!employee) {
+            return sendError(res, 404, "Employee account not found");
+        }
+
+        const preferences = {
+            taskUpdates: true,
+            leaveUpdates: true,
+            announcements: true,
+            emailNotifications: false,
+            ...(employee.notificationPreferences?.toObject?.() ||
+                employee.notificationPreferences ||
+                {})
+        };
+
+        return res.status(200).json({
+            success: true,
+            message: "Notification preferences fetched successfully",
+            preferences
+        });
+
+    } catch (error) {
+        console.error("Get Notification Preferences Error:", error.message);
+        return sendError(res, 500, "Failed to fetch notification preferences");
+    }
+};
+
+
+// =====================================
+// 19. Update Employee Notification Preferences
+// =====================================
+
+const updateNotificationPreferences = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        if (!req.employee?.employeeMongoId) {
+            return sendError(res, 401, "Employee authentication required");
+        }
+
+        const { Employee } = getModels(req);
+
+        const employee = await Employee.findOne({
+            _id: req.employee.employeeMongoId,
+            tenantId: req.tenantId,
+            status: "active"
+        });
+
+        if (!employee) {
+            return sendError(res, 404, "Employee account not found");
+        }
+
+        const allowedKeys = [
+            "taskUpdates",
+            "leaveUpdates",
+            "announcements",
+            "emailNotifications"
+        ];
+
+        const updates = req.body?.preferences;
+
+        if (
+            !updates ||
+            typeof updates !== "object" ||
+            Array.isArray(updates)
+        ) {
+            return sendError(res, 400, "Invalid notification preferences");
+        }
+
+        const updateKeys = Object.keys(updates);
+
+        if (
+            updateKeys.length === 0 ||
+            updateKeys.some(key => !allowedKeys.includes(key))
+        ) {
+            return sendError(res, 400, "Invalid preference fields");
+        }
+
+        for (const key of updateKeys) {
+            if (typeof updates[key] !== "boolean") {
+                return sendError(
+                    res,
+                    400,
+                    `${key} must be true or false`
+                );
+            }
+        }
+
+        const currentPreferences = {
+            taskUpdates: true,
+            leaveUpdates: true,
+            announcements: true,
+            emailNotifications: false,
+            ...(employee.notificationPreferences?.toObject?.() ||
+                employee.notificationPreferences ||
+                {})
+        };
+
+        employee.notificationPreferences = {
+            ...currentPreferences,
+            ...updates
+        };
+
+        await employee.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Notification preferences updated successfully",
+            preferences: employee.notificationPreferences
+        });
+
+    } catch (error) {
+        console.error("Update Notification Preferences Error:", error.message);
+        return sendError(res, 500, "Failed to update notification preferences");
+    }
+};
+
+// =====================================
 // Export Controller Functions
 // =====================================
 
@@ -1308,8 +2110,16 @@ module.exports = {
     completeEmployeeProfile,
     getEmployeeProfile,
     updateEmployeeProfile,
+    uploadEmployeeProfileImage,
     forgotPassword,
     verifyForgotPasswordOTP,
     resetPassword,
-    getEmployeeTasks
+    getEmployeeTasks,
+    getAllCompanyEmployees,
+    getCompanyEmployeeDetails,
+    adminCreateEmployee,
+    updateCompanyEmployee,
+    updateCompanyEmployeeStatus,
+    getNotificationPreferences,
+    updateNotificationPreferences
 };
