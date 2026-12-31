@@ -75,8 +75,14 @@ const EmployeeProfile = () => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const colors = themeColors[companyTheme] || themeColors.blue;
-
+    const isViewer = profile.role?.toLowerCase() === "viewer";
     const token = localStorage.getItem("employeeToken");
+
+    const visibleMenuItems = isViewer
+        ? menuItems.filter(item =>
+            ["Dashboard", "Profile"].includes(item.name)
+        )
+        : menuItems;
 
     const authHeaders = {
         Authorization: `Bearer ${token}`,
@@ -189,6 +195,7 @@ const EmployeeProfile = () => {
                 githubUrl: profileData.githubUrl,
                 linkedinUrl: profileData.linkedinUrl
             });
+
         } catch (err) {
             setError(err.message || "Failed to load employee profile");
         } finally {
@@ -245,6 +252,8 @@ const EmployeeProfile = () => {
     };
 
     const handleEdit = () => {
+        if (isViewer) return;
+
         setEditProfile({
             fullName: profile.fullName,
             phoneNumber: profile.phoneNumber,
@@ -289,6 +298,8 @@ const EmployeeProfile = () => {
     };
 
     const handleSave = async () => {
+        if (isViewer) return;
+
         try {
             setSaving(true);
             setError("");
@@ -327,6 +338,7 @@ const EmployeeProfile = () => {
 
             setIsEditing(false);
             setSuccess("Profile updated successfully!");
+
         } catch (err) {
             setError(err.message || "Unable to update profile");
         } finally {
@@ -335,6 +347,8 @@ const EmployeeProfile = () => {
     };
 
     const handleImageUpload = async (e) => {
+        if (isViewer) return;
+
         const file = e.target.files?.[0];
 
         if (!file) return;
@@ -397,6 +411,7 @@ const EmployeeProfile = () => {
             }));
 
             setSuccess("Profile image updated successfully!");
+
         } catch (err) {
             setError(err.message || "Failed to upload profile image");
         } finally {
@@ -502,8 +517,6 @@ const EmployeeProfile = () => {
                     />
                 )}
 
-                {/* LEFT SIDEBAR */}
-
                 <aside className={`employee-sidebar ${
                     sidebarOpen ? "sidebar-open" : ""
                 }`}>
@@ -522,7 +535,7 @@ const EmployeeProfile = () => {
                     </div>
 
                     <nav className="employee-sidebar-menu">
-                        {menuItems.map(item => (
+                        {visibleMenuItems.map(item => (
                             <button
                                 key={item.name}
                                 className={`employee-menu-item ${
@@ -544,7 +557,6 @@ const EmployeeProfile = () => {
                     </nav>
 
                     <div className="employee-sidebar-bottom">
-
                         <div className="employee-sidebar-help">
                             <div className="employee-help-icon">?</div>
 
@@ -562,8 +574,6 @@ const EmployeeProfile = () => {
                         </button>
                     </div>
                 </aside>
-
-                {/* RIGHT MAIN CONTENT */}
 
                 <main className="employee-main-content">
 
@@ -595,8 +605,6 @@ const EmployeeProfile = () => {
 
                     <div className="employee-page-body">
 
-                        {/* PROFILE PAGE HEADER */}
-
                         <section className="profile-page-heading">
                             <div>
                                 <span className="employee-eyebrow">
@@ -606,8 +614,9 @@ const EmployeeProfile = () => {
                                 <h1>My Profile</h1>
 
                                 <p>
-                                    Manage your personal information
-                                    and employee details.
+                                    {isViewer
+                                        ? "View your personal information and employee details."
+                                        : "Manage your personal information and employee details."}
                                 </p>
                             </div>
 
@@ -630,8 +639,6 @@ const EmployeeProfile = () => {
                         )}
 
                         <div className="profile-content-grid">
-
-                            {/* LEFT PROFILE CARD */}
 
                             <div className="profile-left-card">
 
@@ -689,34 +696,34 @@ const EmployeeProfile = () => {
                                     </div>
                                 </div>
 
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={handleImageUpload}
-                                    style={{ display: "none" }}
-                                />
+                                {!isViewer && (
+                                    <>
+                                        <input
+                                            ref={fileInputRef}
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            onChange={handleImageUpload}
+                                            style={{ display: "none" }}
+                                        />
 
-                                <button
-                                    className="profile-photo-button"
-                                    onClick={() => fileInputRef.current?.click()}
-                                    disabled={uploading}
-                                >
-                                    {uploading
-                                        ? "Uploading image..."
-                                        : "📷 Change Profile Photo"}
-                                </button>
+                                        <button
+                                            className="profile-photo-button"
+                                            onClick={() => fileInputRef.current?.click()}
+                                            disabled={uploading}
+                                        >
+                                            {uploading
+                                                ? "Uploading image..."
+                                                : "📷 Change Profile Photo"}
+                                        </button>
 
-                                <p className="profile-photo-hint">
-                                    JPG, PNG or WEBP · Maximum 2 MB
-                                </p>
+                                        <p className="profile-photo-hint">
+                                            JPG, PNG or WEBP · Maximum 2 MB
+                                        </p>
+                                    </>
+                                )}
                             </div>
 
-                            {/* RIGHT DETAILS */}
-
                             <div className="profile-right-content">
-
-                                {/* PERSONAL INFORMATION */}
 
                                 <section className="profile-info-panel">
 
@@ -729,7 +736,7 @@ const EmployeeProfile = () => {
                                             </p>
                                         </div>
 
-                                        {!isEditing && (
+                                        {!isViewer && !isEditing && (
                                             <button
                                                 className="profile-edit-button"
                                                 onClick={handleEdit}
@@ -739,7 +746,7 @@ const EmployeeProfile = () => {
                                         )}
                                     </div>
 
-                                    {isEditing ? (
+                                    {isEditing && !isViewer ? (
                                         <>
                                             <div className="profile-details-grid">
 
@@ -761,15 +768,9 @@ const EmployeeProfile = () => {
                                                         <option value="">
                                                             Select Gender
                                                         </option>
-                                                        <option value="Male">
-                                                            Male
-                                                        </option>
-                                                        <option value="Female">
-                                                            Female
-                                                        </option>
-                                                        <option value="Other">
-                                                            Other
-                                                        </option>
+                                                        <option value="Male">Male</option>
+                                                        <option value="Female">Female</option>
+                                                        <option value="Other">Other</option>
                                                     </select>
                                                 </div>
 
@@ -810,9 +811,7 @@ const EmployeeProfile = () => {
                                                     onClick={handleSave}
                                                     disabled={saving}
                                                 >
-                                                    {saving
-                                                        ? "Saving..."
-                                                        : "Save Changes"}
+                                                    {saving ? "Saving..." : "Save Changes"}
                                                 </button>
                                             </div>
                                         </>
@@ -837,8 +836,6 @@ const EmployeeProfile = () => {
                                         </>
                                     )}
                                 </section>
-
-                                {/* COMPANY INFORMATION */}
 
                                 <section className="profile-info-panel">
 
@@ -889,8 +886,6 @@ const EmployeeProfile = () => {
                     </div>
                 </main>
             </div>
-
-            {/* PROFILE PAGE CSS */}
 
             <style>{`
 

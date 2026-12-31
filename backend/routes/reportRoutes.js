@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -8,6 +7,7 @@ const router = express.Router();
 
 const adminAuthMiddleware = require("../middleware/adminAuthMiddleware");
 const employeeAuthMiddleware = require("../middleware/employeeAuthMiddleware");
+const authorizePermission = require("../middleware/authorizePermission");
 
 // =====================================
 // CONTROLLERS
@@ -19,6 +19,10 @@ const {
     getEmployeeReports
 } = require("../controllers/employeeReportController");
 
+const {
+    getManagerReports
+} = require("../controllers/managerReportController");
+
 // =====================================
 // ADMIN REPORTS
 // GET /api/reports/admin
@@ -28,6 +32,18 @@ router.get(
     "/admin",
     adminAuthMiddleware,
     reportController.getAdminReports
+);
+
+// =====================================
+// MANAGER REPORTS
+// GET /api/reports/manager
+// =====================================
+
+router.get(
+    "/manager",
+    employeeAuthMiddleware,
+    authorizePermission("view_reports"),
+    getManagerReports
 );
 
 // =====================================

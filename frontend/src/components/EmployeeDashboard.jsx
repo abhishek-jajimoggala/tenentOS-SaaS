@@ -12,7 +12,8 @@ import EmployeeDashboardHome from './employee/EmployeeDashboardHome'
 import EmployeeTasks from './employee/EmployeeTasks'
 import EmployeeLeaveRequest from './employee/EmployeeLeaveRequest'
 import EmployeeReports from './employee/EmployeeReports'
-
+import EmployeeProfileCard from './employee/EmployeeProfileCard'
+import ManagerReports from './employee/ManagerReports'
 // =====================================
 // COMPANY THEMES
 // =====================================
@@ -61,9 +62,7 @@ const themeColors = {
 
 const getSavedTenant = () => {
   try {
-    return JSON.parse(
-      localStorage.getItem('tenant') || 'null'
-    )
+    return JSON.parse(localStorage.getItem('tenant') || 'null')
   } catch (error) {
     console.error('Saved Tenant Parse Error:', error)
     return null
@@ -92,7 +91,11 @@ function EmployeeDashboard() {
 
   const [companyLogo, setCompanyLogo] = useState('')
   const [companyTheme, setCompanyTheme] = useState('blue')
-  const [activePage, setActivePage] = useState('Dashboard')
+
+  const [activePage, setActivePage] = useState(
+    location.state?.activePage || 'Dashboard'
+  )
+
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   // =====================================
@@ -101,7 +104,6 @@ function EmployeeDashboard() {
 
   const [employeeTheme, setEmployeeTheme] = useState(() => {
     const savedTheme = localStorage.getItem('employeeTheme')
-
     return savedTheme === 'dark' ? 'dark' : 'light'
   })
 
@@ -114,7 +116,6 @@ function EmployeeDashboard() {
   // =====================================
 
   const [currentTime, setCurrentTime] = useState(Date.now())
-
   const [myTasks, setMyTasks] = useState([])
   const [tasksLoading, setTasksLoading] = useState(false)
   const [tasksError, setTasksError] = useState('')
@@ -123,11 +124,10 @@ function EmployeeDashboard() {
   const [submissionTexts, setSubmissionTexts] = useState({})
   const [submissionFiles, setSubmissionFiles] = useState({})
   const [submittingTask, setSubmittingTask] = useState('')
-
   const [fileInputReset, setFileInputReset] = useState(0)
 
   // =====================================
-  // UPDATE CURRENT TIME EVERY SECOND
+  // UPDATE CURRENT TIME
   // =====================================
 
   useEffect(() => {
@@ -196,7 +196,6 @@ function EmployeeDashboard() {
 
         if (isMounted && response.data?.success) {
           const data = response.data
-
           const theme = data.theme || 'blue'
 
           setCompanyTheme(
@@ -269,6 +268,11 @@ function EmployeeDashboard() {
           }
         )
 
+        console.log(
+          'EMPLOYEE DETAILS:',
+          response.data?.employee || response.data
+        )
+
         if (isMounted) {
           setEmployeeData(response.data)
         }
@@ -280,7 +284,6 @@ function EmployeeDashboard() {
             state: { tenant },
             replace: true
           })
-
           return
         }
 
@@ -304,6 +307,161 @@ function EmployeeDashboard() {
       isMounted = false
     }
   }, [tenant?.subdomain, navigate])
+
+  // =====================================
+  // EMPLOYEE INFORMATION
+  // =====================================
+
+  const employee =
+    employeeData?.employee || employeeData
+
+  const employeeName =
+    employee?.fullName ||
+    employeeData?.name ||
+    employee?.name ||
+    'Employee'
+
+  const employeeId =
+    employee?.employeeId ||
+    employeeData?.employeeId ||
+    'Not Available'
+
+  const employeeRole = String(
+    employee?.role ||
+    employeeData?.role ||
+    ''
+  ).toLowerCase().trim()
+
+  const isViewer = employeeRole === 'viewer'
+
+  const profileComplete =
+    employee?.isProfileComplete ??
+    employeeData?.isProfileComplete ??
+    false
+
+  // =====================================
+  // EMPLOYEE PERMISSIONS
+  // =====================================
+
+  const employeePermissions = Array.isArray(employeeData?.permissions)
+    ? employeeData.permissions
+    : Array.isArray(employee?.permissions)
+      ? employee.permissions
+      : []
+
+  const hasPermission = (permission) => {
+    return employeePermissions.includes(permission)
+  }
+
+  // =====================================
+  // PAGE PERMISSIONS
+  // =====================================
+
+  const pagePermissions = {
+    Dashboard: [],
+    Profile: [],
+
+    'My Projects': ['view_projects'],
+
+    Attendance: ['view_attendance'],
+    'My Attendance': ['view_attendance'],
+
+    'Leave Request': [
+      'view_leave_requests',
+      'manage_leave_requests'
+    ],
+
+    'My Leaves': [
+      'view_leave_requests',
+      'manage_leave_requests'
+    ],
+
+    'My Tasks': [
+      'view_tasks',
+      'manage_tasks'
+    ],
+
+    Reports: ['view_reports'],
+
+    'Company Employees': [
+      'view_employees'
+    ],
+
+    'Team Management': [
+      'view_employees'
+    ],
+
+    Departments: [
+      'view_departments',
+      'manage_departments'
+    ],
+
+    'Roles & Permissions': [
+      'manage_roles'
+    ],
+
+    // MANAGER PAGES
+
+    'Leave Approvals': [
+      'manage_leave_requests'
+    ],
+
+    'Task Management': [
+      'manage_tasks'
+    ],
+
+    'Employee Management': [
+      'view_employees',
+      'edit_employees'
+    ],
+
+    Settings: []
+  }
+
+  // =====================================
+  // CHECK PAGE ACCESS
+  // =====================================
+
+  const canAccessPage = (page) => {
+    if (
+      page === 'Dashboard' ||
+      page === 'Profile'
+    ) {
+      return true
+    }
+
+    if (page === 'Settings') {
+      return employeeRole === 'admin'
+    }
+
+    const requiredPermissions = pagePermissions[page]
+
+    if (!requiredPermissions) {
+      return false
+    }
+
+    return requiredPermissions.some(permission =>
+      hasPermission(permission)
+    )
+  }
+
+  // =====================================
+  // RESET UNAUTHORIZED PAGE
+  // =====================================
+
+  useEffect(() => {
+    if (
+      !loading &&
+      employeeData &&
+      !canAccessPage(activePage)
+    ) {
+      setActivePage('Dashboard')
+    }
+  }, [
+    loading,
+    employeeData,
+    activePage
+  ])
 
   // =====================================
   // FETCH EMPLOYEE ASSIGNED TASKS
@@ -359,6 +517,11 @@ function EmployeeDashboard() {
   // =====================================
 
   const handleSubmitTask = async (taskId) => {
+    // Viewer is read-only.
+    // Other employees can submit their own assigned tasks.
+
+    if (isViewer) return
+
     try {
       setTasksError('')
       setTaskMessage('')
@@ -400,7 +563,11 @@ function EmployeeDashboard() {
         return
       }
 
-      const allowedExtensions = ['pdf', 'doc', 'docx']
+      const allowedExtensions = [
+        'pdf',
+        'doc',
+        'docx'
+      ]
 
       const extension = selectedFile.name
         .split('.')
@@ -426,10 +593,12 @@ function EmployeeDashboard() {
       const formData = new FormData()
 
       formData.append('taskId', taskId)
+
       formData.append(
         'submissionText',
         submissionText.trim()
       )
+
       formData.append(
         'submissionFile',
         selectedFile
@@ -503,40 +672,12 @@ function EmployeeDashboard() {
   }
 
   // =====================================
-  // EMPLOYEE INFORMATION
-  // =====================================
-
-  const employee =
-    employeeData?.employee ||
-    employeeData
-
-  const employeeName =
-    employeeData?.name ||
-    employee?.name ||
-    employee?.fullName ||
-    'Employee'
-
-  const employeeId =
-    employeeData?.employeeId ||
-    employee?.employeeId ||
-    'Not Available'
-
-  const profileComplete =
-    employeeData?.isProfileComplete ??
-    employee?.isProfileComplete ??
-    false
-
-  // =====================================
   // PROFILE NAVIGATION
   // =====================================
 
   const handleProfile = () => {
-    navigate('/employee-profile', {
-      state: {
-        tenant,
-        employee
-      }
-    })
+    setActivePage('Profile')
+    setSidebarOpen(false)
   }
 
   // =====================================
@@ -544,13 +685,14 @@ function EmployeeDashboard() {
   // =====================================
 
   const handleMenuClick = (itemName) => {
-    setActivePage(itemName)
-    setSidebarOpen(false)
-
-    if (itemName === 'Profile') {
-      handleProfile()
+    if (!canAccessPage(itemName)) {
+      setActivePage('Dashboard')
+      setSidebarOpen(false)
       return
     }
+
+    setActivePage(itemName)
+    setSidebarOpen(false)
 
     if (itemName === 'My Tasks') {
       fetchMyTasks()
@@ -564,15 +706,16 @@ function EmployeeDashboard() {
   if (loading) {
     return (
       <div
-        className={`employee-dashboard-page ${employeeTheme === 'dark' ? 'employee-dark-theme' : 'employee-light-theme'}`}
+        className={`employee-dashboard-page ${
+          employeeTheme === 'dark'
+            ? 'employee-dark-theme'
+            : 'employee-light-theme'
+        }`}
         style={pageStyle}
       >
         <div className="employee-dashboard-loading">
           <div className="employee-loader"></div>
-
-          <h2>
-            Loading Employee Dashboard...
-          </h2>
+          <h2>Loading Employee Dashboard...</h2>
         </div>
       </div>
     )
@@ -585,13 +728,15 @@ function EmployeeDashboard() {
   if (error) {
     return (
       <div
-        className={`employee-dashboard-page ${employeeTheme === 'dark' ? 'employee-dark-theme' : 'employee-light-theme'}`}
+        className={`employee-dashboard-page ${
+          employeeTheme === 'dark'
+            ? 'employee-dark-theme'
+            : 'employee-light-theme'
+        }`}
         style={pageStyle}
       >
         <div className="employee-dashboard-error">
-          <h2>
-            Unable to Load Dashboard
-          </h2>
+          <h2>Unable to Load Dashboard</h2>
 
           <p>{error}</p>
 
@@ -618,20 +763,25 @@ function EmployeeDashboard() {
 
   return (
     <div
-      className={`employee-dashboard-page ${employeeTheme === 'dark' ? 'employee-dark-theme' : 'employee-light-theme'}`}
+      className={`employee-dashboard-page ${
+        employeeTheme === 'dark'
+          ? 'employee-dark-theme'
+          : 'employee-light-theme'
+      }`}
       style={pageStyle}
     >
+
       <Navbar
         type="dashboard"
         companyName={tenant?.companyName || 'TenantOS'}
         userName={employeeName}
-        role="Employee"
+        role={employeeRole || 'Employee'}
         onLogout={handleLogout}
       />
 
       <div className="employee-app-layout">
 
-        {/* EMPLOYEE SIDEBAR */}
+        {/* SIDEBAR */}
 
         <EmployeeSidebar
           activePage={activePage}
@@ -641,9 +791,9 @@ function EmployeeDashboard() {
           onLogout={handleLogout}
           companyLogo={companyLogo}
           companyName={tenant?.companyName}
+          permissions={employeePermissions}
+          role={employeeRole}
         />
-
-        {/* MAIN CONTENT */}
 
         <main className="employee-main-content">
 
@@ -657,7 +807,7 @@ function EmployeeDashboard() {
             setSidebarOpen={setSidebarOpen}
           />
 
-          {/* DASHBOARD CONTENT */}
+          {/* DASHBOARD */}
 
           {activePage === 'Dashboard' ? (
 
@@ -672,7 +822,44 @@ function EmployeeDashboard() {
               handleMenuClick={handleMenuClick}
             />
 
-          ) : activePage === 'My Tasks' ? (
+          ) : activePage === 'Profile' ? (
+
+            /* PROFILE */
+
+            <div className="employee-page-body">
+
+              <section className="employee-section-heading employee-inner-page-heading">
+
+                <div>
+                  <span className="employee-eyebrow">
+                    EMPLOYEE WORKSPACE
+                  </span>
+
+                  <h1>My Profile</h1>
+
+                  <p>
+                    View your registered employee information.
+                  </p>
+                </div>
+
+              </section>
+
+              <EmployeeProfileCard
+                employeeName={employeeName}
+                profileComplete={profileComplete}
+                tenant={tenant}
+                employee={employee}
+                navigate={navigate}
+                handleProfile={handleProfile}
+                isViewer={isViewer}
+              />
+
+            </div>
+
+          ) : activePage === 'My Tasks' &&
+            canAccessPage('My Tasks') ? (
+
+            /* MY TASKS */
 
             <EmployeeTasks
               fetchMyTasks={fetchMyTasks}
@@ -688,19 +875,33 @@ function EmployeeDashboard() {
               fileInputReset={fileInputReset}
               submittingTask={submittingTask}
               handleSubmitTask={handleSubmitTask}
+              readOnly={isViewer}
             />
 
-          ) : activePage === 'Reports' ? (
+          ) : activePage === 'Leave Request' &&
+            canAccessPage('Leave Request') ? (
 
-            <EmployeeReports />
-
-          ) : activePage === 'Leave Request' ? (
+            /* EMPLOYEE LEAVE REQUEST */
 
             <EmployeeLeaveRequest
               tenant={tenant}
             />
 
-          ) : activePage === 'Settings' ? (
+         ) : activePage === 'Reports' &&
+  canAccessPage('Reports') ? (
+
+  /* ROLE-BASED REPORTS */
+
+  employeeRole === 'manager' ? (
+    <ManagerReports />
+  ) : (
+    <EmployeeReports />
+  )
+
+          ) : activePage === 'Settings' &&
+            canAccessPage('Settings') ? (
+
+            /* SETTINGS */
 
             <EmployeeSettings
               employee={employee}
@@ -711,53 +912,74 @@ function EmployeeDashboard() {
 
           ) : (
 
+            /* OTHER PAGES / MANAGER PLACEHOLDERS */
+
             <div className="employee-page-body">
 
               <section className="employee-section-heading employee-inner-page-heading">
+
                 <div>
+
                   <span className="employee-eyebrow">
-                    EMPLOYEE WORKSPACE
+                    {isViewer
+                      ? 'READ ONLY WORKSPACE'
+                      : `${employeeRole.toUpperCase()} WORKSPACE`}
                   </span>
 
                   <h1>{activePage}</h1>
 
                   <p>
-                    Manage and view your{' '}
-                    {activePage.toLowerCase()} information.
+                    {activePage === 'Leave Approvals'
+                      ? 'Review and manage employee leave requests.'
+                      : activePage === 'Task Management'
+                        ? 'Create, assign and manage employee tasks.'
+                        : activePage === 'Employee Management'
+                          ? 'View and manage employee information.'
+                          : `View your ${activePage.toLowerCase()} information.`}
                   </p>
+
                 </div>
+
               </section>
 
               <section className="employee-coming-soon-panel">
 
                 <div className="employee-coming-soon-icon">
+
                   {{
                     'My Projects': '▣',
                     Attendance: '◷',
-                    'Leave Request': '▤',
-                    'My Tasks': '✓',
-                    Profile: '♙',
-                    Reports: '▥',
-                    Settings: '⚙'
+                    'My Attendance': '◷',
+                    'My Leaves': '▤',
+                    'Leave Approvals': '▤',
+                    'Task Management': '✓',
+                    'Employee Management': '♧',
+                    'Company Employees': '♧',
+                    'Team Management': '♧',
+                    Departments: '▦',
+                    'Roles & Permissions': '⚙'
                   }[activePage] || '▦'}
+
                 </div>
 
                 <h2>{activePage}</h2>
 
                 <p>
-                  This section is ready for UI integration.
-                  Its data and actions can be connected to
-                  your existing TenantOS APIs.
+                  {activePage === 'Leave Approvals'
+                    ? 'Leave approval component and backend API integration are pending.'
+                    : activePage === 'Task Management'
+                      ? 'Task assignment and management component integration is pending.'
+                      : activePage === 'Employee Management'
+                        ? 'Employee list and edit functionality integration is pending.'
+                        : 'This section is ready for UI integration.'}
                 </p>
 
               </section>
 
             </div>
-
           )}
 
         </main>
-
       </div>
     </div>
   )

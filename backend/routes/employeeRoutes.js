@@ -155,16 +155,12 @@ router.get(
 // Employee Notification Preferences
 // =====================================
 
-// Get Notification Preferences
-
 router.get(
     "/notification-preferences",
     tenantMiddleware,
     employeeAuthMiddleware,
     getNotificationPreferences
 );
-
-// Update Notification Preferences
 
 router.put(
     "/notification-preferences",
@@ -174,7 +170,7 @@ router.put(
 );
 
 // =====================================
-// Employee Dashboard Test
+// Employee Dashboard
 // =====================================
 
 router.get(
@@ -182,13 +178,85 @@ router.get(
     tenantMiddleware,
     employeeAuthMiddleware,
     employeeProfileMiddleware,
-    (req, res) => {
-        res.status(200).json({
-            success: true,
-            message: "Employee dashboard access granted",
-            employeeId: req.employeeRecord.employeeId,
-            isProfileComplete: req.employeeRecord.isProfileComplete
-        });
+    async (req, res) => {
+        try {
+            console.log("UPDATED EMPLOYEE DASHBOARD ROUTE HIT");
+
+            const { Role } = req.tenantModels;
+
+            // Get logged-in employee
+            const employee = req.employeeRecord;
+
+            if (!employee) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Employee record not found"
+                });
+            }
+
+            // Debug employee record
+            console.log(
+                "DASHBOARD EMPLOYEE RECORD:",
+                employee.toObject
+                    ? employee.toObject()
+                    : employee
+            );
+
+            // Find employee role
+            const role = await Role.findOne({
+                tenantId: req.tenantId,
+                roleName: employee.role
+            });
+
+            if (!role) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Employee role not found"
+                });
+            }
+
+            // Employee details
+            const employeeDetails = {
+                employeeId: employee.employeeId || "",
+                fullName: employee.fullName || "",
+                username: employee.username || "",
+                email: employee.email || "",
+                tenantId: employee.tenantId || req.tenantId,
+                role: employee.role || "",
+                department: employee.department || "",
+                designation: employee.designation || "",
+                joiningDate: employee.joiningDate || null,
+                phoneNumber: employee.phoneNumber || "",
+                isProfileComplete:
+                    employee.isProfileComplete ?? false,
+                status: employee.status || ""
+            };
+
+            return res.status(200).json({
+                success: true,
+                message: "Employee dashboard access granted",
+
+                employee: employeeDetails,
+
+                // Existing fields retained for compatibility
+                employeeId: employee.employeeId,
+                isProfileComplete: employee.isProfileComplete,
+                role: employee.role,
+                permissions: role.permissions || []
+            });
+
+        } catch (error) {
+            console.error(
+                "Employee Dashboard Error:",
+                error
+            );
+
+            return res.status(500).json({
+                success: false,
+                message: "Failed to load employee dashboard",
+                error: error.message
+            });
+        }
     }
 );
 

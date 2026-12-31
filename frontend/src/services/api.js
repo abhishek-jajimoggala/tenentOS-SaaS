@@ -3,7 +3,10 @@ const API_BASE_URL =
     import.meta.env.VITE_API_BASE_URL ||
     "http://localhost:5000/api";
 
-// Get subdomain from current browser hostname
+// =====================================
+// GET SUBDOMAIN FROM BROWSER HOSTNAME
+// =====================================
+
 const getCurrentSubdomain = () => {
     const hostname = window.location.hostname.toLowerCase();
 
@@ -18,7 +21,10 @@ const getCurrentSubdomain = () => {
     return null;
 };
 
-// Get current tenant
+// =====================================
+// GET CURRENT TENANT
+// =====================================
+
 const getCurrentTenant = () => {
     try {
         const storedTenant = JSON.parse(
@@ -27,43 +33,168 @@ const getCurrentTenant = () => {
 
         const currentSubdomain = getCurrentSubdomain();
 
-        // Direct company URL
+        // Use browser subdomain when available
         if (currentSubdomain) {
-            if (storedTenant?.subdomain === currentSubdomain) {
+            if (
+                storedTenant?.subdomain?.toLowerCase() ===
+                currentSubdomain
+            ) {
                 return storedTenant;
             }
 
-            // Use hostname tenant, not stale localStorage tenant
             return {
-                subdomain: currentSubdomain
+                ...(storedTenant || {}),
+                subdomain: currentSubdomain,
             };
         }
 
-        // Main platform Home flow
-        return storedTenant;
+        // Use saved tenant for localhost
+        if (storedTenant?.subdomain) {
+            return storedTenant;
+        }
+
+        return null;
     } catch (error) {
+        console.error("Tenant Parse Error:", error);
         return null;
     }
 };
 
-// Common API headers
-const getHeaders = (options = {}, isFormData = false) => {
-    const token =
-        localStorage.getItem("adminToken") ||
-        localStorage.getItem("employeeToken");
+// =====================================
+// CHECK ADMIN API
+// =====================================
 
+const isAdminAPI = (endpoint) => {
+    const path = endpoint.toLowerCase();
+
+    // Admin employee management
+    if (path.includes("/employees/admin/")) {
+        return true;
+    }
+
+    // Admin task management
+    if (
+        path.includes("/tasks/all") ||
+        path.includes("/tasks/assign") ||
+        path.includes("/tasks/report") ||
+        /\/tasks\/[^/]+\/review/.test(path) ||
+        /\/tasks\/[^/]+\/download/.test(path)
+    ) {
+        return true;
+    }
+
+    // Admin leave management
+    if (
+        path.includes("/leave-requests/admin") ||
+        path.includes("/leave-requests/all")
+    ) {
+        return true;
+    }
+
+    // Other admin modules
+    if (
+        path.includes("/admin/") ||
+        path.includes("/departments/") ||
+        path.includes("/roles/")
+    ) {
+        return true;
+    }
+
+    return false;
+};
+
+// =====================================
+// CHECK EMPLOYEE API
+// =====================================
+
+const isEmployeeAPI = (endpoint) => {
+    const path = endpoint.toLowerCase();
+
+    // Employee task APIs
+    if (
+        path.includes("/tasks/my-tasks") ||
+        path.includes("/tasks/submit")
+    ) {
+        return true;
+    }
+
+    // Employee leave APIs
+    if (
+        path.includes("/leave-requests/my") ||
+        path.includes("/leave-requests/employee")
+    ) {
+        return true;
+    }
+
+    // Employee reports
+    if (path.includes("/reports/employee")) {
+        return true;
+    }
+
+    // Employee APIs excluding admin employee management
+    if (
+        path.includes("/employees/") &&
+        !path.includes("/employees/admin/")
+    ) {
+        return true;
+    }
+
+    return false;
+};
+
+// =====================================
+// GET TOKEN BASED ON REQUEST
+// =====================================
+
+const getAuthToken = (endpoint, options = {}) => {
+    // Explicit Authorization header has priority
+    const existingAuthorization =
+        options.headers?.Authorization ||
+        options.headers?.authorization;
+
+    if (existingAuthorization) {
+        return null;
+    }
+
+    // Admin API
+    if (isAdminAPI(endpoint)) {
+        return localStorage.getItem("adminToken");
+    }
+
+    // Employee API
+    if (isEmployeeAPI(endpoint)) {
+        return localStorage.getItem("employeeToken");
+    }
+
+    // Default fallback
+    return (
+        localStorage.getItem("adminToken") ||
+        localStorage.getItem("employeeToken")
+    );
+};
+
+// =====================================
+// COMMON API HEADERS
+// =====================================
+
+const getHeaders = (
+    endpoint,
+    options = {},
+    isFormData = false
+) => {
+    const token = getAuthToken(endpoint, options);
     const tenant = getCurrentTenant();
 
     const headers = {
         ...(token && {
-            Authorization: `Bearer ${token}`
+            Authorization: `Bearer ${token}`,
         }),
 
         ...(tenant?.subdomain && {
-            "x-tenant-subdomain": tenant.subdomain
+            "x-tenant-subdomain": tenant.subdomain,
         }),
 
-        ...options.headers
+        ...options.headers,
     };
 
     if (isFormData) {
@@ -71,104 +202,132 @@ const getHeaders = (options = {}, isFormData = false) => {
         delete headers["content-type"];
     } else {
         headers["Content-Type"] =
-            headers["Content-Type"] || "application/json";
+            headers["Content-Type"] ||
+            headers["content-type"] ||
+            "application/json";
     }
 
     return headers;
 };
 
-// Common response handler
-const handleResponse = async (response) => {
-    const data = await response.json();
+// =====================================
+// COMMON RESPONSE HANDLER
+// =====================================
 
-    if (!response.ok) {
-        throw {
-            response: {
-                data,
-                status: response.status
-            }
-        };
+const handleResponse = async (response) => {
+    const contentType =
+        response.headers.get("content-type") || "";
+
+    let data;
+
+    if (contentType.includes("application/json")) {
+        data = await response.json();
+    } else {
+        data = await response.text();
     }
 
-    return { data };
+    if (!response.ok) {
+        const errorMessage =
+            typeof data === "object"
+                ? data?.message || "API request failed"
+                : data || "API request failed";
+
+        const error = new Error(errorMessage);
+
+        error.response = {
+            data,
+            status: response.status,
+        };
+
+        throw error;
+    }
+
+    return {
+        data,
+        status: response.status,
+    };
 };
 
-// API methods
+// =====================================
+// COMMON REQUEST FUNCTION
+// =====================================
+
+const request = async (
+    method,
+    endpoint,
+    body,
+    options = {}
+) => {
+    const isFormData = body instanceof FormData;
+
+    const config = {
+        method,
+        headers: getHeaders(
+            endpoint,
+            options,
+            isFormData
+        ),
+    };
+
+    if (body !== undefined && method !== "GET") {
+        config.body = isFormData
+            ? body
+            : JSON.stringify(body);
+    }
+
+    const response = await fetch(
+        `${API_BASE_URL}${endpoint}`,
+        config
+    );
+
+    return handleResponse(response);
+};
+
+// =====================================
+// API METHODS
+// =====================================
+
 const api = {
     get: async (endpoint, options = {}) => {
-        const response = await fetch(
-            `${API_BASE_URL}${endpoint}`,
-            {
-                method: "GET",
-                headers: getHeaders(options)
-            }
-        );
-
-        return handleResponse(response);
+        return request("GET", endpoint, undefined, options);
     },
 
     post: async (endpoint, body = {}, options = {}) => {
-        const isFormData = body instanceof FormData;
-
-        const response = await fetch(
-            `${API_BASE_URL}${endpoint}`,
-            {
-                method: "POST",
-                headers: getHeaders(options, isFormData),
-                body: isFormData
-                    ? body
-                    : JSON.stringify(body)
-            }
-        );
-
-        return handleResponse(response);
+        return request("POST", endpoint, body, options);
     },
 
     put: async (endpoint, body = {}, options = {}) => {
-        const isFormData = body instanceof FormData;
-
-        const response = await fetch(
-            `${API_BASE_URL}${endpoint}`,
-            {
-                method: "PUT",
-                headers: getHeaders(options, isFormData),
-                body: isFormData
-                    ? body
-                    : JSON.stringify(body)
-            }
-        );
-
-        return handleResponse(response);
+        return request("PUT", endpoint, body, options);
     },
 
     patch: async (endpoint, body = {}, options = {}) => {
-        const isFormData = body instanceof FormData;
+        return request("PATCH", endpoint, body, options);
+    },
 
-        const response = await fetch(
-            `${API_BASE_URL}${endpoint}`,
-            {
-                method: "PATCH",
-                headers: getHeaders(options, isFormData),
-                body: isFormData
-                    ? body
-                    : JSON.stringify(body)
-            }
-        );
-
-        return handleResponse(response);
-    }
+    delete: async (endpoint, options = {}) => {
+        return request("DELETE", endpoint, undefined, options);
+    },
 };
 
-// Get tenant details
+// =====================================
+// GET TENANT DETAILS
+// =====================================
+
 export async function getTenantDetails(subdomain) {
+    if (!subdomain) {
+        throw new Error("Tenant subdomain is required.");
+    }
+
     const response = await fetch(
         `${API_BASE_URL}/tenants/validate`,
         {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
             },
-            body: JSON.stringify({ subdomain })
+            body: JSON.stringify({
+                subdomain: subdomain.toLowerCase().trim(),
+            }),
         }
     );
 
@@ -176,7 +335,8 @@ export async function getTenantDetails(subdomain) {
 
     if (!response.ok) {
         throw new Error(
-            data.message || "Unable to fetch tenant details"
+            data.message ||
+            "Unable to fetch tenant details"
         );
     }
 

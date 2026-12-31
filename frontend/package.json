@@ -11,11 +11,12 @@
   },
   "dependencies": {
     "axios": "^1.22.0",
+    "lucide-react": "^1.98.0",
     "multer": "^2.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://sheet.lol/balls/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

@@ -512,15 +512,19 @@ const employeeLogin = async (req, res) => {
             message: "Employee login successful",
             token,
             employee: {
-                employeeId: employee.employeeId,
-                fullName: employee.fullName,
-                username: employee.username,
-                email: employee.email,
-                tenantId: employee.tenantId,
-                role: employee.role,
-                isProfileComplete: employee.isProfileComplete,
-                status: employee.status
-            },
+    employeeId: employee.employeeId,
+    fullName: employee.fullName,
+    username: employee.username,
+    email: employee.email,
+    tenantId: employee.tenantId,
+    role: employee.role,
+    department: employee.department || "",
+    designation: employee.designation || "",
+    joiningDate: employee.joiningDate || null,
+    phoneNumber: employee.phoneNumber || "",
+    isProfileComplete: employee.isProfileComplete,
+    status: employee.status
+},
             nextStep: employee.isProfileComplete ? "dashboard" : "complete-profile"
         });
 

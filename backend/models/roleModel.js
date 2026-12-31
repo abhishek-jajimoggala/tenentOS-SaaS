@@ -45,7 +45,6 @@ const roleSchema = new mongoose.Schema(
     }
 );
 
-// Role name must be unique within a tenant
 roleSchema.index(
     { tenantId: 1, roleName: 1 },
     { unique: true }
