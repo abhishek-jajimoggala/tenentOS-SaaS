@@ -26,75 +26,69 @@ const faqs = [
   { q: "I can't find my company. What should I do?", a: "Check the spelling, then ask your company admin for the correct address." },
 ];
 
-function HomeSections() {
-  const [active, setActive] = useState(0);
-  const current = modules[active];
+function goToSignIn() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  document.getElementById("company-domain")?.focus({ preventScroll: true });
+}
+
+function HomeSectionsAlt() {
+  const [company, setCompany] = useState("");
+  const [role, setRole] = useState(0);
+  const slug = company.toLowerCase().replace(/[^a-z0-9-]/g, "") || "yourname";
 
   return (
-    <div className="hs">
-      <section id="workspace" className="hs-block hs-split">
-        <div>
-          <h2>Your company gets its own workspace</h2>
-          <p>TenantOS serves many companies on one platform. Each one signs in at its own address and manages its own people.</p>
-        </div>
-        <ul className="hs-addresses">
-          {["nexora", "cloudsphere", "medicore"].map((name) => (
-            <li key={name}><strong>{name}</strong>.tenantos.com</li>
-          ))}
-        </ul>
+    <div className="ha">
+      <section id="workspace" className="ha-hero">
+        <h2>Your company gets its own workspace</h2>
+        <p>TenantOS serves many companies on one platform. Each one signs in at its own address and manages its own people.</p>
+        <label htmlFor="ha-preview">Type a company name to preview an address</label>
+        <input id="ha-preview" value={company} placeholder="nexora" maxLength={30}
+          onChange={(e) => setCompany(e.target.value)} />
+        <output className="ha-url" htmlFor="ha-preview"><strong>{slug}</strong>.tenantos.com</output>
       </section>
 
-      <section className="hs-block">
+      <section className="ha-block">
         <h2>Tools for managing your workforce</h2>
-        <div className="hs-modules">
-          <div className="hs-tabs">
-            {modules.map((m, i) => (
-              <button key={m.name} aria-pressed={i === active} onClick={() => setActive(i)}>
-                {m.name}
-              </button>
-            ))}
-          </div>
-          <div className="hs-panel">
-            <h3>{current.name}</h3>
-            <p>{current.text}</p>
-            <ul>{current.points.map((p) => <li key={p}>{p}</li>)}</ul>
-          </div>
-        </div>
+        {modules.map((m) => (
+          <article key={m.name} className="ha-row">
+            <h3>{m.name}</h3>
+            <p>{m.text}</p>
+            <ul>{m.points.map((p) => <li key={p}>{p}</li>)}</ul>
+          </article>
+        ))}
       </section>
 
-      <section className="hs-block">
+      <section className="ha-block">
         <h2>How your company gets started</h2>
-        <ol className="hs-steps">
+        <ol className="ha-timeline">
           {steps.map((s) => (
             <li key={s.title}><h3>{s.title}</h3><p>{s.text}</p></li>
           ))}
         </ol>
       </section>
 
-      <section className="hs-block">
+      <section className="ha-block">
         <h2>What each person can do</h2>
-        <dl className="hs-roles">
-          {roles.map((r) => (
-            <div key={r.name}><dt>{r.name}</dt><dd>{r.text}</dd></div>
+        <div className="ha-switch">
+          {roles.map((r, i) => (
+            <button type="button" key={r.name} aria-pressed={i === role} onClick={() => setRole(i)}>
+              {r.name}
+            </button>
           ))}
-        </dl>
+        </div>
+        <p className="ha-role" aria-live="polite">{roles[role].text}</p>
       </section>
 
-      <section className="hs-block hs-faq">
+      <section className="ha-block">
         <h2>Common questions</h2>
         {faqs.map((f) => (
-          <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>
+          <details key={f.q} name="ha-faq"><summary>{f.q}</summary><p>{f.a}</p></details>
         ))}
       </section>
 
-      <section className="hs-block hs-cta">
+      <section className="ha-cta">
         <h2>Ready to sign in?</h2>
-        <button onClick={() => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          document.getElementById("company-domain")?.focus({ preventScroll: true });
-        }}>
-          Enter your company
-        </button>
+        <button type="button" onClick={goToSignIn}>Enter your company</button>
       </section>
     </div>
   );
