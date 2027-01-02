@@ -72,6 +72,15 @@ const RoleManagement = () => {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
+    // Check whether the currently edited role is a system role
+    const editingRole = roles.find(
+        (role) => role._id === editingId
+    );
+
+    const isEditingSystemRole = Boolean(
+        editingRole?.isSystemRole
+    );
+
     // =====================================
     // FETCH ROLES
     // =====================================
@@ -133,9 +142,6 @@ const RoleManagement = () => {
     // =====================================
 
     const openEditForm = (role) => {
-        // System roles cannot be edited
-        if (role.isSystemRole) return;
-
         setEditingId(role._id);
 
         setForm({
@@ -178,20 +184,29 @@ const RoleManagement = () => {
             setError("");
             setMessage("");
 
-            const payload = {
-                roleName: form.roleName.trim(),
-                description: form.description.trim(),
-                permissions: form.permissions,
-            };
-
             if (editingId) {
+                // System role name cannot be changed.
+                // Backend accepts only description and permissions.
+
+                const payload = {
+                    description: form.description.trim(),
+                    permissions: form.permissions,
+                };
+
                 await api.put(
                     `/admin/roles/${editingId}`,
                     payload
                 );
 
                 setMessage("Role updated successfully.");
+
             } else {
+                const payload = {
+                    roleName: form.roleName.trim(),
+                    description: form.description.trim(),
+                    permissions: form.permissions,
+                };
+
                 await api.post(
                     "/admin/roles",
                     payload
@@ -317,7 +332,9 @@ const RoleManagement = () => {
                         <div>
                             <h3>
                                 {editingId
-                                    ? "Edit Custom Role"
+                                    ? isEditingSystemRole
+                                        ? "Edit System Role"
+                                        : "Edit Custom Role"
                                     : "Create Custom Role"}
                             </h3>
 
@@ -347,6 +364,7 @@ const RoleManagement = () => {
                             id="roleName"
                             type="text"
                             value={form.roleName}
+                            disabled={Boolean(editingId)}
                             onChange={(event) =>
                                 setForm({
                                     ...form,
@@ -356,6 +374,12 @@ const RoleManagement = () => {
                             placeholder="Example: HR Executive"
                             required
                         />
+
+                        {isEditingSystemRole && (
+                            <small>
+                                System role name cannot be changed.
+                            </small>
+                        )}
                     </div>
 
                     {/* DESCRIPTION */}
@@ -531,23 +555,23 @@ const RoleManagement = () => {
                                 {/* ACTIONS */}
 
                                 <td>
-                                    {role.isSystemRole ? (
-                                        <span className="role-protected">
-                                            Protected
-                                        </span>
-                                    ) : (
-                                        <div className="role-actions">
+                                    <div className="role-actions">
 
-                                            <button
-                                                type="button"
-                                                className="role-action-btn role-edit-btn"
-                                                onClick={() =>
-                                                    openEditForm(role)
-                                                }
-                                            >
-                                                Edit
-                                            </button>
+                                        <button
+                                            type="button"
+                                            className="role-action-btn role-edit-btn"
+                                            onClick={() =>
+                                                openEditForm(role)
+                                            }
+                                        >
+                                            Edit
+                                        </button>
 
+                                        {role.isSystemRole ? (
+                                            <span className="role-protected">
+                                                Protected
+                                            </span>
+                                        ) : (
                                             <button
                                                 type="button"
                                                 className="role-action-btn role-delete-btn"
@@ -557,9 +581,9 @@ const RoleManagement = () => {
                                             >
                                                 Delete
                                             </button>
+                                        )}
 
-                                        </div>
-                                    )}
+                                    </div>
                                 </td>
 
                             </tr>

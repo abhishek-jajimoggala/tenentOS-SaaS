@@ -49,14 +49,37 @@ const hideSubmissionPaths = (task) => {
     return taskData;
 };
 
+
 // =====================================
-// ADMIN ASSIGNS TASK
+// ADMIN / MANAGER ASSIGNS TASK
 // =====================================
 
 const assignTask = async (req, res) => {
     try {
         const Task = req.tenantModels.Task;
         const Employee = req.tenantModels.Employee;
+
+        const isManager = !!req.employeeRecord;
+        const isAdmin = !!req.admin;
+
+        // Authentication check
+        if (!isAdmin && !isManager) {
+            return res.status(401).json({
+                success: false,
+                message: "Authentication required"
+            });
+        }
+
+        // Manager permission check
+        if (
+            isManager &&
+            !req.employeePermissions?.includes("manage_tasks")
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "You do not have permission to assign tasks"
+            });
+        }
 
         const {
             title,
@@ -65,10 +88,14 @@ const assignTask = async (req, res) => {
             deadline
         } = req.body || {};
 
+        // Required fields validation
         if (
-            !title?.trim() ||
-            !description?.trim() ||
-            !employeeId?.trim() ||
+            typeof title !== "string" ||
+            !title.trim() ||
+            typeof description !== "string" ||
+            !description.trim() ||
+            typeof employeeId !== "string" ||
+            !employeeId.trim() ||
             !deadline
         ) {
             return res.status(400).json({
@@ -77,6 +104,7 @@ const assignTask = async (req, res) => {
             });
         }
 
+        // Deadline validation
         const taskDeadline = new Date(deadline);
 
         if (
@@ -89,33 +117,46 @@ const assignTask = async (req, res) => {
             });
         }
 
+        // Find active Worker in the same tenant
         const employee = await Employee.findOne({
             employeeId: employeeId.trim(),
             tenantId: req.tenantId,
-            status: "active"
+            status: "active",
+            role: /^worker$/i
         });
 
         if (!employee) {
             return res.status(404).json({
                 success: false,
-                message: "Active employee not found in this company"
+                message: "Active Worker not found in this company"
             });
         }
 
-        const adminId = req.admin.adminId || req.admin.id;
-
-        const task = await Task.create({
+        // Prepare task data
+        const taskData = {
             title: title.trim(),
             description: description.trim(),
             assignedTo: employee._id,
             employeeId: employee.employeeId,
             tenantId: req.tenantId,
-            assignedBy: adminId,
             deadline: taskDeadline,
             status: "Assigned"
-        });
+        };
 
-        // Notify employee
+        // Admin or Manager assigner
+        if (isAdmin) {
+            taskData.assignedBy =
+                req.admin.adminId || req.admin.id;
+            taskData.assignedByEmployee = null;
+        } else {
+            taskData.assignedBy = null;
+            taskData.assignedByEmployee =
+                req.employeeRecord._id;
+        }
+
+        const task = await Task.create(taskData);
+
+        // Notify assigned Worker
         await sendTaskNotification({
             tenantModels: req.tenantModels,
             tenantId: req.tenantId,

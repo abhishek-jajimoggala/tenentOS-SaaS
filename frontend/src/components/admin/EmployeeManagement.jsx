@@ -51,6 +51,44 @@ const EmployeeManagement = ({
   const [departmentsLoading, setDepartmentsLoading] = useState(false);
   const [departmentsError, setDepartmentsError] = useState('');
 
+
+  // =====================================
+// DEPARTMENT-WISE DESIGNATIONS
+// =====================================
+
+const designationOptions = {
+  IT: [
+    "Software Developer",
+    "Frontend Developer",
+    "Backend Developer",
+    "Full Stack Developer",
+    "QA Engineer",
+    "DevOps Engineer",
+    "System Administrator",
+    "Technical Lead"
+  ],
+
+  "OPERATION MANAGEMENT": [
+    "Operations Executive",
+    "Operations Manager",
+    "Process Associate",
+    "Team Lead",
+    "Operations Analyst"
+  ],
+
+  "Software Development Department": [
+    "Software Developer",
+    "Frontend Developer",
+    "Backend Developer",
+    "Full Stack Developer",
+    "Software Architect",
+    "Technical Lead",
+    "Project Lead"
+  ]
+};
+
+const selectedDepartmentDesignations =
+  designationOptions[employeeForm.department] || [];
   // =====================================
   // FETCH COMPANY ROLES
   // =====================================
@@ -285,6 +323,8 @@ const EmployeeManagement = ({
                     <th>Name</th>
                     <th>Email</th>
                     <th>Role</th>
+                    <th>Department</th>
+                    <th>Designation</th>
                     <th>Status</th>
                     <th>Profile</th>
                     <th>Actions</th>
@@ -320,7 +360,9 @@ const EmployeeManagement = ({
                       <td>
                         {emp.fullName || 'Profile Incomplete'}
                       </td>
+                      <td>{emp.department || 'Not Assigned'}</td>
 
+<td>{emp.designation || 'Not Assigned'}</td>
                       <td>
                         {emp.email || 'N/A'}
                       </td>
@@ -594,19 +636,53 @@ const EmployeeManagement = ({
 
               {/* DESIGNATION */}
 
-              <div className="admin-form-group">
+              {/* DESIGNATION */}
 
-                <label>Designation</label>
+{/* DYNAMIC DESIGNATION */}
 
-                <input
-                  type="text"
-                  name="designation"
-                  value={employeeForm.designation}
-                  onChange={handleEmployeeFormChange}
-                  placeholder="Software Developer"
-                />
+<div className="admin-form-group">
 
-              </div>
+  <label>Designation</label>
+
+  {selectedDepartmentDesignations.length > 0 ? (
+
+    <select
+      name="designation"
+      value={employeeForm.designation}
+      onChange={handleEmployeeFormChange}
+      disabled={!employeeForm.department}
+    >
+
+      <option value="">Select Designation</option>
+
+      {selectedDepartmentDesignations.map((designation) => (
+
+        <option key={designation} value={designation}>
+          {designation}
+        </option>
+
+      ))}
+
+    </select>
+
+  ) : (
+
+    <input
+      type="text"
+      name="designation"
+      value={employeeForm.designation}
+      onChange={handleEmployeeFormChange}
+      placeholder={
+        employeeForm.department
+          ? "Enter custom designation"
+          : "Select department first"
+      }
+      disabled={!employeeForm.department}
+    />
+
+  )}
+
+</div>
 
               {/* JOINING DATE */}
 

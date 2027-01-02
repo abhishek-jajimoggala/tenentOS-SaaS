@@ -2100,3 +2100,236 @@
     min-width: 100px;
   }
 }
+
+/* =========================================
+   EMPLOYEE MANAGEMENT - UI IMPROVEMENTS
+========================================= */
+
+.admin-panel {
+  box-shadow: 0 5px 22px rgba(15, 23, 42, 0.045);
+}
+
+/* Employee header */
+
+.admin-panel-header h2 {
+  color: #172554;
+  font-size: 22px;
+  font-weight: 750;
+}
+
+.admin-panel-header p {
+  line-height: 1.6;
+}
+
+/* Employee statistics */
+
+.admin-stats-grid {
+  gap: 18px;
+}
+
+.admin-stat-card {
+  border: 1px solid #e8edf5;
+  border-radius: 15px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+}
+
+/* Search and filters */
+
+.admin-employee-filters {
+  padding: 15px;
+  background: #f8fafc;
+  border: 1px solid #e8edf5;
+  border-radius: 12px;
+}
+
+.admin-search-box,
+.admin-status-filter {
+  min-height: 43px;
+  border-radius: 9px;
+  background: #fff;
+  border: 1px solid #dce3ed;
+}
+
+.admin-search-box input {
+  font-size: 13px;
+}
+
+.admin-search-box:focus-within,
+.admin-status-filter:focus {
+  border-color: var(--admin-primary);
+  outline: none;
+}
+
+/* Employee table */
+
+.admin-table-wrapper {
+  border-radius: 12px;
+  border: 1px solid #e5eaf1;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.025);
+}
+
+.admin-table {
+  min-width: 1250px;
+}
+
+.admin-table th {
+  padding: 16px;
+  background: #f5f7fb;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.45px;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 15px 16px;
+  font-size: 13px;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.admin-table tbody tr:hover {
+  background: #f8faff;
+}
+
+/* Department and designation columns */
+
+.admin-table td:nth-child(6),
+.admin-table td:nth-child(7) {
+  color: #475569;
+  font-weight: 550;
+}
+
+/* Employee action buttons */
+
+.admin-employee-actions {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.admin-employee-actions button {
+  min-width: 65px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 650;
+  transition: all 0.2s ease;
+}
+
+.admin-employee-actions button:hover {
+  transform: translateY(-1px);
+}
+
+/* Employee form */
+
+.admin-employee-form-panel {
+  border-top: 4px solid var(--admin-primary);
+}
+
+.admin-employee-form {
+  padding-top: 8px;
+}
+
+.admin-form-grid {
+  gap: 22px;
+}
+
+.admin-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.admin-form-group label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-form-group input,
+.admin-form-group select,
+.admin-form-group textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 13px;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  background: #fff;
+  color: #1e293b;
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.admin-form-group input:focus,
+.admin-form-group select:focus,
+.admin-form-group textarea:focus {
+  outline: none;
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-primary) 12%, white);
+}
+
+.admin-form-group input:disabled,
+.admin-form-group select:disabled {
+  background: #f1f5f9;
+  cursor: not-allowed;
+}
+
+/* Form actions */
+
+.admin-form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #e8edf5;
+}
+
+/* Employee details */
+
+.admin-employee-details {
+  border-top: 4px solid var(--admin-primary);
+}
+
+.admin-employee-details-grid > div {
+  min-height: 78px;
+  justify-content: center;
+  background: #fff;
+  border-radius: 11px;
+  transition: all 0.2s ease;
+}
+
+.admin-employee-details-grid > div:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.05);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .admin-panel-header {
+    gap: 14px;
+  }
+
+  .admin-employee-filters {
+    padding: 12px;
+  }
+
+  .admin-table {
+    min-width: 1250px;
+  }
+
+  .admin-form-actions {
+    flex-direction: column;
+  }
+
+  .admin-form-actions button {
+    width: 100%;
+  }
+}

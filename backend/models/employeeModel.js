@@ -41,9 +41,11 @@ const employeeSchema = new mongoose.Schema(
         },
 
         role: {
-            type: String,
-            default: "Worker"
-        },
+    type: String,
+    enum: ["Admin", "Manager", "Viewer","Worker"],
+    default: "Worker",
+    required: true
+},
 
         status: {
             type: String,

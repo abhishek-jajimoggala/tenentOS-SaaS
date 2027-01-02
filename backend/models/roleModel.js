@@ -6,7 +6,11 @@ const roleSchema = new mongoose.Schema(
         roleName: {
             type: String,
             required: true,
-            trim: true
+            trim: true,
+            enum: {
+                values: ["Admin", "Manager", "Viewer", "Worker"],
+                message: "Only Admin, Manager, Viewer and Worker roles are allowed."
+            }
         },
 
         description: {

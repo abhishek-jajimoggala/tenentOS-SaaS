@@ -19,6 +19,10 @@ const {
     getNotificationPreferences,
     updateNotificationPreferences,
 
+    // Viewer - Read Only Company Employee Management
+    getViewerCompanyEmployees,
+    getViewerEmployeeDetails,
+
     // Admin Employee Management
     getAllCompanyEmployees,
     getCompanyEmployeeDetails,
@@ -184,7 +188,6 @@ router.get(
 
             const { Role } = req.tenantModels;
 
-            // Get logged-in employee
             const employee = req.employeeRecord;
 
             if (!employee) {
@@ -194,15 +197,6 @@ router.get(
                 });
             }
 
-            // Debug employee record
-            console.log(
-                "DASHBOARD EMPLOYEE RECORD:",
-                employee.toObject
-                    ? employee.toObject()
-                    : employee
-            );
-
-            // Find employee role
             const role = await Role.findOne({
                 tenantId: req.tenantId,
                 roleName: employee.role
@@ -215,7 +209,6 @@ router.get(
                 });
             }
 
-            // Employee details
             const employeeDetails = {
                 employeeId: employee.employeeId || "",
                 fullName: employee.fullName || "",
@@ -235,10 +228,8 @@ router.get(
             return res.status(200).json({
                 success: true,
                 message: "Employee dashboard access granted",
-
                 employee: employeeDetails,
 
-                // Existing fields retained for compatibility
                 employeeId: employee.employeeId,
                 isProfileComplete: employee.isProfileComplete,
                 role: employee.role,
@@ -258,6 +249,30 @@ router.get(
             });
         }
     }
+);
+
+// =====================================
+// Viewer - Company Employees (Read Only)
+// =====================================
+
+// View Company Employees List
+
+router.get(
+    "/company/employees",
+    tenantMiddleware,
+    employeeAuthMiddleware,
+    authorizePermission("view_employees"),
+    getViewerCompanyEmployees
+);
+
+// View Single Company Employee Details
+
+router.get(
+    "/company/employees/:id",
+    tenantMiddleware,
+    employeeAuthMiddleware,
+    authorizePermission("view_employees"),
+    getViewerEmployeeDetails
 );
 
 // =====================================

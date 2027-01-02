@@ -1321,10 +1321,15 @@ const getAllCompanyEmployees = async (req, res) => {
             }
         }
 
-        const employees = await Employee.find(filter)
-            .select(
-                "employeeId fullName username email phoneNumber dateOfBirth gender address githubUrl linkedinUrl profileImage role status isProfileComplete department designation joiningDate createdAt updatedAt"
-            )
+        const isViewer =
+    req.employeeRecord?.role?.toLowerCase() === "viewer";
+
+const employeeFields = isViewer
+    ? "employeeId fullName email role department designation joiningDate status"
+    : "employeeId fullName username email phoneNumber dateOfBirth gender address githubUrl linkedinUrl profileImage role status isProfileComplete department designation joiningDate createdAt updatedAt";
+
+const employees = await Employee.find(filter)
+    .select(employeeFields)
             .sort({ createdAt: -1 })
             .lean();
 
@@ -1404,7 +1409,101 @@ const getCompanyEmployeeDetails = async (req, res) => {
         return sendError(res, 500, "Failed to fetch employee details");
     }
 };
+// =====================================
+// Viewer - Get Company Employees (Read Only)
+// =====================================
 
+const getViewerCompanyEmployees = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        if (req.employeeRecord?.role?.toLowerCase() !== "viewer") {
+            return sendError(res, 403, "Viewer access required");
+        }
+
+        const { Employee } = getModels(req);
+
+        const { search } = req.query || {};
+
+        const filter = {
+            tenantId: req.tenantId
+        };
+
+        if (search && typeof search === "string" && search.trim()) {
+            const safeSearch = escapeRegex(search.trim());
+
+            filter.$or = [
+                { employeeId: { $regex: safeSearch, $options: "i" } },
+                { fullName: { $regex: safeSearch, $options: "i" } },
+                { email: { $regex: safeSearch, $options: "i" } }
+            ];
+        }
+
+        const employees = await Employee.find(filter)
+            .select(
+                "employeeId fullName email role department designation joiningDate status"
+            )
+            .sort({ createdAt: -1 })
+            .lean();
+
+        return res.status(200).json({
+            success: true,
+            totalEmployees: employees.length,
+            employees
+        });
+
+    } catch (error) {
+        console.error("Viewer Employee List Error:", error.message);
+        return sendError(res, 500, "Failed to fetch employees");
+    }
+};
+
+
+// =====================================
+// Viewer - Get Single Employee Details
+// =====================================
+
+const getViewerEmployeeDetails = async (req, res) => {
+    try {
+        if (!hasTenant(req)) {
+            return sendError(res, 400, "Invalid company");
+        }
+
+        if (req.employeeRecord?.role?.toLowerCase() !== "viewer") {
+            return sendError(res, 403, "Viewer access required");
+        }
+
+        if (!isValidObjectId(req.params.id)) {
+            return sendError(res, 400, "Invalid employee ID");
+        }
+
+        const { Employee } = getModels(req);
+
+        const employee = await Employee.findOne({
+            _id: req.params.id,
+            tenantId: req.tenantId
+        })
+            .select(
+                "employeeId fullName email role department designation joiningDate status"
+            )
+            .lean();
+
+        if (!employee) {
+            return sendError(res, 404, "Employee not found");
+        }
+
+        return res.status(200).json({
+            success: true,
+            employee
+        });
+
+    } catch (error) {
+        console.error("Viewer Employee Details Error:", error.message);
+        return sendError(res, 500, "Failed to fetch employee details");
+    }
+};
 // =====================================
 // 15. Admin - Add Employee
 // =====================================
@@ -1948,5 +2047,7 @@ module.exports = {
     updateCompanyEmployee,
     updateCompanyEmployeeStatus,
     getNotificationPreferences,
-    updateNotificationPreferences
+    updateNotificationPreferences,
+    getViewerCompanyEmployees,
+getViewerEmployeeDetails,
 };

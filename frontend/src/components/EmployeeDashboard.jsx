@@ -14,6 +14,7 @@ import EmployeeLeaveRequest from './employee/EmployeeLeaveRequest'
 import EmployeeReports from './employee/EmployeeReports'
 import EmployeeProfileCard from './employee/EmployeeProfileCard'
 import ManagerReports from './employee/ManagerReports'
+import CompanyEmployeesReadOnly from './employee/CompanyEmployeesReadOnly'
 // =====================================
 // COMPANY THEMES
 // =====================================
@@ -679,6 +680,30 @@ function EmployeeDashboard() {
     setActivePage('Profile')
     setSidebarOpen(false)
   }
+    // =====================================
+  // UPDATE EMPLOYEE PROFILE
+  // =====================================
+
+  const handleProfileUpdate = (updatedEmployee) => {
+    setEmployeeData((previousData) => {
+      if (!previousData) return previousData;
+
+      if (previousData.employee) {
+        return {
+          ...previousData,
+          employee: {
+            ...previousData.employee,
+            ...updatedEmployee,
+          },
+        };
+      }
+
+      return {
+        ...previousData,
+        ...updatedEmployee,
+      };
+    });
+  };
 
   // =====================================
   // SIDEBAR MENU HANDLER
@@ -852,6 +877,7 @@ function EmployeeDashboard() {
                 navigate={navigate}
                 handleProfile={handleProfile}
                 isViewer={isViewer}
+                onProfileUpdate={handleProfileUpdate}
               />
 
             </div>
@@ -897,7 +923,12 @@ function EmployeeDashboard() {
   ) : (
     <EmployeeReports />
   )
+          ) : activePage === 'Company Employees' &&
+            canAccessPage('Company Employees') ? (
 
+            /* VIEWER COMPANY EMPLOYEES - READ ONLY */
+
+            <CompanyEmployeesReadOnly tenant={tenant} />
           ) : activePage === 'Settings' &&
             canAccessPage('Settings') ? (
 

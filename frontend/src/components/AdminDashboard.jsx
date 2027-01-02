@@ -14,6 +14,7 @@
     import TaskManagement from "./admin/TaskManagement";
     import AdminLeaveManagement from "./admin/AdminLeaveManagement";
     import RoleManagement from "./admin/RoleManagement";
+    import Departments from "./admin/Departments";
 
     // =====================================
     // API CONFIGURATION
@@ -612,14 +613,16 @@
         // =====================================
 
         const handleEmployeeFormChange = (e) => {
-            const { name, value } = e.target;
+    const { name, value } = e.target;
 
-            setEmployeeForm((prev) => ({
-                ...prev,
-                [name]: value,
-            }));
-        };
+    setEmployeeForm((prev) => ({
+        ...prev,
+        [name]: value,
 
+        // Reset designation when department changes
+        ...(name === "department" ? { designation: "" } : {}),
+    }));
+};
         // =====================================
         // ADD / UPDATE EMPLOYEE
         // =====================================
@@ -1632,6 +1635,9 @@
                             {activePage === "Roles & Permissions" && (
         <RoleManagement />
     )}
+    {activePage === "Departments" && (
+    <Departments />
+)}
                             {activePage === "Reports" &&
                                 renderReports()}
 
@@ -1647,6 +1653,7 @@
         "Tasks",
         "Leave Requests",
         "Roles & Permissions",
+        "Departments",
         "Reports",
         "Profile",
         "Settings",

@@ -83,13 +83,24 @@ const taskSchema = new mongoose.Schema(
             trim: true
         },
 
+        // Admin who assigned the task
         assignedBy: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Admin",
-            required: true
+            default: null
         },
 
-        // Current deadline
+        // Manager / Employee who assigned the task
+        assignedByEmployee: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Employee",
+            default: null
+        },
+
+        // =====================================
+        // TASK DEADLINE
+        // =====================================
+
         deadline: {
             type: Date,
             required: true,
@@ -117,7 +128,6 @@ const taskSchema = new mongoose.Schema(
 
         // =====================================
         // RESUBMISSION PERMISSION
-        // Admin controls this permission
         // =====================================
 
         resubmissionAllowed: {
@@ -210,5 +220,9 @@ taskSchema.index({
     status: 1,
     submittedAt: -1
 });
+
+// =====================================
+// EXPORT
+// =====================================
 
 module.exports = taskSchema;

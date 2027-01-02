@@ -1,3 +1,4 @@
+
 const { defaultRoles } = require("../config/rolePermissions");
 
 const seedDefaultRoles = async (tenantConnection, tenantId) => {
@@ -12,24 +13,31 @@ const seedDefaultRoles = async (tenantConnection, tenantId) => {
         for (const role of defaultRoles) {
             await Role.findOneAndUpdate(
                 {
-                    tenantId: tenantId,
+                    tenantId,
                     roleName: role.roleName
                 },
                 {
+                    $set: {
+                        description: role.description,
+                        permissions: role.permissions,
+                        isDefault: true,
+                        isSystemRole: true
+                    },
                     $setOnInsert: {
-                        ...role,
-                        tenantId: tenantId
+                        tenantId,
+                        roleName: role.roleName
                     }
                 },
                 {
                     upsert: true,
-                    new: true
+                    new: true,
+                    runValidators: true
                 }
             );
         }
 
         console.log(
-            `Default roles created for tenant: ${tenantId}`
+            `Four default roles seeded successfully for tenant: ${tenantId}`
         );
 
     } catch (error) {

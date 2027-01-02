@@ -31,14 +31,16 @@ const TaskManagement = ({
   const [expandedHistory, setExpandedHistory] = useState({});
 
   // =====================================
-  // ACTIVE EMPLOYEES
+  // ACTIVE WORKER EMPLOYEES ONLY
   // =====================================
 
   const activeEmployees = (employees || []).filter(
-    emp =>
-      String(emp.status || "").trim().toLowerCase() === "active"
+    (emp) =>
+      String(emp.status || "").trim().toLowerCase() === "active" &&
+      String(emp.role || "").trim().toLowerCase() === "worker"
   );
 
+  // IMPORTANT: ALL TASKS
   const allTasks = tasks || [];
 
   // =====================================
@@ -76,7 +78,7 @@ const TaskManagement = ({
       .slice(0, 10);
   };
 
-  const isDeadlineExpired = deadline => {
+  const isDeadlineExpired = (deadline) => {
     if (!deadline) return false;
 
     const date = new Date(deadline);
@@ -87,7 +89,7 @@ const TaskManagement = ({
     );
   };
 
-  const formatDeadline = deadline => {
+  const formatDeadline = (deadline) => {
     if (!deadline) return "Not specified";
 
     const date = new Date(deadline);
@@ -110,13 +112,13 @@ const TaskManagement = ({
   // ASSIGN TASK DATE / TIME
   // =====================================
 
-  const handleDeadlineDateChange = date => {
+  const handleDeadlineDateChange = (date) => {
     const currentTime =
       taskForm.deadlineTime ||
       taskForm.deadline?.slice(11, 16) ||
       "";
 
-    setTaskForm(prev => ({
+    setTaskForm((prev) => ({
       ...prev,
       deadline:
         date && currentTime
@@ -127,13 +129,13 @@ const TaskManagement = ({
     }));
   };
 
-  const handleDeadlineTimeChange = time => {
+  const handleDeadlineTimeChange = (time) => {
     const currentDate =
       taskForm.deadlineDate ||
       taskForm.deadline?.slice(0, 10) ||
       "";
 
-    setTaskForm(prev => ({
+    setTaskForm((prev) => ({
       ...prev,
       deadline:
         currentDate && time
@@ -162,7 +164,7 @@ const TaskManagement = ({
   // TASK STATUS
   // =====================================
 
-  const getTaskStatus = task => {
+  const getTaskStatus = (task) => {
     const resubmissionExpired =
       task.status === "Rejected" &&
       task.resubmissionAllowed === true &&
@@ -185,39 +187,42 @@ const TaskManagement = ({
   // STATISTICS
   // =====================================
 
-  const taskStats = useMemo(() => ({
-    total: allTasks.length,
+  const taskStats = useMemo(
+    () => ({
+      total: allTasks.length,
 
-    submitted: allTasks.filter(
-      task => task.status === "Submitted"
-    ).length,
+      submitted: allTasks.filter(
+        (task) => task.status === "Submitted"
+      ).length,
 
-    approved: allTasks.filter(
-      task => task.status === "Approved"
-    ).length,
+      approved: allTasks.filter(
+        (task) => task.status === "Approved"
+      ).length,
 
-    rejected: allTasks.filter(
-      task => task.status === "Rejected"
-    ).length,
+      rejected: allTasks.filter(
+        (task) => task.status === "Rejected"
+      ).length,
 
-    expired: allTasks.filter(
-      task => getTaskStatus(task) === "Expired"
-    ).length,
+      expired: allTasks.filter(
+        (task) => getTaskStatus(task) === "Expired"
+      ).length,
 
-    resubmission: allTasks.filter(
-      task =>
-        task.status === "Rejected" &&
-        task.resubmissionAllowed === true &&
-        !isDeadlineExpired(task.deadline)
-    ).length,
-  }), [allTasks]);
+      resubmission: allTasks.filter(
+        (task) =>
+          task.status === "Rejected" &&
+          task.resubmissionAllowed === true &&
+          !isDeadlineExpired(task.deadline)
+      ).length,
+    }),
+    [allTasks]
+  );
 
   // =====================================
   // SEARCH AND FILTER
   // =====================================
 
   const filteredTasks = useMemo(() => {
-    return allTasks.filter(task => {
+    return allTasks.filter((task) => {
       const status = getTaskStatus(task);
 
       const matchesStatus =
@@ -277,14 +282,14 @@ const TaskManagement = ({
   // SUBMISSION HISTORY
   // =====================================
 
-  const toggleHistory = taskId => {
-    setExpandedHistory(prev => ({
+  const toggleHistory = (taskId) => {
+    setExpandedHistory((prev) => ({
       ...prev,
       [taskId]: !prev[taskId],
     }));
   };
 
-  const getHistory = task => {
+  const getHistory = (task) => {
     return Array.isArray(task.submissionHistory)
       ? task.submissionHistory
       : [];
@@ -421,7 +426,7 @@ const TaskManagement = ({
 
             <div>
               <h2>Assign New Task</h2>
-              <p>Create and assign a new task to an employee.</p>
+              <p>Create and assign a new task to a Worker.</p>
             </div>
           </div>
 
@@ -443,8 +448,8 @@ const TaskManagement = ({
               <input
                 type="text"
                 value={taskForm.title}
-                onChange={e =>
-                  setTaskForm(prev => ({
+                onChange={(e) =>
+                  setTaskForm((prev) => ({
                     ...prev,
                     title: e.target.value,
                   }))
@@ -456,21 +461,21 @@ const TaskManagement = ({
             </div>
 
             <div className="task-modern-field">
-              <label>Assign Employee <span>*</span></label>
+              <label>Assign Worker <span>*</span></label>
 
               <select
                 value={taskForm.employeeId}
-                onChange={e =>
-                  setTaskForm(prev => ({
+                onChange={(e) =>
+                  setTaskForm((prev) => ({
                     ...prev,
                     employeeId: e.target.value,
                   }))
                 }
                 required
               >
-                <option value="">Select an employee</option>
+                <option value="">Select a Worker</option>
 
-                {activeEmployees.map(emp => (
+                {activeEmployees.map((emp) => (
                   <option key={emp._id} value={emp.employeeId}>
                     {emp.fullName} ({emp.employeeId || emp.email})
                   </option>
@@ -489,7 +494,7 @@ const TaskManagement = ({
                 type="date"
                 value={deadlineDate}
                 min={getTodayDate()}
-                onChange={e =>
+                onChange={(e) =>
                   handleDeadlineDateChange(e.target.value)
                 }
                 required
@@ -502,7 +507,7 @@ const TaskManagement = ({
               <input
                 type="time"
                 value={deadlineTime}
-                onChange={e =>
+                onChange={(e) =>
                   handleDeadlineTimeChange(e.target.value)
                 }
                 required
@@ -518,8 +523,8 @@ const TaskManagement = ({
 
               <textarea
                 value={taskForm.description}
-                onChange={e =>
-                  setTaskForm(prev => ({
+                onChange={(e) =>
+                  setTaskForm((prev) => ({
                     ...prev,
                     description: e.target.value,
                   }))
@@ -535,7 +540,7 @@ const TaskManagement = ({
 
           {activeEmployees.length === 0 && !employeeLoading && (
             <div className="task-inline-warning">
-              No active employees available. Add or activate an employee first.
+              No active Workers available. Add or activate a Worker first.
             </div>
           )}
 
@@ -553,7 +558,7 @@ const TaskManagement = ({
             <button
               type="submit"
               className="task-primary-btn"
-              disabled={taskSaving}
+              disabled={taskSaving || activeEmployees.length === 0}
             >
               {taskSaving ? "Assigning..." : "＋ Assign Task"}
             </button>
@@ -587,7 +592,7 @@ const TaskManagement = ({
 
           <textarea
             value={taskReviewComment}
-            onChange={e => setTaskReviewComment(e.target.value)}
+            onChange={(e) => setTaskReviewComment(e.target.value)}
             rows={3}
             maxLength={2000}
             placeholder="Write constructive feedback for the employee..."
@@ -603,7 +608,7 @@ const TaskManagement = ({
               type="date"
               value={resubmissionDate}
               min={getTodayDate()}
-              onChange={e => setResubmissionDate(e.target.value)}
+              onChange={(e) => setResubmissionDate(e.target.value)}
             />
           </div>
 
@@ -613,7 +618,7 @@ const TaskManagement = ({
             <input
               type="time"
               value={resubmissionTime}
-              onChange={e => setResubmissionTime(e.target.value)}
+              onChange={(e) => setResubmissionTime(e.target.value)}
             />
           </div>
 
@@ -659,7 +664,7 @@ const TaskManagement = ({
             <input
               type="search"
               value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
+              onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search task, employee or document..."
             />
           </div>
@@ -667,7 +672,7 @@ const TaskManagement = ({
           <select
             className="task-status-filter"
             value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
+            onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="All">All Statuses</option>
             <option value="Submitted">Submitted</option>
@@ -720,7 +725,7 @@ const TaskManagement = ({
               </thead>
 
               <tbody>
-                {filteredTasks.map(task => {
+                {filteredTasks.map((task) => {
                   const status = getTaskStatus(task);
                   const isSubmitted = task.status === "Submitted";
 
